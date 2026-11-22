@@ -2,6 +2,7 @@ import { Router } from "express";
 import { databaseConfigured, query } from "../db.js";
 import { authenticateToken, authorizeRoles } from "../middleware/auth.js";
 import { asyncHandler } from "../utils/helpers.js";
+import { createUploadMiddleware } from "../middleware/upload.js";
 
 export const productsRouter = Router();
 
@@ -19,7 +20,7 @@ productsRouter.post("/api/products", authenticateToken, authorizeRoles("vendor",
   }
 
   const result = await query("INSERT INTO products (vendor_id, name, description, category, material, price, stock_quantity, image_url) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING *", [vendorId, name, description || null, category || null, material || null, price, stockQuantity, imageUrl || null]);
-  response.status(201).json({ product: result.rows[0] });
+  response.status(201).json({ product: result.rows[0] };
 }));
 
 productsRouter.get("/api/products", asyncHandler(async (request, response) => {
@@ -76,4 +77,45 @@ productsRouter.delete("/api/products/:id", authenticateToken, authorizeRoles("ve
   }
   await query("DELETE FROM products WHERE id = $1", [req.params.id]);
   return res.status(204).send();
+}));
+
+productsRouter.get("/api/products/:id/images", authenticateToken, authorizeRoles("vendor", "admin"), asyncHandler(async (request, response) => {
+  if (!databaseConfigured) return response.status(503).json({ error: "PostgreSQL is not configured." });
+  const { id } = request.params;
+
+  if (request.user.role !== "admin") {
+    const vendorResult = await query("SELECT id FROM vendors WHERE user_id = $1", [request.user.id]);
+    const vendor = vendorResult.rows[0];
+    if (!vendor) return response.status(403).json({ error: "Vendor profile not found." });
+
+    const productResult = await query("SELECT vendor_id FROM products WHERE id = $1", [id]);
+    const product = productResult.rows[0];
+    if (!product || String(product.vendor_id) !== String(vendor.id)) {
+      return response.status(403).json({ error: "You can only view images for your own products." });
+    }
+  }
+
+  const page = Math.max(1, parseInt(request.query.page) || 1);
+  const limit = Math.min(50, Math.max(1, parseInt(request.query.limit) || 20));
+  const offset = (page - 1) * limit;
+
+  const countResult = await query("SELECT COUNT(*) FROM uploaded_files WHERE entity_type = 'product' AND entity_id = $1", [id]);
+  const total = parseInt(countResult.rows[0].count, 10);
+
+  const result = await query(
+    "SELECT * FROM uploaded_files WHERE entity_type = 'product' AND entity_id = $1 ORDER BY created_at DESC LIMIT $2 OFFSET $3",
+    [id, limit, offset]
+  );
+
+  const images = result.rows.map((row) => ({
+    id: row.id,
+    originalName: row.original_name,
+    storedName: row.stored_name,
+    mimeType: row.mime_type,
+    size: row.size_bytes,
+    url: `/api/uploads/product/${row.stored_name}`,
+    createdAt: row.created_at,
+  }));
+
+  response.json({ images, meta: { total, page, limit, pages: Math.ceil(total / limit) } });
 }));

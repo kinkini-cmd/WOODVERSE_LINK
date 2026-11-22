@@ -51,3 +51,74 @@ vendorsRouter.get("/api/vendors", authenticateToken, asyncHandler(async (request
   );
   response.json({ data: result.rows, meta: { total, page, limit, pages: Math.ceil(total / limit) } });
 }));
+
+vendorsRouter.get("/api/vendors/me/documents", authenticateToken, authorizeRoles("vendor", "admin"), asyncHandler(async (request, response) => {
+  if (!databaseConfigured) return response.status(503).json({ error: "PostgreSQL is not configured." });
+
+  const vendorResult = await query("SELECT id FROM vendors WHERE user_id = $1", [request.user.id]);
+  const vendor = vendorResult.rows[0];
+  if (!vendor) {
+    return response.json({ documents: [], meta: { total: 0, page: 1, limit: 20, pages: 0 } });
+  }
+
+  const page = Math.max(1, parseInt(request.query.page) || 1);
+  const limit = Math.min(50, Math.max(1, parseInt(request.query.limit) || 20));
+  const offset = (page - 1) * limit;
+
+  const countResult = await query("SELECT COUNT(*) FROM uploaded_files WHERE entity_type = 'vendor' AND entity_id = $1", [vendor.id]);
+  const total = parseInt(countResult.rows[0].count, 10);
+
+  const result = await query(
+    "SELECT * FROM uploaded_files WHERE entity_type = 'vendor' AND entity_id = $1 ORDER BY created_at DESC LIMIT $2 OFFSET $3",
+    [vendor.id, limit, offset]
+  );
+
+  const documents = result.rows.map((row) => ({
+    id: row.id,
+    originalName: row.original_name,
+    storedName: row.stored_name,
+    mimeType: row.mime_type,
+    size: row.size_bytes,
+    url: `/api/uploads/vendor/${row.stored_name}`,
+    createdAt: row.created_at,
+  }));
+
+  response.json({ documents, meta: { total, page, limit, pages: Math.ceil(total / limit) } });
+}));
+
+vendorsRouter.get("/api/vendors/:id/documents", authenticateToken, authorizeRoles("vendor", "admin"), asyncHandler(async (request, response) => {
+  if (!databaseConfigured) return response.status(503).json({ error: "PostgreSQL is not configured." });
+  const { id } = request.params;
+
+  if (request.user.role !== "admin") {
+    const vendorResult = await query("SELECT id FROM vendors WHERE user_id = $1", [request.user.id]);
+    const vendor = vendorResult.rows[0];
+    if (!vendor || String(vendor.id) !== String(id)) {
+      return response.status(403).json({ error: "You can only view documents for your own vendor account." });
+    }
+  }
+
+  const page = Math.max(1, parseInt(request.query.page) || 1);
+  const limit = Math.min(50, Math.max(1, parseInt(request.query.limit) || 20));
+  const offset = (page - 1) * limit;
+
+  const countResult = await query("SELECT COUNT(*) FROM uploaded_files WHERE entity_type = 'vendor' AND entity_id = $1", [id]);
+  const total = parseInt(countResult.rows[0].count, 10);
+
+  const result = await query(
+    "SELECT * FROM uploaded_files WHERE entity_type = 'vendor' AND entity_id = $1 ORDER BY created_at DESC LIMIT $2 OFFSET $3",
+    [id, limit, offset]
+  );
+
+  const documents = result.rows.map((row) => ({
+    id: row.id,
+    originalName: row.original_name,
+    storedName: row.stored_name,
+    mimeType: row.mime_type,
+    size: row.size_bytes,
+    url: `/api/uploads/vendor/${row.stored_name}`,
+    createdAt: row.created_at,
+  }));
+
+  response.json({ documents, meta: { total, page, limit, pages: Math.ceil(total / limit) } });
+}));

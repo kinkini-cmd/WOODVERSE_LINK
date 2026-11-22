@@ -154,9 +154,12 @@ authRouter.post("/api/auth/login", async (request, response) => {
   if (!email || !password) return response.status(400).json({ error: "Email and password are required." });
 
   try {
+    // FIX SEC-002: trim email before lookup to match the registration path
+    const normalizedEmail = String(email).trim().toLowerCase();
+
     const user = databaseConfigured
-      ? (await query("SELECT id, email, full_name, role, password_hash, status FROM users WHERE email = $1", [email.toLowerCase()])).rows[0]
-      : devAccounts.find((candidate) => candidate.email === String(email).trim().toLowerCase());
+      ? (await query("SELECT id, email, full_name, role, password_hash, status FROM users WHERE email = $1", [normalizedEmail])).rows[0]
+      : devAccounts.find((candidate) => candidate.email === normalizedEmail);
 
     if (!user || !user.password_hash) {
       return response.status(401).json({ error: "Invalid email or password." });
@@ -188,7 +191,9 @@ authRouter.post("/api/auth/login", async (request, response) => {
   }
 });
 
-authRouter.post("/api/auth/refresh", (request, response) => {
+// FIX BUG-002: Re-fetch the full user record so the new access token carries the
+// correct role, email and fullName — not just the bare id stored in the refresh token.
+authRouter.post("/api/auth/refresh", async (request, response) => {
   const refreshToken = request.cookies?.[REFRESH_COOKIE];
   if (!refreshToken) return response.status(401).json({ error: "No refresh token." });
 
@@ -199,9 +204,47 @@ authRouter.post("/api/auth/refresh", (request, response) => {
     return response.status(401).json({ error: "Refresh token invalid or expired." });
   }
 
-  const newToken = signToken({ id: decoded.id });
-  response.cookie(ACCESS_COOKIE, newToken, { ...COOKIE_OPTS, maxAge: 7 * 24 * 60 * 60 * 1000 });
-  response.json({ ok: true });
+  try {
+    let user;
+    if (databaseConfigured) {
+      const result = await query(
+        "SELECT id, email, full_name, role, status FROM users WHERE id = $1",
+        [decoded.id]
+      );
+      user = result.rows[0];
+      if (!user) {
+        response.clearCookie(ACCESS_COOKIE);
+        response.clearCookie(REFRESH_COOKIE);
+        return response.status(401).json({ error: "User no longer exists." });
+      }
+      if (user.status === "suspended") {
+        response.clearCookie(ACCESS_COOKIE);
+        response.clearCookie(REFRESH_COOKIE);
+        return response.status(403).json({ error: "Account is suspended." });
+      }
+    } else {
+      // Dev / no-database mode: look up from in-memory seed accounts.
+      const devUser = devAccounts.find((a) => a.id === decoded.id);
+      if (!devUser) {
+        response.clearCookie(ACCESS_COOKIE);
+        response.clearCookie(REFRESH_COOKIE);
+        return response.status(401).json({ error: "User no longer exists." });
+      }
+      user = devUser;
+    }
+
+    const newToken = signToken({
+      id: user.id,
+      email: user.email,
+      role: user.role,
+      fullName: user.full_name,
+    });
+    response.cookie(ACCESS_COOKIE, newToken, { ...COOKIE_OPTS, maxAge: 7 * 24 * 60 * 60 * 1000 });
+    return response.json({ ok: true });
+  } catch (error) {
+    console.error(error);
+    return response.status(500).json({ error: "Internal server error" });
+  }
 });
 
 authRouter.post("/api/auth/logout", (request, response) => {
@@ -260,8 +303,11 @@ authRouter.post("/api/auth/forgot-password", async (request, response) => {
     const user = result.rows[0];
     if (user) {
       const resetToken = signToken({ id: user.id, purpose: "password_reset" });
-      // TODO: send email with reset link; for now, log the token server-side
-      console.log("[forgot-password] Reset token for", user.email, ":", resetToken);
+      // FIX SEC-002: Never log the reset token — it is equivalent to a temporary
+      // password and would be visible in any cloud log aggregator.
+      // TODO: replace this with a real email delivery service (e.g. Resend, SendGrid).
+      console.log("[forgot-password] Reset link requested for", user.email, "— send email here");
+      void resetToken; // token is ready; wire up email sender and pass it in the link
     }
     // Always return the same message to prevent email enumeration
     return response.json({ message: "If that email exists, a reset link has been sent." });
