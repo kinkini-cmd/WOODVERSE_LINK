@@ -115,11 +115,24 @@ export function AdminDashboardPage() {
     return () => window.removeEventListener("popstate", syncSection);
   }, []);
   useEffect(() => {
-    apiRequest("/api/orders").then(({ orders: apiOrders = [] }) => {
-      if (!apiOrders.length) return;
+    apiRequest("/api/orders").then(({ data: apiOrders = [], orders: legacyOrders = [] }) => {
+      const rows = Array.isArray(apiOrders) && apiOrders.length ? apiOrders : legacyOrders;
+      if (!rows.length) return;
       setOrders((current) => {
         const known = new Set(current.map((item) => item.id));
-        return [...apiOrders.filter((item) => !known.has(item.id)), ...current];
+        return [...rows.filter((item) => !known.has(item.id)).map((row) => ({
+          id: `ORD-${String(row.id).slice(0, 8).toUpperCase()}`,
+          customer: row.customer_name || "Customer",
+          vendor: row.vendor_name || "Vendor",
+          product: "Database order",
+          amount: `LKR ${new Intl.NumberFormat("en-LK").format(Number(row.total_amount || 0))}`,
+          payment: "Recorded",
+          fulfillment: row.status,
+          status: row.status,
+          date: row.created_at ? new Date(row.created_at).toLocaleDateString("en-LK") : "Today",
+          priority: "Normal",
+          databaseId: row.id,
+        })), ...current];
       });
     }).catch(() => {});
   }, []);

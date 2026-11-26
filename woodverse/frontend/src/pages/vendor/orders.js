@@ -152,8 +152,15 @@ export function apiOrderToVendorOrder(row, customerName) {
 // receives their own rows.
 export async function loadVendorOrders() {
   const result = await apiRequest("/api/orders");
-  const rows = Array.isArray(result?.orders) ? result.orders : [];
-  return rows.map((row) => apiOrderToVendorOrder(row, row.customer_name));
+  const rows = Array.isArray(result?.data)
+    ? result.data
+    : Array.isArray(result?.orders)
+      ? result.orders
+      : [];
+  return {
+    data: rows.map((row) => apiOrderToVendorOrder(row, row.customer_name)),
+    meta: result?.meta || { total: rows.length, page: 1, limit: 20, pages: 1 },
+  };
 }
 
 export function getOrderItems(order) {

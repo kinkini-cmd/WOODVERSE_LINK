@@ -36,9 +36,11 @@ export function PaymentPage({ cart = [], setCart, catalogItems = [] }) {
       });
       setConfirmed(result);
       setCart?.([]);
+      const createdOrder = result.order || null;
+      const orderReference = result.orderId || createdOrder?.reference || createdOrder?.id;
       setNotice(result.requiresVendorApproval
-        ? `Order ${result.order.reference || result.order.id} placed. It is waiting for vendor approval before production tracking.`
-        : `Order ${result.order.reference || result.order.id} placed. Stock is available, so the vendor can fulfill it without manufacturing.`);
+        ? `Order ${orderReference || "confirmed"} placed. It is waiting for vendor approval before production tracking.`
+        : `Order ${orderReference || "confirmed"} placed. Stock is available, so the vendor can fulfill it without manufacturing.`);
     } catch (requestError) {
       setError(requestError.message || "We could not place your order. Please try again.");
     } finally {

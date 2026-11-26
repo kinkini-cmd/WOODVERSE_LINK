@@ -14,6 +14,7 @@ import { createProductionWorkOrderFromCustomerOrder, getOrderSupplyCheck, getSto
 import { initialOrders } from "./seed.js";
 import { vendorOpenNewOrderStorageKey, vendorOrdersStorageKey } from "./storageKeys.js";
 import { getOrderTone } from "./tone.js";
+import { apiRequest } from "../../utils";
 
 export function VendorCustomerOrdersPage() {
   const [notice, setNotice] = useState("Loading your customer orders...");
@@ -36,8 +37,9 @@ export function VendorCustomerOrdersPage() {
   useEffect(() => {
     let cancelled = false;
     loadVendorOrders()
-      .then((rows) => {
+      .then((result) => {
         if (cancelled) return;
+        const rows = Array.isArray(result) ? result : result.data;
         setOrders(rows);
         setNotice(rows.length ? `${rows.length} order(s) loaded from the database.` : "No customer orders yet.");
       })
@@ -113,31 +115,57 @@ export function VendorCustomerOrdersPage() {
     setNotice(`Customer order ${nextId} created and waiting for vendor approval.`);
   };
 
-  const updateOrderStatus = (order, nextStatus) => {
-    const approvalResult = nextStatus === "Approved" ? createProductionWorkOrderFromCustomerOrder(order) : null;
-    setOrders((items) => items.map((item) => (
-      item.id === order.id
-        ? { ...item, status: nextStatus, tone: getOrderTone(nextStatus), workOrderId: approvalResult?.workOrder?.id || item.workOrderId }
-        : item
-    )));
-    setActiveOrder((current) => (
-      current?.id === order.id
-        ? { ...current, status: nextStatus, tone: getOrderTone(nextStatus), workOrderId: approvalResult?.workOrder?.id || current.workOrderId }
-        : current
-    ));
-    setStatus(nextStatus);
-    setQuery("");
-    if (approvalResult) {
-      if (approvalResult.skipped) {
-        setNotice(`${order.id} approved. All items are in stock, so no production work order was created.`);
-        return;
-      }
-      setNotice(approvalResult.created
-        ? `${order.id} approved and sent to Production Tracking as ${approvalResult.workOrder.id}.`
-        : `${order.id} approved. ${approvalResult.workOrder.id} is already in Production Tracking.`);
+  const updateOrderStatus = async (order, nextStatus) => {
+    if (!order.databaseId) {
+      setNotice("This demo order cannot be persisted because it has no database record.");
       return;
     }
-    setNotice(`${order.id} updated to ${nextStatus}.`);
+    try {
+      const result = await apiRequest(`/api/orders/${order.databaseId}/status`, {
+        method: "PATCH",
+        body: JSON.stringify({
+          status: nextStatus,
+          requiresManufacturing: order.requiresManufacturing,
+        }),
+      });
+      const persistedStatus = result.order?.status;
+      const statusPresentation = {
+        vendor_approval: "Vendor Approval",
+        processing: "Processing",
+        manufacturing: "Approved",
+        ready_for_delivery: "Awaiting Payment",
+        shipped: "Processing",
+        completed: "Completed",
+        cancelled: "Cancelled",
+      };
+      const confirmedStatus = statusPresentation[persistedStatus] || nextStatus;
+      const approvalResult = nextStatus === "Approved" ? createProductionWorkOrderFromCustomerOrder(order) : null;
+      setOrders((items) => items.map((item) => (
+        item.id === order.id
+          ? { ...item, status: confirmedStatus, tone: getOrderTone(confirmedStatus), workOrderId: approvalResult?.workOrder?.id || item.workOrderId }
+          : item
+      )));
+      setActiveOrder((current) => (
+        current?.id === order.id
+          ? { ...current, status: confirmedStatus, tone: getOrderTone(confirmedStatus), workOrderId: approvalResult?.workOrder?.id || current.workOrderId }
+          : current
+      ));
+      setStatus(confirmedStatus);
+      setQuery("");
+      if (approvalResult) {
+        if (approvalResult.skipped) {
+          setNotice(`${order.id} approved. All items are in stock, so no production work order was created.`);
+          return;
+        }
+        setNotice(approvalResult.created
+          ? `${order.id} approved and sent to Production Tracking as ${approvalResult.workOrder.id}.`
+          : `${order.id} approved. ${approvalResult.workOrder.id} is already in Production Tracking.`);
+        return;
+      }
+      setNotice(`${order.id} updated to ${confirmedStatus}.`);
+    } catch (error) {
+      setNotice(error.message || `Could not update ${order.id}.`);
+    }
   };
 
   const openOrder = (order) => {

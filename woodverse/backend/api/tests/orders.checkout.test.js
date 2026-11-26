@@ -45,7 +45,7 @@ async function startServer() {
   app.use(vendorsRouter);
   app.use(quotationsRouter);
   app.use((error, _req, res, _next) => {
-    res.status(500).json({ error: error.message });
+    res.status(error.status || error.statusCode || 500).json({ error: error.message });
   });
 
   await new Promise((resolve) => {
@@ -259,12 +259,31 @@ describe("POST /api/orders", () => {
   });
 });
 
+describe("POST /api/orders/evaluate-stock", () => {
+  it("preserves the stock evaluation response contract", async () => {
+    const res = await send("POST", "/api/orders/evaluate-stock", {
+      body: { items: [{ id: IN_STOCK_PRODUCT, quantity: 1 }] },
+      token: customerToken(),
+    });
+
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({
+      requiresVendorApproval: false,
+      productionTrackingRequired: false,
+    });
+    expect(res.body.fulfillmentPlan).toHaveLength(1);
+    expect(res.body.fulfillmentPlan[0].id).toBe(IN_STOCK_PRODUCT);
+  });
+});
+
 describe("GET /api/orders", () => {
   it("returns only the caller's orders to a customer", async () => {
     const mine = await send("GET", "/api/orders", { token: customerToken() });
     const theirs = await send("GET", "/api/orders", { token: otherCustomerToken() });
 
     expect(mine.status).toBe(200);
+    expect(Array.isArray(mine.body.data)).toBe(true);
+    expect(mine.body.meta).toMatchObject({ page: 1, limit: 20 });
     expect(mine.body.orders.length).toBeGreaterThan(0);
     expect(mine.body.orders.every((order) => order.customer_id === CUSTOMER_A)).toBe(true);
     expect(theirs.body.orders.every((order) => order.customer_id === CUSTOMER_B)).toBe(true);
@@ -277,9 +296,103 @@ describe("GET /api/orders", () => {
     expect(res.body.orders[0].customer_name).toBe("Customer A");
   });
 
+  it("paginates admin order listings", async () => {
+    const res = await send("GET", "/api/orders?page=1&limit=2", {
+      token: tokenFor(ADMIN, "admin", "admin@example.com"),
+    });
+    expect(res.status).toBe(200);
+    expect(res.body.data.length).toBeLessThanOrEqual(2);
+    expect(res.body.meta.limit).toBe(2);
+  });
+
   it("requires authentication", async () => {
     const res = await send("GET", "/api/orders");
     expect(res.status).toBe(401);
+  });
+
+  describe("PATCH /api/orders/:id/status", () => {
+    it("allows the owning vendor to persist a status change", async () => {
+      const order = await pool.query(
+        "INSERT INTO orders (customer_id, vendor_id, status, total_amount, requires_manufacturing, fulfillment_plan, shipping_address) VALUES ($1, $2, 'processing', 245000, false, '[]'::jsonb, '{}'::jsonb) RETURNING id",
+        [CUSTOMER_A, VENDOR_ID]
+      );
+
+      const res = await send("PATCH", `/api/orders/${order.rows[0].id}/status`, {
+        body: { status: "Completed" },
+        token: tokenFor(VENDOR_USER, "vendor", "vendor@example.com"),
+      });
+
+      expect(res.status).toBe(200);
+      expect(res.body.order.status).toBe("completed");
+      const row = await pool.query("SELECT status FROM orders WHERE id = $1", [order.rows[0].id]);
+      expect(row.rows[0].status).toBe("completed");
+    });
+
+    it("rejects customer status updates", async () => {
+      const order = await pool.query(
+        "INSERT INTO orders (customer_id, vendor_id, status, total_amount, requires_manufacturing, fulfillment_plan, shipping_address) VALUES ($1, $2, 'processing', 245000, false, '[]'::jsonb, '{}'::jsonb) RETURNING id",
+        [CUSTOMER_A, VENDOR_ID]
+      );
+
+      const res = await send("PATCH", `/api/orders/${order.rows[0].id}/status`, {
+        body: { status: "completed" },
+        token: customerToken(),
+      });
+
+      expect(res.status).toBe(403);
+    });
+
+    it("rejects a vendor update for another vendor's order", async () => {
+      const otherVendorId = "55555555-5555-4555-8555-555555555555";
+      const otherVendorUser = "66666666-6666-4666-8666-666666666666";
+      await pool.query(
+        "INSERT INTO users (id, email, full_name, role, password_hash, status) VALUES ($1, 'other@example.com', 'Other Vendor', 'vendor', NULL, 'active')",
+        [otherVendorUser]
+      );
+      await pool.query(
+        "INSERT INTO vendors (id, user_id, business_name, verification_status) VALUES ($1, $2, 'Other Vendor', 'approved')",
+        [otherVendorId, otherVendorUser]
+      );
+      const order = await pool.query(
+        "INSERT INTO orders (customer_id, vendor_id, status, total_amount, requires_manufacturing, fulfillment_plan, shipping_address) VALUES ($1, $2, 'processing', 245000, false, '[]'::jsonb, '{}'::jsonb) RETURNING id",
+        [CUSTOMER_A, otherVendorId]
+      );
+
+      const res = await send("PATCH", `/api/orders/${order.rows[0].id}/status`, {
+        body: { status: "completed" },
+        token: tokenFor(VENDOR_USER, "vendor", "vendor@example.com"),
+      });
+
+      expect(res.status).toBe(403);
+    });
+
+    it("rejects invalid statuses", async () => {
+      const order = await pool.query(
+        "INSERT INTO orders (customer_id, vendor_id, status, total_amount, requires_manufacturing, fulfillment_plan, shipping_address) VALUES ($1, $2, 'processing', 245000, false, '[]'::jsonb, '{}'::jsonb) RETURNING id",
+        [CUSTOMER_A, VENDOR_ID]
+      );
+
+      const res = await send("PATCH", `/api/orders/${order.rows[0].id}/status`, {
+        body: { status: "not-a-status" },
+        token: tokenFor(VENDOR_USER, "vendor", "vendor@example.com"),
+      });
+
+      expect(res.status).toBe(400);
+    });
+
+    it("does not allow vendors to cancel orders", async () => {
+      const order = await pool.query(
+        "INSERT INTO orders (customer_id, vendor_id, status, total_amount, requires_manufacturing, fulfillment_plan, shipping_address) VALUES ($1, $2, 'processing', 245000, false, '[]'::jsonb, '{}'::jsonb) RETURNING id",
+        [CUSTOMER_A, VENDOR_ID]
+      );
+
+      const res = await send("PATCH", `/api/orders/${order.rows[0].id}/status`, {
+        body: { status: "Cancelled" },
+        token: tokenFor(VENDOR_USER, "vendor", "vendor@example.com"),
+      });
+
+      expect(res.status).toBe(403);
+    });
   });
 });
 
