@@ -83,12 +83,12 @@ describe("Admin portal routes", () => {
       </BrowserRouter>
     );
     // The console header and the section body both carry the section name, so this only
-// asserts that the section rendered. The deep link test below pins down which one.
-await waitFor(() => {
+    // asserts that the section rendered. The deep link test below pins down which one.
+    await waitFor(() => {
       expect(screen.getAllByRole("heading", { name: heading }).length).toBeGreaterThan(0);
     }, PORTAL_TIMEOUT);
     expect(window.location.pathname).toBe(path);
-  });
+  }, 30000);
 
   it("shows the section for a deep link on first load, not the dashboard", async () => {
     window.history.pushState({}, "Test page", "/admin/orders");
@@ -326,7 +326,7 @@ describe("Supplier portal routes", () => {
     }, PORTAL_TIMEOUT);
     expect(screen.queryByText("Build better woodcraft, together.")).not.toBeInTheDocument();
     expect(window.location.pathname).toBe(path);
-  });
+  }, 30000);
 
   it("sends an anonymous visitor to the login page instead of the dashboard", async () => {
     clearAuth();

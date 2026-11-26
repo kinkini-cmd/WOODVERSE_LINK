@@ -38,7 +38,7 @@ aiRouter.post("/api/ai/stock-decision", authenticateToken, async (request, respo
     const result = await callAiService(aiServiceUrl, "/ai/stock-decision", request.body);
     response.json({ ...result, source: result.source || "fastapi" });
   } catch {
-    const { buildFulfillmentPlan } = await import("../utils/helpers.js");
+    const { buildFulfillmentPlan } = await import("../modules/order-intake/fulfillment.js");
     const { catalogProducts } = await import("../data/memory.js");
     const fulfillmentPlan = buildFulfillmentPlan(request.body.items || [], catalogProducts);
     response.json({

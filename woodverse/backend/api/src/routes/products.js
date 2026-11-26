@@ -20,7 +20,7 @@ productsRouter.post("/api/products", authenticateToken, authorizeRoles("vendor",
   }
 
   const result = await query("INSERT INTO products (vendor_id, name, description, category, material, price, stock_quantity, image_url) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING *", [vendorId, name, description || null, category || null, material || null, price, stockQuantity, imageUrl || null]);
-  response.status(201).json({ product: result.rows[0] };
+  response.status(201).json({ product: result.rows[0] });
 }));
 
 productsRouter.get("/api/products", asyncHandler(async (request, response) => {

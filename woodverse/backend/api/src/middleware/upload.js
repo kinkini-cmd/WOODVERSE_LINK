@@ -28,18 +28,23 @@ function checkMagicBytes(buffer, mimeType) {
   const expected = MAGIC_BYTES[mimeType];
   if (!expected) return false;
   if (mimeType === "image/webp") {
-    // WebP: RIFF....WEBP at offset 8
-    if (buffer.length < 12) return false;
-    return (
-      buffer[0] === 0x52 &&
-      buffer[1] === 0x49 &&
-      buffer[2] === 0x46 &&
-      buffer[3] === 0x46 &&
-      buffer[8] === 0x57 &&
-      buffer[9] === 0x45 &&
-      buffer[10] === 0x42 &&
-      buffer[11] === 0x50
-    );
+    // WebP: RIFF....WEBP at offset 8, followed by VP8/VP8L/VP8X chunk
+    if (buffer.length < 16) return false;
+    if (
+      buffer[0] !== 0x52 || // R
+      buffer[1] !== 0x49 || // I
+      buffer[2] !== 0x46 || // F
+      buffer[3] !== 0x46 || // F
+      buffer[8] !== 0x57 || // W
+      buffer[9] !== 0x45 || // E
+      buffer[10] !== 0x42 || // B
+      buffer[11] !== 0x50    // P
+    ) {
+      return false;
+    }
+    // Check VP8/VP8L/VP8X chunk at offset 12 (4 bytes chunk tag)
+    const chunkTag = String.fromCharCode(buffer[12], buffer[13], buffer[14], buffer[15]);
+    return chunkTag === "VP8 " || chunkTag === "VP8L" || chunkTag === "VP8X";
   }
   return expected.every((byte, index) => buffer[index] === byte);
 }

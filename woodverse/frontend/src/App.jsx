@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useState, lazy } from "react";
 import { Header } from "./components/Header";
 import { ChatLauncher } from "./components/LayoutParts";
 import { ErrorBoundary } from "./components/ErrorBoundary";
@@ -35,22 +35,20 @@ import {
   standalonePages,
 } from "./config/routes";
 import { apiRequest, getSession, navigate, signOut, storeAuth } from "./utils";
-import {
-  CatalogPage,
-  CartPage,
-  CategoryPage,
-  ChatbotPage,
-  DeliveryPage,
-  FeaturesPage,
-  ForgotPasswordPage,
-  HomePage,
-  LoginPage,
-  PaymentPage,
-  ProductDetailsPage,
-  ProfilePage,
-  SellerPage,
-} from "./pages/customer/index";
+import { HomePage } from "./pages/customer/HomePage";
+import { CatalogPage, CategoryPage } from "./pages/customer/CatalogPage";
+import { CartPage } from "./pages/customer/CartPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
+
+const DeliveryPage = lazy(() => import("./pages/customer/DeliveryPage").then((m) => ({ default: m.DeliveryPage })));
+const PaymentPage = lazy(() => import("./pages/customer/PaymentPage").then((m) => ({ default: m.PaymentPage })));
+const ProductDetailsPage = lazy(() => import("./pages/customer/ProductDetailsPage").then((m) => ({ default: m.ProductDetailsPage })));
+const ChatbotPage = lazy(() => import("./pages/customer/ChatbotPage").then((m) => ({ default: m.ChatbotPage })));
+const SellerPage = lazy(() => import("./pages/customer/SellerPage").then((m) => ({ default: m.SellerPage })));
+const FeaturesPage = lazy(() => import("./pages/customer/FeaturesPage").then((m) => ({ default: m.FeaturesPage })));
+const LoginPage = lazy(() => import("./pages/customer/LoginPage").then((m) => ({ default: m.LoginPage })));
+const ForgotPasswordPage = lazy(() => import("./pages/customer/ForgotPasswordPage").then((m) => ({ default: m.ForgotPasswordPage })));
+const ProfilePage = lazy(() => import("./pages/customer/ProfilePage").then((m) => ({ default: m.ProfilePage })));
 
 export default function App() {
   const [path, setPath] = useState(window.location.pathname.replace(/\/$/, "") || "/");
@@ -99,11 +97,21 @@ export default function App() {
 
   useEffect(() => {
     const onUnauthorized = () => setSession(null);
+    // FIX FE-001: Only sign out when an auth key is removed in another tab.
+    // Listen for any of the auth keys being cleared (not just woodverse-api-user).
+    // Previously this listened to ANY storage event, so adding to cart in one tab
+    // would log the user out in another tab.
+    const AUTH_KEYS = ["woodverse-api-user", "woodverse-auth-token", "woodverse-authenticated"];
+    const onStorage = (event) => {
+      if (AUTH_KEYS.includes(event.key) && event.newValue === null) {
+        setSession(null);
+      }
+    };
     window.addEventListener("woodverse:unauthorized", onUnauthorized);
-    window.addEventListener("storage", onUnauthorized);
+    window.addEventListener("storage", onStorage);
     return () => {
       window.removeEventListener("woodverse:unauthorized", onUnauthorized);
-      window.removeEventListener("storage", onUnauthorized);
+      window.removeEventListener("storage", onStorage);
     };
   }, []);
 
@@ -186,7 +194,7 @@ export default function App() {
   }, [session, path]);
 
   return (
-    <div className={theme === "dark" ? "min-h-screen bg-[#191d1c] text-stone-100" : "min-h-screen bg-paper text-ink"}>
+    <div className={theme === "dark" ? "min-h-screen bg-forest-950 text-brand-100" : "min-h-screen bg-paper text-ink"}>
       {!isAuthPage && !isStandalonePage && page !== "home" && <Header path={path} theme={theme} cartCount={cartCount} isLoggedIn={isLoggedIn} onToggleTheme={toggleTheme} onLogout={handleLogout} />}
       {isBlocked ? (
         <RouteLoading standalone={isStandalonePage} />
@@ -257,7 +265,10 @@ function normalizeCatalogProducts(apiProducts) {
     return {
       ...fallback,
       ...product,
-      id: fallback.id || product.id,
+      // FIX API-002: Keep the UUID as the canonical id used for ordering.
+      // fallback.id is a slug used for in-memory catalog lookups only.
+      id: product.id,
+      slugId: fallback.id || product.id,
       databaseId: product.id,
       name: product.name || fallback.name,
       vendor: product.vendor || product.vendor_name || fallback.vendor || "WoodVerse Vendor",
@@ -279,9 +290,10 @@ function normalizeCatalogProducts(apiProducts) {
 function addToCart(product, setCart) {
   if (product.stockType === "out") return;
   setCart((items) => {
-    const existing = items.find((item) => item.id === product.id);
+    // Check by UUID (product.id) or legacy slug (product.slugId) for backward compatibility
+    const existing = items.find((item) => item.id === product.id || item.id === product.slugId);
     if (existing) {
-      return items.map((item) => (item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item));
+      return items.map((item) => (item.id === product.id || item.id === product.slugId ? { ...item, quantity: item.quantity + 1 } : item));
     }
     return [...items, { ...product, quantity: 1 }];
   });

@@ -3,12 +3,13 @@ import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Pool } from 'pg';
+import config from '../config.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
-  ssl: process.env.DB_SSL === 'true' ? { rejectUnauthorized: false } : undefined,
+  connectionString: config.DATABASE_URL,
+  ssl: config.DB_SSL === 'true' ? { rejectUnauthorized: false } : undefined,
 });
 
 async function run() {

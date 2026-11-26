@@ -1,14 +1,15 @@
 import jwt from "jsonwebtoken";
+import config from "../config.js";
 
-const JWT_SECRET = process.env.JWT_SECRET;
+const JWT_SECRET = config.JWT_SECRET;
 
 if (!JWT_SECRET) {
   console.warn("[auth] WARNING: JWT_SECRET is not configured. Auth endpoints will be unavailable until it is set.");
 }
 const JWT_EXPIRY = "7d";
 
-const REFRESH_TOKEN_SECRET = process.env.REFRESH_TOKEN_SECRET || (JWT_SECRET ? JWT_SECRET + "-refresh" : undefined);
-const REFRESH_TOKEN_EXPIRY = "1d";
+const REFRESH_TOKEN_SECRET = config.REFRESH_TOKEN_SECRET || (JWT_SECRET ? JWT_SECRET + "-refresh" : undefined);
+const REFRESH_TOKEN_EXPIRY = config.REFRESH_TOKEN_EXPIRY || "1d";
 
 export function signToken(payload) {
   if (!JWT_SECRET) throw new Error("JWT_SECRET must be configured");

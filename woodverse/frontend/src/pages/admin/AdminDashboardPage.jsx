@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+﻿import { useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle,
   Bell,
@@ -804,7 +804,7 @@ export function AdminDashboardPage() {
     <main className="min-h-screen bg-[#f8f4ec] text-[#202621]">
       <header className="sticky top-0 z-20 grid min-h-20 gap-3 border-b border-[#d8d4cc] bg-white/95 px-5 py-3 backdrop-blur lg:grid-cols-[260px_minmax(0,1fr)_auto] lg:items-center">
         <div className="flex items-center gap-3">
-          <span className="h-10 w-10 shrink-0 rounded-lg bg-[#102f27] bg-no-repeat" style={{ backgroundImage: "url('/assets/admin-vendor-logo.png')", backgroundSize: "500% auto", backgroundPosition: "25% 35%" }} aria-hidden="true" />
+          <span className="h-9 w-9 shrink-0 rounded-lg bg-[#102f27] bg-no-repeat" style={{ backgroundImage: "url('/assets/admin-vendor-logo.webp')", backgroundSize: "500% auto", backgroundPosition: "25% 35%" }} aria-hidden="true" />
           <strong className="text-lg text-[#104d3f]">WoodVerse Admin</strong>
         </div>
         <label className="flex min-h-11 max-w-[520px] items-center rounded-full bg-[#f0ebe3] px-4 text-[#66716b]">
@@ -812,11 +812,11 @@ export function AdminDashboardPage() {
           <input value={query} onChange={(event) => setQuery(event.target.value)} className="min-w-0 flex-1 bg-transparent px-3 text-sm font-semibold outline-none" placeholder="Search operations..." />
         </label>
         <div className="flex items-center gap-3">
-          <button onClick={() => setNotificationOpen(true)} className="relative grid h-10 w-10 place-items-center rounded-full hover:bg-[#f0ebe3]" aria-label="Notifications">
+          <button onClick={() => setNotificationOpen(true)} className="relative grid h-9 w-9 place-items-center rounded-full hover:bg-[#f0ebe3]" aria-label="Notifications">
             <Bell className="h-5 w-5" />
             <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-[#d24b53] px-1 text-[10px] font-extrabold text-white">{adminNotifications.length}</span>
           </button>
-          <button onClick={() => openSection("System Settings")} className="grid h-10 w-10 place-items-center rounded-full hover:bg-[#f0ebe3]" aria-label="Settings">
+          <button onClick={() => openSection("System Settings")} className="grid h-9 w-9 place-items-center rounded-full hover:bg-[#f0ebe3]" aria-label="Settings">
             <Settings className="h-5 w-5" />
           </button>
           <button onClick={() => openSection("Admin Profile")} className="flex min-h-12 items-center gap-3 rounded-full border border-[#c6cdc8] bg-white px-4 text-sm font-semibold">
@@ -849,18 +849,18 @@ export function AdminDashboardPage() {
         </aside>
 
         <section className="min-w-0 px-5 py-6 sm:px-8 lg:px-10">
-          <div className="mx-auto grid max-w-[1280px] gap-7">
+          <div className="mx-auto grid max-w-[1280px] gap-4">
             <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-end">
               <div>
                 <h2 className="text-3xl font-extrabold tracking-normal text-[#104d3f]">{activeNav === "Dashboard" ? "Overview Dashboard" : activeNav}</h2>
                 <p className="mt-1 text-base text-[#4f5853]">{activeNav === "Dashboard" ? "Real-time enterprise intelligence and operational status." : adminSectionBlurbs[activeNav] || "Manage this area of the WoodVerse platform."}</p>
               </div>
               <div className="flex flex-wrap gap-3">
-                <button onClick={changeDateRange} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-[#c6cdc8] bg-[#edf0ed] px-4 text-sm font-bold text-[#3d4541]">
+                <button onClick={changeDateRange} className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-[#c6cdc8] bg-[#edf0ed] px-4 text-sm font-bold text-[#3d4541]">
                   <Calendar className="h-4 w-4" />
                   {dateLabel}
                 </button>
-                <button onClick={exportReport} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#104d3f] px-4 text-sm font-extrabold text-white">
+                <button onClick={exportReport} className="inline-flex min-h-9 items-center gap-2 rounded-lg bg-[#104d3f] px-4 text-sm font-extrabold text-white">
                   <Download className="h-4 w-4" />
                   Export Report
                 </button>
@@ -871,12 +871,12 @@ export function AdminDashboardPage() {
 
             {activeNav === "Dashboard" ? (
               <>
-                <section className="grid gap-5 sm:grid-cols-2 xl:grid-cols-6">
+                <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-6">
                   {metricCards.map((card) => <AdminMetricCard key={card.label} {...card} />)}
                 </section>
 
-                <section className="grid gap-7 xl:grid-cols-[minmax(0,1fr)_290px]">
-                  <div className="grid content-start gap-7">
+                <section className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_290px]">
+                  <div className="grid content-start gap-4">
                     <AdminPanel title="Pending Approvals" detail="New entities awaiting verification" action="View All" onAction={openApprovalManager}>
                       <div className="overflow-x-auto">
                         <table className="w-full min-w-[680px] text-left text-sm">
@@ -888,7 +888,7 @@ export function AdminDashboardPage() {
                               <tr key={item.id}>
                                 <td className="px-6 py-4">
                                   <span className="grid grid-cols-[40px_minmax(0,1fr)] items-center gap-3">
-                                    <span className="grid h-10 w-10 place-items-center rounded-lg bg-[#ffd7bd] font-extrabold text-[#202621]">{item.initials}</span>
+                                    <span className="grid h-9 w-9 place-items-center rounded-lg bg-[#ffd7bd] font-extrabold text-[#202621]">{item.initials}</span>
                                     <span><strong className="block">{item.name}</strong><span className="text-xs font-semibold text-[#4f5853]">{item.email}</span></span>
                                   </span>
                                 </td>
@@ -905,7 +905,7 @@ export function AdminDashboardPage() {
                             ))}
                           </tbody>
                         </table>
-                        {visibleApprovals.length === 0 && <p className="p-5 text-sm font-semibold text-[#66716b]">No approvals match your search.</p>}
+                        {visibleApprovals.length === 0 && <p className="p-3 text-sm font-semibold text-[#66716b]">No approvals match your search.</p>}
                       </div>
                     </AdminPanel>
 
@@ -923,8 +923,8 @@ export function AdminDashboardPage() {
                     </AdminPanel>
                   </div>
 
-                  <aside className="grid content-start gap-7">
-                    <section className="rounded-xl bg-[#104d3f] p-6 text-white shadow-xl shadow-[#104d3f]/20">
+                  <aside className="grid content-start gap-4">
+                    <section className="rounded-xl bg-[#104d3f] p-4 text-white shadow-xl shadow-[#104d3f]/20">
                       <div className="mb-6 flex items-center gap-3">
                         <span className="grid h-11 w-11 place-items-center rounded-lg bg-white/15"><Boxes className="h-5 w-5" /></span>
                         <h3 className="text-xl font-extrabold">System Health</h3>
@@ -932,15 +932,15 @@ export function AdminDashboardPage() {
                       <HealthLine label="Inventory Sync" status="Optimal" value={94} tone="bg-[#cbead6]" />
                       <HealthLine label="Payment Gateway" status="Active" value={100} tone="bg-white" />
                       <HealthLine label="Logistics API" status="Delay" value={66} tone="bg-[#f0a12f]" />
-                      <p className="mt-6 rounded-lg border border-white/15 bg-white/10 p-4 text-sm font-semibold italic leading-relaxed text-white/80">Next scheduled maintenance in 14 hours. No downtime expected.</p>
+                      <p className="mt-3 rounded-lg border border-white/15 bg-white/10 p-4 text-sm font-semibold italic leading-relaxed text-white/80">Next scheduled maintenance in 14 hours. No downtime expected.</p>
                     </section>
 
-                    <section className="rounded-xl border border-[#c6cdc8] bg-white p-6 shadow-sm">
+                    <section className="rounded-xl border border-[#c6cdc8] bg-white p-4 shadow-sm">
                       <div className="mb-5 flex items-center justify-between">
                         <h3 className="text-xl font-extrabold text-[#104d3f]">Recent Activity</h3>
                         <button onClick={refreshActivity} className="grid h-9 w-9 place-items-center rounded-full hover:bg-[#f0ebe3]" aria-label="Refresh activity"><RefreshCw className="h-5 w-5" /></button>
                       </div>
-                      <div className="grid gap-5">
+                      <div className="grid gap-3">
                         {visibleActivities.map((item, index) => <ActivityItem key={`${item.title}-${index}`} item={item} />)}
                       </div>
                       <button onClick={() => { setShowAllActivities((value) => !value); setNotice(showAllActivities ? "Showing latest activity." : "Showing all activity."); }} className="mt-7 min-h-11 w-full rounded-lg border border-[#c6cdc8] bg-white text-sm font-extrabold text-[#3d4541]">
@@ -948,10 +948,10 @@ export function AdminDashboardPage() {
                       </button>
                     </section>
 
-                    <section className="rounded-xl border border-[#d8d4cc] bg-[#ede7dd] p-6">
+                    <section className="rounded-xl border border-[#d8d4cc] bg-[#ede7dd] p-4">
                       <h3 className="text-xl font-extrabold text-[#8b5633]">Need Assistance?</h3>
                       <p className="mt-3 text-sm leading-relaxed text-[#4f5853]">Our dedicated ERP support team is available for enterprise-level troubleshooting.</p>
-                      <button onClick={() => setSupportOpen(true)} className="mt-5 inline-flex items-center gap-2 text-sm font-extrabold text-[#104d3f]">Open Support Ticket <ChevronRight className="h-4 w-4" /></button>
+                      <button onClick={() => setSupportOpen(true)} className="mt-3 inline-flex items-center gap-2 text-sm font-extrabold text-[#104d3f]">Open Support Ticket <ChevronRight className="h-4 w-4" /></button>
                     </section>
                   </aside>
                 </section>
@@ -1029,7 +1029,7 @@ export function AdminDashboardPage() {
 
       {supportOpen && (
         <div className="fixed inset-0 z-30 grid place-items-center bg-black/35 px-4">
-          <section className="w-full max-w-md rounded-xl bg-white p-6 shadow-2xl">
+          <section className="w-full max-w-md rounded-xl bg-white p-4 shadow-2xl">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <h3 className="text-xl font-extrabold text-[#104d3f]">Admin Support Ticket</h3>
@@ -1037,7 +1037,7 @@ export function AdminDashboardPage() {
               </div>
               <button onClick={() => setSupportOpen(false)} className="grid h-9 w-9 place-items-center rounded-full bg-[#f3eee6]" aria-label="Close"><X className="h-5 w-5" /></button>
             </div>
-            <div className="mt-5 grid gap-3">
+            <div className="mt-3 grid gap-3">
               <label className="grid gap-2 text-sm font-bold text-[#3d4541]">Subject<input value="Admin dashboard support request" readOnly className="min-h-11 rounded-lg border border-[#c6cdc8] bg-[#f8f4ec] px-3" /></label>
               <button onClick={createSupportTicket} className="min-h-11 rounded-lg bg-[#104d3f] text-sm font-extrabold text-white">Create Ticket</button>
             </div>
@@ -1076,3 +1076,4 @@ export function AdminDashboardPage() {
     </main>
   );
 }
+

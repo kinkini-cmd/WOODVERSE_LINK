@@ -7,18 +7,15 @@ import { fileURLToPath } from "node:url";
 import rateLimit from "express-rate-limit";
 import cookieParser from "cookie-parser";
 import { Server } from "socket.io";
+import config from "./config.js";
 import { databaseConfigured, initializeDatabase, getPool } from "./db.js";
 import { registerRoutes } from "./routes/index.js";
-import { devCredentials } from "./routes/auth.js";
 import { registerSocketHandlers } from "./socket.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-const port = Number(process.env.PORT || 4000);
-const configuredOrigins = (process.env.WEB_ORIGIN || "http://localhost:5173,http://localhost:5174")
-  .split(",")
-  .map((origin) => origin.trim())
-  .filter(Boolean);
+const port = config.PORT;
+const configuredOrigins = config.CORS_ORIGINS;
 
 const app = express();
 app.use(helmet());
@@ -28,10 +25,11 @@ app.use(cookieParser());
 
 app.set("trust proxy", 1);
 
-const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 20, message: { error: "Too many authentication attempts. Try again later." } });
+const isDev = config.NODE_ENV === "development";
+const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: isDev ? 50 : 20, message: { error: "Too many authentication attempts. Try again later." } });
 app.use("/api/auth", authLimiter);
 
-const apiLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 100 });
+const apiLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: isDev ? 200 : 100 });
 app.use("/api", apiLimiter);
 
 const server = http.createServer(app);

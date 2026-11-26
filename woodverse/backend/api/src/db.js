@@ -2,11 +2,12 @@ import { readdir, readFile } from "node:fs/promises";
 import dns from "node:dns";
 import { fileURLToPath } from "node:url";
 import { Pool } from "pg";
+import config from "./config.js";
 
 dns.setDefaultResultOrder("ipv4first");
 
-const databaseUrl = process.env.DATABASE_URL;
-const useSsl = process.env.DB_SSL === "true";
+const databaseUrl = config.DATABASE_URL;
+const useSsl = config.DB_SSL;
 const sslConfig = useSsl ? { rejectUnauthorized: false } : undefined;
 
 function buildCandidates(rawUrl) {

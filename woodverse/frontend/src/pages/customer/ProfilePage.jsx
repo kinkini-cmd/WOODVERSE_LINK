@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import {
   ArrowRight,
   CreditCard,
@@ -191,12 +191,12 @@ export function ProfilePage({ isLoggedIn, role, onLogout }) {
   if (!isLoggedIn) {
     return (
       <>
-        <section className="page-shell grid min-h-[calc(100svh-56px)] place-items-center py-14 text-center">
+        <section className="page-shell grid min-h-[calc(100svh-56px)] place-items-center py-10 text-center">
           <div className="max-w-md rounded-lg border border-slate-200 bg-white p-8 shadow-soft dark:border-slate-700 dark:bg-[#202624]">
-            <UserRound className="mx-auto h-10 w-10 text-forest dark:text-emerald-200" />
+            <UserRound className="mx-auto h-9 w-9 text-forest dark:text-emerald-200" />
             <h1 className="mt-4 text-2xl font-bold text-slate-800 dark:text-stone-100">Sign in to view your profile</h1>
             <p className="mt-3 leading-relaxed text-slate-500 dark:text-stone-400">Your WoodVerse profile appears here after login.</p>
-            <button onClick={() => navigate("/login")} className="mt-6 rounded-md bg-forest px-6 py-3 font-bold text-white">Login</button>
+            <button onClick={() => navigate("/login")} className="mt-3 rounded-md bg-forest px-6 py-3 font-bold text-white">Login</button>
           </div>
         </section>
         <Footer />
@@ -206,9 +206,9 @@ export function ProfilePage({ isLoggedIn, role, onLogout }) {
 
   return (
     <>
-      <section className="page-shell grid grid-cols-[minmax(0,1fr)_320px] gap-8 py-14 max-lg:grid-cols-1">
+      <section className="page-shell grid grid-cols-[minmax(0,1fr)_320px] gap-8 py-10 max-lg:grid-cols-1">
         <div className="min-w-0 rounded-lg border border-slate-200 bg-white p-8 shadow-soft dark:border-slate-700 dark:bg-[#202624]">
-          <div className="flex min-w-0 items-center gap-5 max-sm:flex-col max-sm:items-start">
+          <div className="flex min-w-0 items-center gap-3 max-sm:flex-col max-sm:items-start">
             <span className="grid h-20 w-20 shrink-0 place-items-center rounded-full bg-forest text-2xl font-extrabold text-white">WV</span>
             <div className="min-w-0">
               <p className="eyebrow mb-3">My Profile</p>
@@ -223,7 +223,7 @@ export function ProfilePage({ isLoggedIn, role, onLogout }) {
               ["Saved items", "8"],
               ["Support tickets", "1"],
             ].map(([label, value]) => (
-              <article key={label} className="rounded-lg border border-slate-200 bg-slate-50 p-5 dark:border-slate-700 dark:bg-[#1d2422]">
+              <article key={label} className="rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-[#1d2422]">
                 <strong className="text-2xl text-forest dark:text-emerald-200">{value}</strong>
                 <p className="mt-2 break-words text-sm font-bold text-slate-600 dark:text-stone-300">{label}</p>
               </article>
@@ -231,7 +231,7 @@ export function ProfilePage({ isLoggedIn, role, onLogout }) {
           </div>
 
           <section className="mt-8 border-t border-slate-200 pt-8 dark:border-slate-700">
-            <div className="mb-6 flex min-w-0 items-start justify-between gap-5 max-sm:flex-col">
+            <div className="mb-6 flex min-w-0 items-start justify-between gap-3 max-sm:flex-col">
               <div className="min-w-0">
                 <h2 className="break-words text-xl font-bold leading-tight text-slate-800 dark:text-stone-100">Personal Information</h2>
                 <p className="mt-1 break-words leading-snug text-slate-500 dark:text-stone-400">Manage the contact details used for orders, delivery updates, and support.</p>
@@ -239,7 +239,7 @@ export function ProfilePage({ isLoggedIn, role, onLogout }) {
               <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-extrabold uppercase text-forest dark:border-emerald-900 dark:bg-[#1d2422] dark:text-emerald-200">Verified</span>
             </div>
 
-            <form key={JSON.stringify(profileInfo)} onSubmit={saveProfileInfo} onChange={() => setProfileSaved(false)} className="grid grid-cols-2 gap-5 max-sm:grid-cols-1">
+            <form key={JSON.stringify(profileInfo)} onSubmit={saveProfileInfo} onChange={() => setProfileSaved(false)} className="grid grid-cols-2 gap-3 max-sm:grid-cols-1">
               <ProfileField label="Full name" name="fullName" defaultValue={profileInfo.fullName} icon={UserRound} />
               <ProfileField label="Email address" name="email" defaultValue={profileInfo.email} type="email" icon={Mail} />
               <ProfileField label="Phone number" name="phone" defaultValue={profileInfo.phone} type="tel" icon={Phone} />
@@ -262,7 +262,7 @@ export function ProfilePage({ isLoggedIn, role, onLogout }) {
           </section>
 
           <section className="mt-8 border-t border-slate-200 pt-8 dark:border-slate-700">
-            <div className="mb-6 flex min-w-0 items-start justify-between gap-5 max-sm:flex-col">
+            <div className="mb-6 flex min-w-0 items-start justify-between gap-3 max-sm:flex-col">
               <div className="min-w-0">
                 <h2 className="break-words text-xl font-bold leading-tight text-slate-800 dark:text-stone-100">Delivery Addresses</h2>
                 <p className="mt-1 break-words leading-snug text-slate-500 dark:text-stone-400">Choose where WoodVerse orders should be delivered and keep backup addresses ready.</p>
@@ -273,7 +273,7 @@ export function ProfilePage({ isLoggedIn, role, onLogout }) {
                   setEditingAddress(null);
                   setShowAddressForm((visible) => !visible);
                 }}
-                className="inline-flex min-h-10 min-w-0 items-center justify-center gap-2 rounded-md bg-forest px-4 font-bold leading-tight text-white max-sm:w-full"
+                className="inline-flex min-h-9 min-w-0 items-center justify-center gap-2 rounded-md bg-forest px-4 font-bold leading-tight text-white max-sm:w-full"
               >
                 <Plus className="h-4 w-4 shrink-0" />
                 <span className="min-w-0 break-words">{showAddressForm && !editingAddress ? "Close Form" : "Add Address"}</span>
@@ -281,7 +281,7 @@ export function ProfilePage({ isLoggedIn, role, onLogout }) {
             </div>
 
             {showAddressForm && (
-              <form onSubmit={saveDeliveryAddress} className="mb-5 grid grid-cols-2 gap-4 rounded-lg border border-emerald-200 bg-emerald-50/60 p-5 dark:border-emerald-900 dark:bg-[#1d2422] max-sm:grid-cols-1">
+              <form onSubmit={saveDeliveryAddress} className="mb-5 grid grid-cols-2 gap-4 rounded-lg border border-emerald-200 bg-emerald-50/60 p-3 dark:border-emerald-900 dark:bg-[#1d2422] max-sm:grid-cols-1">
                 <div className="min-w-0 sm:col-span-2">
                   <h3 className="break-words text-lg font-bold leading-tight text-slate-800 dark:text-stone-100">{editingAddress ? "Edit Address" : "Add Address"}</h3>
                   <p className="mt-1 break-words text-sm leading-snug text-slate-500 dark:text-stone-400">{editingAddress ? "Update the selected delivery address." : "Add a new delivery location to your profile."}</p>
@@ -293,22 +293,22 @@ export function ProfilePage({ isLoggedIn, role, onLogout }) {
                 <AddressField label="Postal code" name="postalCode" placeholder="00500" required={false} />
                 <AddressField label="Phone number" name="phone" placeholder="+94 77 000 0000" type="tel" defaultValue={editingAddress?.phone} className="sm:col-span-2" />
                 <div className="flex justify-end gap-3 sm:col-span-2 max-sm:flex-col">
-                  <button type="button" onClick={closeDeliveryAddressForm} className="min-h-10 rounded-md border border-slate-200 bg-white px-4 font-bold text-slate-600 dark:border-slate-700 dark:bg-[#202624] dark:text-stone-300">Cancel</button>
-                  <button type="submit" className="min-h-10 rounded-md bg-forest px-4 font-bold text-white">{editingAddress ? "Update Address" : "Save Address"}</button>
+                  <button type="button" onClick={closeDeliveryAddressForm} className="min-h-9 rounded-md border border-slate-200 bg-white px-4 font-bold text-slate-600 dark:border-slate-700 dark:bg-[#202624] dark:text-stone-300">Cancel</button>
+                  <button type="submit" className="min-h-9 rounded-md bg-forest px-4 font-bold text-white">{editingAddress ? "Update Address" : "Save Address"}</button>
                 </div>
               </form>
             )}
 
             <div className="grid gap-4">
               {deliveryAddresses.map((address) => (
-                <article key={address.id} className="grid grid-cols-[auto_minmax(0,1fr)_auto] gap-4 rounded-lg border border-slate-200 bg-slate-50 p-5 dark:border-slate-700 dark:bg-[#1d2422] max-sm:grid-cols-1">
+                <article key={address.id} className="grid grid-cols-[auto_minmax(0,1fr)_auto] gap-4 rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-[#1d2422] max-sm:grid-cols-1">
                   <span className="grid h-11 w-11 place-items-center rounded-full bg-white text-forest shadow-sm dark:bg-[#202624] dark:text-emerald-200">
                     <Home className="h-5 w-5" />
                   </span>
                   <div className="min-w-0">
                     <div className="flex min-w-0 flex-wrap items-center gap-2">
                       <h3 className="break-words font-bold leading-tight text-slate-800 dark:text-stone-100">{address.label}</h3>
-                      <span className="rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-extrabold uppercase text-slate-500 dark:border-slate-700 dark:bg-[#202624] dark:text-stone-400">{address.status}</span>
+                      <span className="rounded-full border border-slate-200 bg-white px-2 py-0.5 text-\[10px\] font-extrabold uppercase text-slate-500 dark:border-slate-700 dark:bg-[#202624] dark:text-stone-400">{address.status}</span>
                     </div>
                     <p className="mt-2 break-words font-semibold leading-snug text-slate-700 dark:text-stone-200">{address.name}</p>
                     <p className="mt-1 break-words leading-snug text-slate-500 dark:text-stone-400">{address.line}</p>
@@ -325,7 +325,7 @@ export function ProfilePage({ isLoggedIn, role, onLogout }) {
           </section>
 
           <section className="mt-8 border-t border-slate-200 pt-8 dark:border-slate-700">
-            <div className="mb-6 flex min-w-0 items-start justify-between gap-5 max-sm:flex-col">
+            <div className="mb-6 flex min-w-0 items-start justify-between gap-3 max-sm:flex-col">
               <div className="min-w-0">
                 <h2 className="break-words text-xl font-bold leading-tight text-slate-800 dark:text-stone-100">Payment Preferences</h2>
                 <p className="mt-1 break-words leading-snug text-slate-500 dark:text-stone-400">Choose the default payment method used during checkout.</p>
@@ -341,14 +341,14 @@ export function ProfilePage({ isLoggedIn, role, onLogout }) {
               ].map((method) => {
                 const active = paymentPreferences.defaultMethod === method.id;
                 return (
-                  <article key={method.id} className={`grid grid-cols-[auto_minmax(0,1fr)_auto] gap-4 rounded-lg border p-5 dark:bg-[#1d2422] max-sm:grid-cols-1 ${active ? "border-forest bg-emerald-50/70 dark:border-emerald-700" : "border-slate-200 bg-slate-50 dark:border-slate-700"}`}>
+                  <article key={method.id} className={`grid grid-cols-[auto_minmax(0,1fr)_auto] gap-4 rounded-lg border p-3 dark:bg-[#1d2422] max-sm:grid-cols-1 ${active ? "border-forest bg-emerald-50/70 dark:border-emerald-700" : "border-slate-200 bg-slate-50 dark:border-slate-700"}`}>
                     <span className={`grid h-11 w-11 place-items-center rounded-full shadow-sm ${active ? "bg-forest text-white" : "bg-white text-forest dark:bg-[#202624] dark:text-emerald-200"}`}>
                       <CreditCard className="h-5 w-5" />
                     </span>
                     <div className="min-w-0">
                       <div className="flex min-w-0 flex-wrap items-center gap-2">
                         <h3 className="break-words font-bold leading-tight text-slate-800 dark:text-stone-100">{method.title}</h3>
-                        {active && <span className="rounded-full border border-emerald-200 bg-white px-2 py-0.5 text-[11px] font-extrabold uppercase text-forest dark:border-emerald-900 dark:bg-[#202624] dark:text-emerald-200">Default</span>}
+                        {active && <span className="rounded-full border border-emerald-200 bg-white px-2 py-0.5 text-\[10px\] font-extrabold uppercase text-forest dark:border-emerald-900 dark:bg-[#202624] dark:text-emerald-200">Default</span>}
                       </div>
                       <p className="mt-2 break-words font-semibold leading-snug text-slate-700 dark:text-stone-200">{method.detail}</p>
                       <p className="mt-1 break-words leading-snug text-slate-500 dark:text-stone-400">{method.helper}</p>
@@ -366,7 +366,7 @@ export function ProfilePage({ isLoggedIn, role, onLogout }) {
               })}
             </div>
 
-            <label className="mt-5 flex min-w-0 items-start gap-3 rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-[#1d2422]">
+            <label className="mt-3 flex min-w-0 items-start gap-3 rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-[#1d2422]">
               <input type="checkbox" checked={paymentPreferences.saveForCheckout} onChange={toggleSavedPayment} className="mt-1 shrink-0 accent-forest" />
               <span className="min-w-0">
                 <span className="block break-words font-bold leading-snug text-slate-700 dark:text-stone-100">Remember payment preference for checkout</span>
@@ -376,12 +376,12 @@ export function ProfilePage({ isLoggedIn, role, onLogout }) {
           </section>
 
           <section className="mt-8 border-t border-slate-200 pt-8 dark:border-slate-700">
-            <div className="mb-6 flex min-w-0 items-start justify-between gap-5 max-sm:flex-col">
+            <div className="mb-6 flex min-w-0 items-start justify-between gap-3 max-sm:flex-col">
               <div className="min-w-0">
                 <h2 className="break-words text-xl font-bold leading-tight text-slate-800 dark:text-stone-100">Order History</h2>
                 <p className="mt-1 break-words leading-snug text-slate-500 dark:text-stone-400">Review recent WoodVerse orders, delivery status, and order totals.</p>
               </div>
-              <button onClick={() => navigate("/shop")} className="inline-flex min-h-10 min-w-0 items-center justify-center gap-2 rounded-md border border-slate-200 bg-white px-4 font-bold leading-tight text-forest dark:border-slate-700 dark:bg-[#202624] dark:text-emerald-200 max-sm:w-full">
+              <button onClick={() => navigate("/shop")} className="inline-flex min-h-9 min-w-0 items-center justify-center gap-2 rounded-md border border-slate-200 bg-white px-4 font-bold leading-tight text-forest dark:border-slate-700 dark:bg-[#202624] dark:text-emerald-200 max-sm:w-full">
                 <span className="min-w-0 break-words">Shop Again</span>
                 <ArrowRight className="h-4 w-4 shrink-0" />
               </button>
@@ -422,7 +422,7 @@ export function ProfilePage({ isLoggedIn, role, onLogout }) {
               ].map((order) => {
                 const expanded = expandedOrder === order.id;
                 return (
-                  <article key={order.id} className="rounded-lg border border-slate-200 bg-slate-50 p-5 dark:border-slate-700 dark:bg-[#1d2422]">
+                  <article key={order.id} className="rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-[#1d2422]">
                     <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] gap-4 max-sm:grid-cols-1">
                       <span className="grid h-11 w-11 place-items-center rounded-full bg-white text-forest shadow-sm dark:bg-[#202624] dark:text-emerald-200">
                         <PackageCheck className="h-5 w-5" />
@@ -430,7 +430,7 @@ export function ProfilePage({ isLoggedIn, role, onLogout }) {
                       <div className="min-w-0">
                         <div className="flex min-w-0 flex-wrap items-center gap-2">
                           <h3 className="break-words font-bold leading-tight text-slate-800 dark:text-stone-100">{order.id}</h3>
-                          <span className={`rounded-full border px-2 py-0.5 text-[11px] font-extrabold uppercase ${order.statusTone}`}>{order.status}</span>
+                          <span className={`rounded-full border px-2 py-0.5 text-\[10px\] font-extrabold uppercase ${order.statusTone}`}>{order.status}</span>
                         </div>
                         <p className="mt-2 break-words text-sm font-semibold leading-snug text-slate-500 dark:text-stone-400">{order.date}</p>
                         <p className="mt-1 break-words leading-snug text-slate-700 dark:text-stone-200">{order.items.join(", ")}</p>
@@ -443,13 +443,13 @@ export function ProfilePage({ isLoggedIn, role, onLogout }) {
                       </div>
                     </div>
                     {expanded && (
-                      <div className="mt-5 grid grid-cols-3 gap-3 border-t border-slate-200 pt-5 dark:border-slate-700 max-sm:grid-cols-1">
+                      <div className="mt-3 grid grid-cols-3 gap-3 border-t border-slate-200 pt-5 dark:border-slate-700 max-sm:grid-cols-1">
                         <OrderDetail label="Delivery" value={order.delivery} />
                         <OrderDetail label="Payment" value={order.payment} />
                         <OrderDetail label="Items" value={`${order.items.length} product${order.items.length === 1 ? "" : "s"}`} />
                         <div className="flex gap-2 sm:col-span-3 max-sm:flex-col">
-                          <button type="button" onClick={() => navigate("/chatbot")} className="min-h-10 rounded-md bg-forest px-4 font-bold text-white">Track Order</button>
-                          <button type="button" onClick={() => downloadTextFile(`woodverse-invoice-${order.id}.txt`, buildInvoice(order, profileInfo))} className="min-h-10 rounded-md border border-slate-200 bg-white px-4 font-bold text-slate-600 dark:border-slate-700 dark:bg-[#202624] dark:text-stone-300">Download Invoice</button>
+                          <button type="button" onClick={() => navigate("/chatbot")} className="min-h-9 rounded-md bg-forest px-4 font-bold text-white">Track Order</button>
+                          <button type="button" onClick={() => downloadTextFile(`woodverse-invoice-${order.id}.txt`, buildInvoice(order, profileInfo))} className="min-h-9 rounded-md border border-slate-200 bg-white px-4 font-bold text-slate-600 dark:border-slate-700 dark:bg-[#202624] dark:text-stone-300">Download Invoice</button>
                         </div>
                       </div>
                     )}
@@ -460,7 +460,7 @@ export function ProfilePage({ isLoggedIn, role, onLogout }) {
           </section>
         </div>
 
-        <aside className="h-fit rounded-lg border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-[#202624]">
+        <aside className="h-fit rounded-lg border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-[#202624]">
           {workspace && (
             <>
               <h2 className="text-xl font-bold text-slate-800 dark:text-stone-100">{workspace.label}</h2>
@@ -469,7 +469,7 @@ export function ProfilePage({ isLoggedIn, role, onLogout }) {
             </>
           )}
           <h2 className={`text-xl font-bold text-slate-800 dark:text-stone-100 ${workspace ? "mt-7 border-t border-slate-200 pt-6 dark:border-slate-700" : ""}`}>Account Actions</h2>
-          <button onClick={() => navigate("/cart")} className="mt-5 w-full rounded-md border border-slate-200 px-4 py-3 font-bold text-forest dark:border-slate-700 dark:text-emerald-200">View Cart</button>
+          <button onClick={() => navigate("/cart")} className="mt-3 w-full rounded-md border border-slate-200 px-4 py-3 font-bold text-forest dark:border-slate-700 dark:text-emerald-200">View Cart</button>
           <button onClick={() => navigate("/shop")} className="mt-3 w-full rounded-md border border-slate-200 px-4 py-3 font-bold text-forest dark:border-slate-700 dark:text-emerald-200">Continue Shopping</button>
           <button onClick={onLogout} className="mt-3 w-full rounded-md bg-forest px-4 py-3 font-bold text-white">Logout</button>
         </aside>
@@ -574,3 +574,4 @@ export function buildCustomerFulfillmentPlan(orderItems) {
     };
   });
 }
+

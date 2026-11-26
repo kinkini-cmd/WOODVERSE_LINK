@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import {
   CheckCircle2,
   Clock3,
@@ -203,8 +203,8 @@ export function VendorCustomerOrdersPage() {
         <section className="min-w-0">
           <VendorHeader onAction={setNotice} onNotifications={() => setNotice("Notifications are available from the Dashboard page.")} unreadCount={0} status="Orders" />
 
-          <div className="mx-auto grid w-full max-w-[1480px] gap-6 px-5 py-6 sm:px-8 lg:px-10">
-            <section className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-end">
+          <div className="mx-auto grid w-full max-w-[1480px] gap-4 px-5 py-6 sm:px-8 lg:px-10">
+            <section className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-end">
               <div>
                 <p className="text-sm font-extrabold uppercase tracking-[0.18em] text-[#115745]">Vendor Portal</p>
                 <h1 className="mt-2 text-3xl font-semibold leading-tight text-[#202621]">Customer Orders</h1>
@@ -238,7 +238,7 @@ export function VendorCustomerOrdersPage() {
                 </label>
                 <div className="flex flex-wrap gap-2">
                   {["All", "Vendor Approval", "Approved", "Processing", "Awaiting Payment", "Completed", "Cancelled"].map((item) => (
-                    <button key={item} onClick={() => setStatus(item)} className={`min-h-10 rounded-lg px-3 text-sm font-extrabold ${status === item ? "bg-[#115745] text-white" : "bg-[#f3eee6] text-[#3d4541]"}`}>
+                    <button key={item} onClick={() => setStatus(item)} className={`min-h-9 rounded-lg px-3 text-sm font-extrabold ${status === item ? "bg-[#115745] text-white" : "bg-[#f3eee6] text-[#3d4541]"}`}>
                       {item}
                     </button>
                   ))}
@@ -252,7 +252,7 @@ export function VendorCustomerOrdersPage() {
                 {filteredOrders.map((order) => {
                   const supplyCheck = getOrderSupplyCheck(order, vendorProducts);
                   return (
-                    <article key={order.id} className="grid grid-cols-[0.85fr_1.25fr_1.35fr_0.9fr_1fr_1fr_1.15fr_0.8fr] items-center gap-4 px-5 py-5 text-sm max-xl:grid-cols-1 sm:px-6">
+                    <article key={order.id} className="grid grid-cols-[0.85fr_1.25fr_1.35fr_0.9fr_1fr_1fr_1.15fr_0.8fr] items-center gap-4 px-5 py-3 text-sm max-xl:grid-cols-1 sm:px-6">
                       <strong className="text-[#202621]">{order.id}</strong>
                       <span className="grid grid-cols-[32px_minmax(0,1fr)] items-center gap-3">
                         <span className="grid h-8 w-8 place-items-center rounded-full bg-[#2f6757] text-xs font-bold text-white">{order.initials}</span>
@@ -261,7 +261,7 @@ export function VendorCustomerOrdersPage() {
                       <span className="font-semibold text-[#3d4541]">{order.product}</span>
                       <span className="text-[#66716b]">{order.dueDate}</span>
                       <strong>{order.amount}</strong>
-                      <select value={order.status} onChange={(event) => updateOrderStatus(order, event.target.value)} className={`min-h-10 w-fit rounded-full border-0 px-3 text-xs font-extrabold uppercase outline-none ${order.tone}`}>
+                      <select value={order.status} onChange={(event) => updateOrderStatus(order, event.target.value)} className={`min-h-9 w-fit rounded-full border-0 px-3 text-xs font-extrabold uppercase outline-none ${order.tone}`}>
                         <option>Vendor Approval</option>
                         <option>Approved</option>
                         <option>Processing</option>
@@ -270,15 +270,15 @@ export function VendorCustomerOrdersPage() {
                         <option>Cancelled</option>
                       </select>
                       <SupplyCheckBadge check={supplyCheck} />
-                      <button onClick={() => openOrder(order)} className="min-h-10 rounded-lg bg-[#eef4ef] px-3 text-sm font-extrabold text-[#115745]">View</button>
+                      <button onClick={() => openOrder(order)} className="min-h-9 rounded-lg bg-[#eef4ef] px-3 text-sm font-extrabold text-[#115745]">View</button>
                     </article>
                   );
                 })}
               </div>
-              {filteredOrders.length === 0 && <p className="m-5 rounded-lg bg-[#f8f4ec] p-5 text-sm font-semibold text-[#66716b]">No customer orders match this filter.</p>}
+              {filteredOrders.length === 0 && <p className="m-5 rounded-lg bg-[#f8f4ec] p-3 text-sm font-semibold text-[#66716b]">No customer orders match this filter.</p>}
             </section>
 
-            <div className="rounded-xl border border-[#c2cac5] bg-white p-5 shadow-sm">
+            <div className="rounded-xl border border-[#c2cac5] bg-white p-3 shadow-sm">
               <span className="text-xs font-extrabold uppercase tracking-wide text-[#66716b]">Filtered Order Value</span>
               <strong className="mt-1 block text-2xl text-[#202621]">LKR {totalValue.toLocaleString("en-US")}</strong>
             </div>
@@ -291,3 +291,4 @@ export function VendorCustomerOrdersPage() {
     </main>
   );
 }
+

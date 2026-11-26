@@ -121,11 +121,12 @@ function decodeJwt(token) {
 
 export async function apiRequest(path, options = {}) {
   const baseUrl = import.meta.env.VITE_API_URL || "";
+  const isFormData = options.body instanceof FormData;
   const response = await fetch(`${baseUrl}${path}`, {
     ...options,
     credentials: "include",
     headers: {
-      "content-type": "application/json",
+      ...(isFormData ? {} : { "content-type": "application/json" }),
       ...(options.headers || {}),
     },
   });

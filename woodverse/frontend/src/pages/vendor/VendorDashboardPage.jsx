@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import {
   PackagePlus,
   PlusCircle,
@@ -192,8 +192,8 @@ export function VendorDashboardPage() {
         <section className="min-w-0">
           <VendorHeader onAction={setNotice} onNotifications={() => setActiveModal("notifications")} unreadCount={unreadNotifications} status={notificationStatus} />
 
-          <div className="mx-auto grid w-full max-w-[1480px] gap-6 px-5 py-6 sm:px-8 lg:px-10">
-            <section className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-end">
+          <div className="mx-auto grid w-full max-w-[1480px] gap-4 px-5 py-6 sm:px-8 lg:px-10">
+            <section className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-end">
               <div>
                 <p className="text-sm font-extrabold uppercase tracking-[0.18em] text-[#115745]">Overview</p>
                 <h1 className="mt-2 text-2xl font-semibold leading-tight text-[#202621] sm:text-3xl">
@@ -222,14 +222,14 @@ export function VendorDashboardPage() {
               ))}
             </section>
 
-            <section className="grid gap-6 xl:grid-cols-12">
-              <article className="rounded-xl border border-[#c2cac5] bg-white p-5 shadow-sm sm:p-6 xl:col-span-8">
+            <section className="grid gap-4 xl:grid-cols-12">
+              <article className="rounded-xl border border-[#c2cac5] bg-white p-3 shadow-sm sm:p-4 xl:col-span-8">
                 <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
                   <div>
                     <h2 className="text-xl font-semibold text-[#202621]">Monthly Sales Performance</h2>
                     <p className="mt-1 text-sm text-[#66716b]">Revenue tracking for teak and mahogany collections.</p>
                   </div>
-                  <select value={range} onChange={(event) => { setRange(event.target.value); setNotice(`Sales range changed to ${event.target.value}.`); }} className="min-h-10 rounded-md border border-[#c4cbc7] bg-[#f8f4ec] px-3 text-sm font-semibold outline-none">
+                  <select value={range} onChange={(event) => { setRange(event.target.value); setNotice(`Sales range changed to ${event.target.value}.`); }} className="min-h-9 rounded-md border border-[#c4cbc7] bg-[#f8f4ec] px-3 text-sm font-semibold outline-none">
                     <option>Last 6 Months</option>
                     <option>Last 3 Months</option>
                     <option>This Year</option>
@@ -238,7 +238,7 @@ export function VendorDashboardPage() {
                 <SalesChart range={range} />
               </article>
 
-              <article className="rounded-xl border border-[#c2cac5] bg-white p-5 shadow-sm sm:p-6 xl:col-span-4">
+              <article className="rounded-xl border border-[#c2cac5] bg-white p-3 shadow-sm sm:p-4 xl:col-span-4">
                 <div className="flex items-start justify-between gap-4">
                   <div>
                     <h2 className="text-xl font-semibold text-[#202621]">Production Stages</h2>
@@ -264,7 +264,7 @@ export function VendorDashboardPage() {
               </article>
             </section>
 
-            <section className="grid gap-6 xl:grid-cols-12">
+            <section className="grid gap-4 xl:grid-cols-12">
               <RecentOrders orders={orderItems} onViewAll={() => setActiveModal("allOrders")} />
               <SystemAlerts alerts={alerts} onClear={clearAlert} onManageAll={() => setActiveModal("alerts")} />
             </section>
@@ -282,3 +282,4 @@ export function VendorDashboardPage() {
     </main>
   );
 }
+

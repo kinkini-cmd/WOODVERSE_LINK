@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -22,7 +22,7 @@ export function AdminDirectoryPage({ section, config, onStatus, onMessage, onCre
   const totalValue = config.items.reduce((sum, item) => sum + parseDirectoryValue(item.value), 0);
 
   return (
-    <section className="grid gap-6">
+    <section className="grid gap-4">
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-end">
         <div>
           <h2 className="text-2xl font-extrabold text-[#104d3f]">{section}</h2>
@@ -65,7 +65,7 @@ export function AdminDirectoryPage({ section, config, onStatus, onMessage, onCre
                 <tr key={item.id}>
                   <td className="px-5 py-4">
                     <span className="grid grid-cols-[40px_minmax(0,1fr)] items-center gap-3">
-                      <span className="grid h-10 w-10 place-items-center rounded-lg bg-[#d9ecd8] font-extrabold text-[#104d3f]">{getDirectoryInitials(item.name)}</span>
+                      <span className="grid h-9 w-9 place-items-center rounded-lg bg-[#d9ecd8] font-extrabold text-[#104d3f]">{getDirectoryInitials(item.name)}</span>
                       <span>
                         <strong className="block text-[#202621]">{item.name}</strong>
                         <span className="text-xs font-semibold text-[#66716b]">{item.id} - {item.email}</span>
@@ -90,7 +90,7 @@ export function AdminDirectoryPage({ section, config, onStatus, onMessage, onCre
               ))}
             </tbody>
           </table>
-          {filteredItems.length === 0 && <p className="p-5 text-sm font-semibold text-[#66716b]">No {section.toLowerCase()} match this filter.</p>}
+          {filteredItems.length === 0 && <p className="p-3 text-sm font-semibold text-[#66716b]">No {section.toLowerCase()} match this filter.</p>}
         </div>
       </section>
     </section>
@@ -99,8 +99,8 @@ export function AdminDirectoryPage({ section, config, onStatus, onMessage, onCre
 
 export function DirectoryStat({ icon: Icon, label, value, warning = false }) {
   return (
-    <article className="rounded-xl border border-[#c6cdc8] bg-white p-5 shadow-sm">
-      <span className={`grid h-10 w-10 place-items-center rounded-lg ${warning ? "bg-[#fff0cd] text-[#8b5633]" : "bg-[#e9f2ed] text-[#104d3f]"}`}>
+    <article className="rounded-xl border border-[#c6cdc8] bg-white p-3 shadow-sm">
+      <span className={`grid h-9 w-9 place-items-center rounded-lg ${warning ? "bg-[#fff0cd] text-[#8b5633]" : "bg-[#e9f2ed] text-[#104d3f]"}`}>
         <Icon className="h-5 w-5" />
       </span>
       <p className="mt-4 text-sm font-semibold text-[#66716b]">{label}</p>
@@ -130,3 +130,4 @@ export function ApprovalStatusBadge({ status }) {
     </span>
   );
 }
+
