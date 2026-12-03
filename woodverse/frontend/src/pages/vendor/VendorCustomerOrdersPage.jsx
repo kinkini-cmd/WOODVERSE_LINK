@@ -10,7 +10,7 @@ import { VendorHeader } from "./VendorHeader";
 import { VendorSidebar } from "./VendorSidebar";
 import { getInitials, parseOrderAmount } from "./format.js";
 import { NewOrderModal, OrderDetailsModal, ProductStat, SupplyCheckBadge, SupplyWarningPanel } from "./orderParts";
-import { createProductionWorkOrderFromCustomerOrder, getOrderSupplyCheck, getStoredVendorOrders, getStoredVendorProducts, loadVendorOrders } from "./orders.js";
+import { createProductionWorkOrderFromCustomerOrder, getOrderSupplyCheck, getStoredVendorOrders, getStoredVendorProducts, loadVendorOrders, vendorOrderNextActions, vendorStatusPresentation } from "./orders.js";
 import { initialOrders } from "./seed.js";
 import { vendorOpenNewOrderStorageKey, vendorOrdersStorageKey } from "./storageKeys.js";
 import { getOrderTone } from "./tone.js";
@@ -129,25 +129,16 @@ export function VendorCustomerOrdersPage() {
         }),
       });
       const persistedStatus = result.order?.status;
-      const statusPresentation = {
-        vendor_approval: "Vendor Approval",
-        processing: "Processing",
-        manufacturing: "Approved",
-        ready_for_delivery: "Awaiting Payment",
-        shipped: "Processing",
-        completed: "Completed",
-        cancelled: "Cancelled",
-      };
-      const confirmedStatus = statusPresentation[persistedStatus] || nextStatus;
-      const approvalResult = nextStatus === "Approved" ? createProductionWorkOrderFromCustomerOrder(order) : null;
+      const confirmedStatus = vendorStatusPresentation[persistedStatus]?.[0] || nextStatus;
+      const approvalResult = persistedStatus === "manufacturing" ? createProductionWorkOrderFromCustomerOrder(order) : null;
       setOrders((items) => items.map((item) => (
         item.id === order.id
-          ? { ...item, status: confirmedStatus, tone: getOrderTone(confirmedStatus), workOrderId: approvalResult?.workOrder?.id || item.workOrderId }
+          ? { ...item, status: confirmedStatus, statusCode: persistedStatus, tone: getOrderTone(confirmedStatus), workOrderId: approvalResult?.workOrder?.id || item.workOrderId }
           : item
       )));
       setActiveOrder((current) => (
         current?.id === order.id
-          ? { ...current, status: confirmedStatus, tone: getOrderTone(confirmedStatus), workOrderId: approvalResult?.workOrder?.id || current.workOrderId }
+          ? { ...current, status: confirmedStatus, statusCode: persistedStatus, tone: getOrderTone(confirmedStatus), workOrderId: approvalResult?.workOrder?.id || current.workOrderId }
           : current
       ));
       setStatus(confirmedStatus);
@@ -171,23 +162,6 @@ export function VendorCustomerOrdersPage() {
   const openOrder = (order) => {
     setActiveOrder(order);
     setActiveModal("details");
-  };
-
-  const createWorkOrderFromOrder = (order) => {
-    const result = createProductionWorkOrderFromCustomerOrder(order, {
-      priority: order.status === "Awaiting Payment" ? "Normal Priority" : "High Priority",
-      notes: `Created from customer order ${order.id}.`,
-    });
-    if (result.skipped) {
-      setNotice(`${order.id} is in stock. No production work order is needed.`);
-      setActiveModal(null);
-      return;
-    }
-    setOrders((items) => items.map((item) => (item.id === order.id ? { ...item, workOrderId: result.workOrder.id } : item)));
-    setNotice(result.created
-      ? `${result.workOrder.id} created from ${order.id}. Open Production Tracking to manage workshop stages.`
-      : `${result.workOrder.id} already exists for ${order.id} in Production Tracking.`);
-    setActiveModal(null);
   };
 
   const messageCustomer = (order) => {
@@ -237,7 +211,7 @@ export function VendorCustomerOrdersPage() {
                   <input value={query} onChange={(event) => setQuery(event.target.value)} className="min-w-0 flex-1 bg-transparent px-3 text-sm font-semibold outline-none" placeholder="Search order, customer, product..." />
                 </label>
                 <div className="flex flex-wrap gap-2">
-                  {["All", "Vendor Approval", "Approved", "Processing", "Awaiting Payment", "Completed", "Cancelled"].map((item) => (
+                  {["All", "Awaiting Approval", "Processing", "In Manufacturing", "Ready for Delivery", "Shipped", "Completed", "Cancelled"].map((item) => (
                     <button key={item} onClick={() => setStatus(item)} className={`min-h-9 rounded-lg px-3 text-sm font-extrabold ${status === item ? "bg-[#115745] text-white" : "bg-[#f3eee6] text-[#3d4541]"}`}>
                       {item}
                     </button>
@@ -261,14 +235,12 @@ export function VendorCustomerOrdersPage() {
                       <span className="font-semibold text-[#3d4541]">{order.product}</span>
                       <span className="text-[#66716b]">{order.dueDate}</span>
                       <strong>{order.amount}</strong>
-                      <select value={order.status} onChange={(event) => updateOrderStatus(order, event.target.value)} className={`min-h-9 w-fit rounded-full border-0 px-3 text-xs font-extrabold uppercase outline-none ${order.tone}`}>
-                        <option>Vendor Approval</option>
-                        <option>Approved</option>
-                        <option>Processing</option>
-                        <option>Awaiting Payment</option>
-                        <option>Completed</option>
-                        <option>Cancelled</option>
-                      </select>
+                      {order.databaseId && vendorOrderNextActions[order.statusCode]?.length ? (
+                        <select aria-label={`Next action for ${order.id}`} value="" onChange={(event) => updateOrderStatus(order, event.target.value)} className={`min-h-9 w-fit rounded-full border-0 px-3 text-xs font-extrabold uppercase outline-none ${order.tone}`}>
+                          <option value="" disabled>{order.status}</option>
+                          {vendorOrderNextActions[order.statusCode].map((action) => <option key={action.status} value={action.status}>{action.label}</option>)}
+                        </select>
+                      ) : <span className={`w-fit rounded-full px-3 py-2 text-xs font-extrabold uppercase ${order.tone}`}>{order.status}</span>}
                       <SupplyCheckBadge check={supplyCheck} />
                       <button onClick={() => openOrder(order)} className="min-h-9 rounded-lg bg-[#eef4ef] px-3 text-sm font-extrabold text-[#115745]">View</button>
                     </article>
@@ -287,7 +259,7 @@ export function VendorCustomerOrdersPage() {
       </div>
 
       {activeModal === "newOrder" && <NewOrderModal onClose={() => setActiveModal(null)} onSubmit={createOrder} />}
-      {activeModal === "details" && activeOrder && <OrderDetailsModal order={activeOrder} supplyCheck={getOrderSupplyCheck(activeOrder, vendorProducts)} onClose={() => setActiveModal(null)} onStatus={updateOrderStatus} onWorkOrder={createWorkOrderFromOrder} onMessage={messageCustomer} />}
+      {activeModal === "details" && activeOrder && <OrderDetailsModal order={activeOrder} supplyCheck={getOrderSupplyCheck(activeOrder, vendorProducts)} onClose={() => setActiveModal(null)} onStatus={updateOrderStatus} onMessage={messageCustomer} />}
     </main>
   );
 }

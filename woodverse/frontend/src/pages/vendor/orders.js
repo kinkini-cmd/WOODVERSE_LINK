@@ -132,6 +132,7 @@ export function apiOrderToVendorOrder(row, customerName) {
     dueDate: "-",
     amount: `LKR ${new Intl.NumberFormat("en-LK").format(Number(row.total_amount || 0))}`,
     status,
+    statusCode: row.status,
     tone,
     requiresManufacturing: Boolean(row.requires_manufacturing),
     fulfillmentPlan: plan.map((item) => ({
@@ -147,6 +148,16 @@ export function apiOrderToVendorOrder(row, customerName) {
     })),
   };
 }
+
+export const vendorOrderNextActions = {
+  vendor_approval: [{ status: "manufacturing", label: "Approve and start manufacturing" }],
+  processing: [{ status: "ready_for_delivery", label: "Mark ready for delivery" }],
+  manufacturing: [{ status: "ready_for_delivery", label: "Mark ready for delivery" }],
+  ready_for_delivery: [{ status: "shipped", label: "Mark shipped" }],
+  shipped: [{ status: "completed", label: "Mark completed" }],
+  completed: [],
+  cancelled: [],
+};
 
 // GET /api/orders is already scoped by role on the server, so a vendor only ever
 // receives their own rows.

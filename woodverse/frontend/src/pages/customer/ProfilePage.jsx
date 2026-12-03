@@ -1,4 +1,4 @@
-﻿import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ArrowRight,
   CreditCard,
@@ -11,7 +11,7 @@ import {
   Plus,
   UserRound,
 } from "lucide-react";
-import { navigate, formatPrice } from "../../utils";
+import { navigate, formatPrice, apiRequest } from "../../utils";
 import { Footer } from "../../components/LayoutParts";
 
 // Each trade role works in its own portal. Without this the storefront has no route
@@ -87,6 +87,54 @@ export function ProfilePage({ isLoggedIn, role, onLogout }) {
   });
   const [paymentSaved, setPaymentSaved] = useState(false);
   const [expandedOrder, setExpandedOrder] = useState(null);
+  const [customerOrders, setCustomerOrders] = useState([]);
+  const [ordersLoading, setOrdersLoading] = useState(false);
+  const [ordersError, setOrdersError] = useState("");
+  useEffect(() => {
+    if (!isLoggedIn || role !== "customer") return;
+    let cancelled = false;
+    setOrdersLoading(true);
+    apiRequest("/api/orders")
+      .then((result) => {
+        if (!cancelled) setCustomerOrders(Array.isArray(result?.data) ? result.data : []);
+      })
+      .catch((error) => {
+        if (!cancelled) setOrdersError(error.message || "Could not load your orders.");
+      })
+      .finally(() => {
+        if (!cancelled) setOrdersLoading(false);
+      });
+    return () => { cancelled = true; };
+  }, [isLoggedIn, role]);
+  const customerOrderRows = customerOrders.map((row) => {
+    const statusLabels = {
+      vendor_approval: "Awaiting vendor approval",
+      processing: "Processing",
+      manufacturing: "In manufacturing",
+      ready_for_delivery: "Ready for delivery",
+      shipped: "Shipped",
+      completed: "Completed",
+      cancelled: "Cancelled",
+    };
+    const status = statusLabels[row.status] || row.status;
+    const tone = row.status === "completed"
+      ? "bg-emerald-50 text-forest border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-200 dark:border-emerald-900"
+      : row.status === "cancelled"
+        ? "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/30 dark:text-rose-200 dark:border-rose-900"
+        : "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/30 dark:text-amber-200 dark:border-amber-900";
+    const plan = Array.isArray(row.fulfillment_plan) ? row.fulfillment_plan : [];
+    const date = row.created_at ? new Date(row.created_at).toLocaleDateString("en-LK", { dateStyle: "medium" }) : "Date unavailable";
+    return {
+      id: `WV-${String(row.id).slice(0, 8).toUpperCase()}`,
+      date,
+      status,
+      statusTone: tone,
+      items: plan.map((item) => `${item.name || "Item"} x${item.quantity || 1}`),
+      total: Number(row.total_amount || 0),
+      delivery: "Delivery updates will appear here when available.",
+      payment: "Payment processing is not connected yet.",
+    };
+  });
   const [showAddressForm, setShowAddressForm] = useState(false);
   const [editingAddress, setEditingAddress] = useState(null);
   const [deliveryAddresses, setDeliveryAddresses] = useState([
@@ -219,7 +267,7 @@ export function ProfilePage({ isLoggedIn, role, onLogout }) {
 
           <div className="mt-8 grid grid-cols-3 gap-4 max-sm:grid-cols-1">
             {[
-              ["Active orders", "2"],
+              ["Active orders", ordersLoading ? "..." : String(customerOrders.filter((order) => !["completed", "cancelled"].includes(order.status)).length)],
               ["Saved items", "8"],
               ["Support tickets", "1"],
             ].map(([label, value]) => (
@@ -388,38 +436,10 @@ export function ProfilePage({ isLoggedIn, role, onLogout }) {
             </div>
 
             <div className="grid gap-4">
-              {[
-                {
-                  id: "WV-10482",
-                  date: "Jul 24, 2026",
-                  status: "In production",
-                  statusTone: "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/30 dark:text-amber-200 dark:border-amber-900",
-                  items: ["Walnut Task Table", "Teak Desk Tray"],
-                  total: 87000,
-                  delivery: "Estimated Aug 2, 2026",
-                  payment: "Credit or debit card",
-                },
-                {
-                  id: "WV-10391",
-                  date: "Jul 18, 2026",
-                  status: "Delivered",
-                  statusTone: "bg-emerald-50 text-forest border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-200 dark:border-emerald-900",
-                  items: ["Housewarming Gift Set", "Bamboo Coaster Set"],
-                  total: 28800,
-                  delivery: "Delivered Jul 21, 2026",
-                  payment: "Bank transfer",
-                },
-                {
-                  id: "WV-10277",
-                  date: "Jun 30, 2026",
-                  status: "Cancelled",
-                  statusTone: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/30 dark:text-rose-200 dark:border-rose-900",
-                  items: ["Heritage Sideboard"],
-                  total: 112500,
-                  delivery: "Cancelled before dispatch",
-                  payment: "Cash on delivery deposit",
-                },
-              ].map((order) => {
+              {ordersLoading ? <p className="text-sm text-slate-500">Loading your orders…</p> : null}
+              {ordersError ? <p role="alert" className="text-sm text-rose-700">{ordersError}</p> : null}
+              {!ordersLoading && !ordersError && customerOrderRows.length === 0 ? <p className="text-sm text-slate-500">No placed orders yet. Orders you place will appear here.</p> : null}
+              {customerOrderRows.map((order) => {
                 const expanded = expandedOrder === order.id;
                 return (
                   <article key={order.id} className="rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-[#1d2422]">

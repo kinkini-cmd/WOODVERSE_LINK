@@ -4,11 +4,10 @@ import {
   CheckCircle2,
   Factory,
   MessageSquare,
-  PackagePlus,
   Send,
 } from "lucide-react";
 import { parseOrderAmount } from "./format.js";
-import { getOrderFulfillmentPlan, getStoredVendorProducts } from "./orders.js";
+import { getOrderFulfillmentPlan, getStoredVendorProducts, vendorOrderNextActions } from "./orders.js";
 import { ModalShell, OrderInfo } from "./shared";
 
 export function ProductStat({ icon: Icon, label, value, warning = false }) {
@@ -119,16 +118,12 @@ export function OrderDetailsModal({ order, supplyCheck, onClose, onStatus, onWor
           </div>
           <div className="grid content-start gap-3 rounded-xl border border-[#d9d5cd] bg-white p-3">
             <span className={`w-fit rounded-full px-2.5 py-1 text-xs font-extrabold uppercase ${order.tone}`}>{order.status}</span>
-            <button onClick={() => onStatus(order, "Approved")} className="inline-flex min-h-9 items-center justify-center gap-2 rounded-lg bg-[#115745] px-4 text-sm font-extrabold text-white">
-              <CheckCircle2 className="h-4 w-4" />
-              Approve And Send To Production
-            </button>
-            <button onClick={() => onStatus(order, "Processing")} className="min-h-9 rounded-lg bg-[#ffd0a8] px-4 text-sm font-extrabold text-[#8b5633]">Mark Processing</button>
-            <button onClick={() => onStatus(order, "Completed")} className="min-h-9 rounded-lg bg-[#d9ecd8] px-4 text-sm font-extrabold text-[#115745]">Mark Completed</button>
-            <button onClick={() => onWorkOrder(order)} className="inline-flex min-h-9 items-center justify-center gap-2 rounded-lg bg-[#115745] px-4 text-sm font-extrabold text-white">
-              <PackagePlus className="h-4 w-4" />
-              Create Work Order
-            </button>
+            {order.databaseId && (vendorOrderNextActions[order.statusCode] || []).map((action) => (
+              <button key={action.status} onClick={() => onStatus(order, action.status)} className="inline-flex min-h-9 items-center justify-center gap-2 rounded-lg bg-[#115745] px-4 text-sm font-extrabold text-white">
+                <CheckCircle2 className="h-4 w-4" />
+                {action.label}
+              </button>
+            ))}
             <button onClick={() => onMessage(order)} className="inline-flex min-h-9 items-center justify-center gap-2 rounded-lg border border-[#c4cbc7] bg-white px-4 text-sm font-extrabold text-[#3d4541]">
               <MessageSquare className="h-4 w-4" />
               Message Customer

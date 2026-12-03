@@ -193,33 +193,39 @@ export async function updateOrderStatus(user, orderId, status) {
     }
   }
 
-  const statusAliases = {
-    'Vendor Approval': 'vendor_approval',
-    'Approved': order.requires_manufacturing ? 'manufacturing' : 'processing',
-    'Processing': 'processing',
-    'Awaiting Payment': 'ready_for_delivery',
+  const legacyStatusAliases = {
+    'Approved': 'manufacturing',
     'In Manufacturing': 'manufacturing',
     'Ready for Delivery': 'ready_for_delivery',
     'Shipped': 'shipped',
     'Completed': 'completed',
-    'Cancelled': 'cancelled',
   };
-  const persistedStatus = statusAliases[status] || status;
-  const validStatuses = new Set([
-    'vendor_approval',
-    'processing',
-    'manufacturing',
-    'ready_for_delivery',
-    'shipped',
-    'completed',
-    'cancelled',
-  ]);
-  if (!validStatuses.has(persistedStatus)) {
-    throw new InvalidOrderStatusError();
+  const persistedStatus = legacyStatusAliases[status] || status;
+  const allowedTransitions = {
+    vendor_approval: new Set(['manufacturing']),
+    processing: new Set(['ready_for_delivery']),
+    manufacturing: new Set(['ready_for_delivery']),
+    ready_for_delivery: new Set(['shipped']),
+    shipped: new Set(['completed']),
+    completed: new Set(),
+    cancelled: new Set(),
+  };
+
+  if (persistedStatus === 'cancelled') {
+    if (user.role !== 'admin') {
+      throw new UnauthorizedOrderAccessError('Only admins can cancel orders.');
+    }
+    if (order.status === 'completed' || order.status === 'cancelled') {
+      throw new InvalidOrderStatusError(`Cannot cancel an order in ${order.status}.`);
+    }
+    return await dao.updateStatus(orderId, persistedStatus);
   }
-  if (user.role === 'vendor' && persistedStatus === 'cancelled') {
-    throw new UnauthorizedOrderAccessError('Only admins can cancel orders.');
+
+  const nextStatuses = allowedTransitions[order.status];
+  if (!nextStatuses || !nextStatuses.has(persistedStatus)) {
+    throw new InvalidOrderStatusError(`Cannot move an order from ${order.status} to ${persistedStatus}.`);
   }
+
   return await dao.updateStatus(orderId, persistedStatus);
 }
 
