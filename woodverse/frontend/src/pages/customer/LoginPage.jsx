@@ -26,7 +26,7 @@ const DEMO_ACCOUNTS = [
   { role: "Customer", email: "customer@woodverse.example", pass: "customer123" },
   { role: "Vendor", email: "vendor@woodverse.example", pass: "vendor123" },
   { role: "Supplier", email: "ops@woodverse.example", pass: "TestPass123" },
-  { role: "Admin", email: "admin@woodverse.example", pass: "admin123" },
+  { role: "Admin", email: "admin@woodverse.example", pass: "WoodVerse@123" },
 ];
 
 export function LoginPage({ onAuthSuccess }) {

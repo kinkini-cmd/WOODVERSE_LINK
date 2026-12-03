@@ -81,9 +81,9 @@ function FooterLinks({ title, links, onOpen }) {
   );
 }
 
-export function ChatLauncher() {
+export function ChatLauncher({ hideOnMobile = false }) {
   return (
-    <div className="group fixed bottom-6 right-6 z-30 flex items-center gap-3 sm:bottom-8 sm:right-8">
+    <div className={`group fixed bottom-6 right-6 z-30 flex items-center gap-3 sm:bottom-8 sm:right-8 ${hideOnMobile ? "max-sm:hidden" : ""}`}>
       <div className="pointer-events-none hidden translate-x-2 rounded-xl border border-line bg-white/95 px-3 py-1.5 text-xs font-extrabold text-action opacity-0 shadow-lg backdrop-blur transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100 dark:border-slate-800 dark:bg-slate-900/95 dark:text-brand-100 md:block">
         Ask WoodVerse AI
       </div>

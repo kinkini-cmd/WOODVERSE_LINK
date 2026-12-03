@@ -195,7 +195,7 @@ export default function App() {
 
   return (
     <div className={theme === "dark" ? "min-h-screen bg-forest-950 text-brand-100" : "min-h-screen bg-paper text-ink"}>
-      {!isAuthPage && !isStandalonePage && page !== "home" && <Header path={path} theme={theme} cartCount={cartCount} isLoggedIn={isLoggedIn} onToggleTheme={toggleTheme} onLogout={handleLogout} />}
+      {!isAuthPage && !isStandalonePage && page !== "home" && <Header path={path} theme={theme} cartCount={cartCount} isLoggedIn={isLoggedIn} onToggleTheme={toggleTheme} onLogout={handleLogout} showChatLink={["shop", "furniture", "gifts"].includes(page)} />}
       {isBlocked ? (
         <RouteLoading standalone={isStandalonePage} />
       ) : (
@@ -244,7 +244,7 @@ export default function App() {
         </Suspense>
       </ErrorBoundary>
       )}
-      {page !== "chatbot" && !isAuthPage && !isStandalonePage && !isBlocked && <ChatLauncher />}
+      {page !== "chatbot" && !isAuthPage && !isStandalonePage && !isBlocked && <ChatLauncher hideOnMobile={["shop", "furniture", "gifts"].includes(page)} />}
     </div>
   );
 }
@@ -262,6 +262,9 @@ function normalizeCatalogProducts(apiProducts) {
     const fallback = fallbackProducts.find((item) => item.name === product.name || item.id === product.id) || {};
     const quantityAvailable = Number(product.quantityAvailable ?? product.stock_quantity ?? 0);
     const stockType = product.stockType || (quantityAvailable === 0 ? "out" : quantityAvailable <= 4 ? "low" : "in");
+    const apiImage = product.image || product.imageUrl || product.image_url;
+    const hasKnownWebpMatch = apiImage && fallback.image &&
+      apiImage.replace(/\.png$/i, "") === fallback.image.replace(/\.webp$/i, "");
     return {
       ...fallback,
       ...product,
@@ -277,7 +280,7 @@ function normalizeCatalogProducts(apiProducts) {
       stock: product.stock || (stockType === "out" ? "Out of Stock" : stockType === "low" ? `Low Stock (${quantityAvailable})` : "In Stock"),
       stockType,
       tags: fallback.tags || [product.material, product.category].filter(Boolean),
-      image: product.image || product.imageUrl || product.image_url || fallback.image,
+      image: hasKnownWebpMatch ? fallback.image : apiImage || fallback.image,
       category: product.category || fallback.category || "furniture",
       room: fallback.room || product.room || (product.category === "gift" ? "Gift Sets" : "Living"),
       featured: fallback.featured || index + 1,

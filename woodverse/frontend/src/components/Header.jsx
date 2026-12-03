@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Heart, Moon, Search, ShoppingCart, Sun, UserRound } from "lucide-react";
+import { Bot, Heart, LogOut, Moon, Search, ShoppingCart, Sun, UserRound } from "lucide-react";
 import { BrandLogo } from "./BrandLogo";
 import { Button } from "./ui/Button";
 import { NavItem } from "./ui/NavItem";
@@ -12,7 +12,7 @@ export const headerLinks = [
   ["Features", "/features"],
 ];
 
-export function Header({ path, theme, onToggleTheme, cartCount, isLoggedIn, onLogout }) {
+export function Header({ path, theme, onToggleTheme, cartCount, isLoggedIn, onLogout, showChatLink = false }) {
   const [searchQuery, setSearchQuery] = useState("");
 
   const handleSearch = (e) => {
@@ -40,6 +40,11 @@ export function Header({ path, theme, onToggleTheme, cartCount, isLoggedIn, onLo
             </NavItem>
           );
         })}
+        {showChatLink && (
+          <button type="button" onClick={() => navigate("/chatbot")} className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-muted hover:bg-brand-100 hover:text-action dark:text-stone-300 dark:hover:bg-white/5 dark:hover:text-brand-100 sm:hidden" aria-label="Open chat assistant">
+            <Bot className="h-5 w-5" />
+          </button>
+        )}
       </nav>
 
       <form onSubmit={handleSearch} className="flex h-9 w-full max-w-md min-w-0 items-center justify-self-end rounded-full border border-line bg-paper px-3 text-muted dark:border-slate-700 dark:bg-forest-950 max-lg:order-4 max-lg:col-span-2 max-lg:max-w-none">
@@ -56,8 +61,9 @@ export function Header({ path, theme, onToggleTheme, cartCount, isLoggedIn, onLo
 
       <div className="flex items-center gap-4 max-sm:gap-2">
         {isLoggedIn && (
-          <Button variant="ghost" size="sm" onClick={onLogout} className="px-2">
-            Log out
+          <Button variant="ghost" size="sm" onClick={onLogout} className="px-2 max-sm:size-9 max-sm:px-2" aria-label="Log out">
+            <LogOut className="hidden h-4 w-4 max-sm:block" />
+            <span className="max-sm:hidden">Log out</span>
           </Button>
         )}
         <button onClick={() => navigate(isLoggedIn ? "/profile" : "/login")} className="text-muted hover:text-action dark:text-stone-300 dark:hover:text-brand-100" aria-label="Wishlist">

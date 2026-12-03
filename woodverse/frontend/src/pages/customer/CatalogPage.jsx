@@ -133,6 +133,7 @@ export function CatalogPage({ title, subtitle, items, addToCart }) {
 export function CategoryPage({ type, items: catalogItems = [], addToCart }) {
   const gift = type === "gift";
   const [sort, setSort] = useState("featured");
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [selectedRooms, setSelectedRooms] = useState([]);
   const [selectedMaterials, setSelectedMaterials] = useState([]);
   const items = catalogItems.filter((item) => item.category === type);
@@ -197,18 +198,22 @@ export function CategoryPage({ type, items: catalogItems = [], addToCart }) {
         </div>
       </section>
 
-      <section className="page-shell grid grid-cols-2 gap-3 pb-8 lg:grid-cols-4 max-sm:grid-cols-1">
+      <section className="page-shell grid grid-cols-2 gap-3 pb-8 lg:grid-cols-4">
         {(gift ? ["Keepsakes", "Desk Gifts", "Home Decor", "Gift Sets"] : ["Dining", "Bedroom", "Living", "Workspace"]).map((label, index) => (
-          <div key={label} className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900">
+          <div key={label} className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:p-5 dark:border-slate-700 dark:bg-slate-900">
             <span className="text-sm font-extrabold text-forest dark:text-emerald-200">{String(index + 1).padStart(2, "0")}</span>
-            <h3 className="mt-3 break-words text-lg font-semibold leading-snug">{label}</h3>
-            <p className="mt-1 break-words leading-snug text-slate-500 dark:text-slate-400">{gift ? "Gift-ready artisan products" : "Room-ready wooden furniture"}</p>
+            <h3 className="mt-2 break-words text-base font-semibold leading-snug sm:mt-3 sm:text-lg">{label}</h3>
+            <p className="mt-1 break-words text-xs leading-snug text-slate-500 sm:text-sm dark:text-slate-400">{gift ? "Gift-ready artisan products" : "Room-ready wooden furniture"}</p>
           </div>
         ))}
       </section>
 
       <section className="page-shell grid gap-8 pb-16 lg:grid-cols-[280px_minmax(0,1fr)] max-lg:grid-cols-1">
-        <aside>
+        <button type="button" onClick={() => setMobileFiltersOpen((open) => !open)} aria-expanded={mobileFiltersOpen} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 text-sm font-bold text-slate-700 shadow-sm hover:bg-slate-50 lg:hidden dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
+          <Filter className="h-4 w-4" />
+          {mobileFiltersOpen ? "Hide filters" : `Filters${selectedRooms.length + selectedMaterials.length ? ` (${selectedRooms.length + selectedMaterials.length})` : ""}`}
+        </button>
+        <aside className={`${mobileFiltersOpen ? "block" : "hidden"} lg:block`}>
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900">
             <h2 className="mb-6 text-lg font-extrabold">Filters</h2>
             <FilterPanel
@@ -222,6 +227,7 @@ export function CategoryPage({ type, items: catalogItems = [], addToCart }) {
               onToggleSecond={toggleMaterial}
               onClear={clearAllFilters}
             />
+            <button type="button" onClick={() => setMobileFiltersOpen(false)} className="mt-4 min-h-11 w-full rounded-lg border border-slate-200 px-4 text-sm font-semibold text-slate-600 hover:bg-slate-50 lg:hidden dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800">Done</button>
           </div>
         </aside>
         <div>
