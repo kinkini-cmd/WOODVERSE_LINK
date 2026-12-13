@@ -72,6 +72,8 @@ export function AdminOverviewSection({
   visibleApprovals,
   visibleActivities,
   showAllActivities,
+  liveMetrics = null,
+  systemHealth = null,
   onOpenApprovalManager,
   onApprove,
   onReview,
@@ -79,10 +81,33 @@ export function AdminOverviewSection({
   onToggleShowAllActivities,
   onOpenSupport,
 }) {
+  const cards = liveMetrics
+    ? [
+        { ...metricCards[0], value: `LKR ${new Intl.NumberFormat("en-LK").format(liveMetrics.totalRevenue)}` },
+        { ...metricCards[1], value: String(liveMetrics.totalOrders) },
+        { ...metricCards[2], value: String(liveMetrics.activeVendors) },
+        { ...metricCards[3], value: String(liveMetrics.pendingApprovals) },
+        { ...metricCards[4], value: String(liveMetrics.customers) },
+        { ...metricCards[5], value: String(liveMetrics.totalProducts) },
+      ]
+    : metricCards;
+
+  const healthLines = systemHealth
+    ? [
+        { ...systemHealth.api, tone: "bg-white" },
+        { ...systemHealth.database, tone: systemHealth.database?.value >= 80 ? "bg-green-300" : "bg-amber-300" },
+        { ...systemHealth.aiService, tone: systemHealth.aiService?.value >= 80 ? "bg-green-300" : "bg-amber-300" },
+      ]
+    : [
+        { label: "Inventory Sync", status: "Optimal", value: 94, tone: "bg-green-300" },
+        { label: "Payment Gateway", status: "Active", value: 100, tone: "bg-white" },
+        { label: "Logistics API", status: "Delay", value: 66, tone: "bg-amber-300" },
+      ];
+
   return (
     <>
       <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-6">
-        {metricCards.map((card) => (
+        {cards.map((card) => (
           <AdminMetricCard key={card.label} {...card} />
         ))}
       </section>
@@ -118,11 +143,17 @@ export function AdminOverviewSection({
               </span>
               <h3 className="text-xl font-bold">System Health</h3>
             </div>
-            <HealthLine label="Inventory Sync" status="Optimal" value={94} tone="bg-green-300" />
-            <HealthLine label="Payment Gateway" status="Active" value={100} tone="bg-white" />
-            <HealthLine label="Logistics API" status="Delay" value={66} tone="bg-amber-300" />
+            {healthLines.map((line) => (
+              <HealthLine
+                key={line.label}
+                label={line.label}
+                status={line.latencyMs != null ? `${line.status} (${line.latencyMs}ms)` : line.status}
+                value={line.value}
+                tone={line.tone}
+              />
+            ))}
             <p className="mt-3 rounded-lg border border-white/15 bg-white/10 p-4 text-sm font-medium italic leading-relaxed text-white/80">
-              Next scheduled maintenance in 14 hours. No downtime expected.
+              {systemHealth ? "Live dependency probes from Express API, PostgreSQL, and AI NLU service." : "Next scheduled maintenance in 14 hours. No downtime expected."}
             </p>
           </section>
 

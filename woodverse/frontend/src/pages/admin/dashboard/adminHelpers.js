@@ -49,6 +49,45 @@ export function mapApiVendor(vendor) {
   };
 }
 
+export function mapApiUser(user) {
+  const status = user.status === "suspended"
+    ? "Suspended"
+    : user.status === "active"
+      ? "Active"
+      : "Pending";
+  return {
+    id: user.id,
+    name: user.full_name || user.email || "User",
+    email: user.email || "",
+    location: "—",
+    status,
+    orders: 0,
+    value: "LKR 0",
+    joined: user.created_at ? new Date(user.created_at).toLocaleDateString("en-LK") : "—",
+  };
+}
+
+export function mapApiProduct(product) {
+  const statusMap = {
+    published: "Published",
+    pending: "Pending",
+    rejected: "Rejected",
+    draft: "Draft",
+  };
+  return {
+    id: product.id,
+    name: product.name || "Product",
+    vendor: product.vendor_name || "Vendor",
+    category: product.category || "Furniture",
+    price: `LKR ${new Intl.NumberFormat("en-LK").format(Number(product.price || 0))}`,
+    stock: Number(product.stock_quantity ?? 0),
+    status: statusMap[product.status] || "Published",
+    featured: Boolean(product.featured),
+    sales: Number(product.sales || 0),
+    submitted: product.created_at ? new Date(product.created_at).toLocaleDateString("en-LK") : "—",
+  };
+}
+
 export function downloadJsonFile(filename, data) {
   try {
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });

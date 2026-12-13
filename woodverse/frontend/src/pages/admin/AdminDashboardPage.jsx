@@ -74,6 +74,8 @@ import {
   adminSectionPaths,
   dispatchRoleNotification,
   downloadJsonFile,
+  mapApiProduct,
+  mapApiUser,
   mapApiVendor,
 } from "./dashboard/adminHelpers.js";
 import { AdminHeader, AdminMobileNav, AdminSidebar } from "./dashboard/AdminHeaderAndNav";
@@ -111,6 +113,8 @@ export function AdminDashboardPage() {
     }
   });
   const [auditLog, setAuditLog] = useState(() => getStoredList(adminAuditLogStorageKey));
+  const [liveMetrics, setLiveMetrics] = useState(null);
+  const [systemHealth, setSystemHealth] = useState(null);
   const [showAllActivities, setShowAllActivities] = useState(false);
   const [dateLabel, setDateLabel] = useState("Oct 24, 2023 - Today");
   const [supportOpen, setSupportOpen] = useState(false);
@@ -169,6 +173,57 @@ export function AdminDashboardPage() {
     }).catch((error) => {
       setNotice(`Could not load vendors from the server: ${error.message}`);
     });
+
+    apiRequest("/api/users?limit=100").then(({ data = [] }) => {
+      if (!Array.isArray(data) || !data.length) return;
+      const mappedCustomers = data.filter((u) => u.role === "customer").map(mapApiUser);
+      const mappedSuppliers = data.filter((u) => u.role === "supplier").map(mapApiUser);
+      if (mappedCustomers.length) setCustomers(mappedCustomers);
+      if (mappedSuppliers.length) setSuppliers(mappedSuppliers);
+    }).catch(() => {});
+
+    apiRequest("/api/products?limit=100").then(({ data = [] }) => {
+      if (Array.isArray(data) && data.length) setProducts(data.map(mapApiProduct));
+    }).catch(() => {});
+
+    apiRequest("/api/admin/metrics").then((data) => {
+      if (data && typeof data.totalOrders === "number") setLiveMetrics(data);
+    }).catch(() => {});
+
+    apiRequest("/api/admin/system-health").then((data) => {
+      if (data?.database && data?.aiService) setSystemHealth(data);
+    }).catch(() => {});
+
+    apiRequest("/api/admin/audit-logs").then(({ data = [] }) => {
+      if (Array.isArray(data) && data.length) {
+        setAuditLog(data.map((row) => ({
+          id: row.id,
+          message: row.detail,
+          actor: row.actor_name || "Admin",
+          time: row.created_at ? new Date(row.created_at).toLocaleString("en-LK", { dateStyle: "medium", timeStyle: "short" }) : "Just now",
+        })));
+      }
+    }).catch(() => {});
+
+    apiRequest("/api/admin/notifications").then(({ data = [] }) => {
+      if (Array.isArray(data) && data.length) {
+        setAdminNotifications(data.map((row) => ({
+          id: row.id,
+          audiences: [row.audience],
+          title: row.title,
+          message: row.message,
+          priority: row.priority || "Normal",
+          time: row.created_at ? new Date(row.created_at).toLocaleString("en-LK", { dateStyle: "medium", timeStyle: "short" }) : "Just now",
+          status: "Sent",
+        })));
+      }
+    }).catch(() => {});
+
+    apiRequest("/api/admin/settings").then(({ settings }) => {
+      if (settings && typeof settings === "object") {
+        setSystemSettings((current) => ({ ...current, ...settings }));
+      }
+    }).catch(() => {});
   }, []);
 
   const filteredApprovals = useMemo(() => {
@@ -224,6 +279,8 @@ export function AdminDashboardPage() {
       saveStoredList(config.storageKey, next);
       return next;
     });
+    const apiStatus = status === "Suspended" ? "suspended" : "active";
+    apiRequest(`/api/users/${entity.id}/status`, { method: "PATCH", body: JSON.stringify({ status: apiStatus }) }).catch(() => {});
     dispatchRoleNotification(
       config.audience,
       `AN-${Date.now()}-${entity.id}`,
@@ -264,6 +321,8 @@ export function AdminDashboardPage() {
       saveStoredList(adminProductsStorageKey, next);
       return next;
     });
+    const apiStatus = status.toLowerCase();
+    apiRequest(`/api/products/${product.id}`, { method: "PATCH", body: JSON.stringify({ status: apiStatus }) }).catch(() => {});
     notifyProductVendor(product, `Product status updated: ${product.name}`, `${product.name} is now marked ${status} by WoodVerse Admin.`, status === "Rejected" ? "High" : "Normal");
     setActivities((items) => [{
       icon: Package,
@@ -293,6 +352,7 @@ export function AdminDashboardPage() {
       saveStoredList(adminProductsStorageKey, next);
       return next;
     });
+    apiRequest(`/api/products/${product.id}`, { method: "PATCH", body: JSON.stringify({ stockQuantity: nextStock }) }).catch(() => {});
     notifyProductVendor(product, "Product stock adjusted", `${product.name} stock was increased to ${nextStock} by admin.`, "Normal");
     setNotice(`${product.name} stock increased to ${nextStock}.`);
   };
@@ -335,6 +395,9 @@ export function AdminDashboardPage() {
       saveStoredList(adminOrdersStorageKey, next);
       return next;
     });
+    if (field === "status" && order.databaseId) {
+      apiRequest(`/api/orders/${order.databaseId}`, { method: "PATCH", body: JSON.stringify({ status: value.toLowerCase().replaceAll(" ", "_") }) }).catch(() => {});
+    }
     notifyOrderParties(
       order,
       `Order ${order.id} updated`,
@@ -483,6 +546,7 @@ export function AdminDashboardPage() {
       saveStoredList(adminAuditLogStorageKey, next);
       return next;
     });
+    apiRequest("/api/admin/audit-logs", { method: "POST", body: JSON.stringify({ action: "admin.setting", detail: message }) }).catch(() => {});
     setActivities((items) => [{
       icon: Settings,
       title: "System Setting Updated",
@@ -506,6 +570,7 @@ export function AdminDashboardPage() {
     try {
       localStorage.setItem(adminSystemSettingsStorageKey, JSON.stringify(systemSettings));
     } catch {}
+    apiRequest("/api/admin/settings", { method: "PUT", body: JSON.stringify({ settings: systemSettings }) }).catch(() => {});
     recordAudit("System settings saved.");
   };
 
@@ -514,6 +579,7 @@ export function AdminDashboardPage() {
     try {
       localStorage.setItem(adminSystemSettingsStorageKey, JSON.stringify(systemSettingsSeed));
     } catch {}
+    apiRequest("/api/admin/settings", { method: "PUT", body: JSON.stringify({ settings: systemSettingsSeed }) }).catch(() => {});
     recordAudit("System settings reset to defaults.");
   };
 
@@ -524,6 +590,9 @@ export function AdminDashboardPage() {
   };
 
   const testIntegration = (field, label) => {
+    apiRequest("/api/admin/system-health").then((data) => {
+      if (data?.database && data?.aiService) setSystemHealth(data);
+    }).catch(() => {});
     const nextStatus = field === "logisticsApi" ? "Active" : "Optimal";
     setSystemSettings((current) => ({ ...current, [field]: nextStatus }));
     recordAudit(`${label} connection tested and marked ${nextStatus}.`);
@@ -566,6 +635,7 @@ export function AdminDashboardPage() {
       requestedAt: new Date().toISOString(),
       status: "Sent",
     });
+    apiRequest("/api/auth/forgot-password", { method: "POST", body: JSON.stringify({ email: adminProfile.email }) }).catch(() => {});
     recordAudit(`Password reset sent to ${adminProfile.email}.`);
   };
 
@@ -690,6 +760,7 @@ export function AdminDashboardPage() {
       const existing = JSON.parse(localStorage.getItem("woodverse-admin-support-tickets") || "[]");
       localStorage.setItem("woodverse-admin-support-tickets", JSON.stringify([ticket, ...existing]));
     } catch {}
+    apiRequest("/api/admin/support-tickets", { method: "POST", body: JSON.stringify({ subject: ticket.subject }) }).catch(() => {});
     setSupportOpen(false);
     setNotice(`Support ticket ${ticket.id} created.`);
   };
@@ -721,6 +792,15 @@ export function AdminDashboardPage() {
     const nextHistory = [adminRecord, ...adminNotifications];
     setAdminNotifications(nextHistory);
     saveStoredList(adminNotificationStorageKey, nextHistory);
+    apiRequest("/api/admin/notifications", {
+      method: "POST",
+      body: JSON.stringify({
+        audience: notificationForm.audience,
+        priority: notificationForm.priority,
+        title: adminRecord.title,
+        message: adminRecord.message,
+      }),
+    }).catch(() => {});
     setActivities((items) => [{
       icon: Bell,
       title: `Admin notification sent to ${audiences.join(", ")}`,
@@ -797,6 +877,8 @@ export function AdminDashboardPage() {
                 visibleApprovals={visibleApprovals}
                 visibleActivities={visibleActivities}
                 showAllActivities={showAllActivities}
+                liveMetrics={liveMetrics}
+                systemHealth={systemHealth}
                 onOpenApprovalManager={openApprovalManager}
                 onApprove={approveEntity}
                 onReview={openReviewEntity}
