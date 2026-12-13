@@ -5,6 +5,7 @@ import { HomeHero } from "./home/HomeHero";
 import { CategoriesSection, FeaturedProductsSection, ProductSection } from "./home/HomeCatalogSections";
 import { HomeAboutSection } from "./home/HomeAboutSection";
 import { TraditionalToolsSection } from "./home/TraditionalToolsSection";
+import { MotionGuidelineSection } from "./home/MotionGuidelineSection";
 import {
   AnimatedStat,
   FeaturesSection,
@@ -42,6 +43,7 @@ export function HomePage({ addToCart, cartCount = 0 }) {
       <SectionDivider />
       <VendorsSection />
       <HowItWorksSection />
+      <MotionGuidelineSection />
       <StatsSection />
       <SectionDivider />
       <PlatformPreviewSection />
