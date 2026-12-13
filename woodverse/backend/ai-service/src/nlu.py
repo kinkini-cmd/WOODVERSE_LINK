@@ -14,17 +14,21 @@ from __future__ import annotations
 import json
 import re
 import threading
-from contextlib import asynccontextmanager
+from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
 
-from fastapi import Depends, FastAPI, HTTPException, Security
-from fastapi.middleware.cors import CORSMiddleware
-from fastapi.security.api_key import APIKeyHeader
-from pydantic import BaseModel, Field, field_validator
+import httpx
 
-from .config import API_KEY, API_KEY_CONFIGURED, API_KEY_NAME, describe as describe_config
-from .services.stock_service import classify_stock_decision, render_stock_reply
-from .data.intents import INTENT_DESCRIPTIONS, TRAINING_EXAMPLES
+from .config import LLM_API_KEY, LLM_BASE_URL, LLM_MAX_TOKENS, LLM_MODEL, LLM_TIMEOUT_SECONDS, llm_configured
+from .order_status import extract_reference_from_text
+
+_INTENTS_DATA_PATH = Path(__file__).resolve().parent / "data" / "intents.json"
+with _INTENTS_DATA_PATH.open("r", encoding="utf-8") as _intents_file:
+    _INTENTS_DATA: dict[str, Any] = json.load(_intents_file)
+
+INTENT_DESCRIPTIONS: dict[str, str] = _INTENTS_DATA["INTENT_DESCRIPTIONS"]
+TRAINING_EXAMPLES: dict[str, list[str]] = _INTENTS_DATA["TRAINING_EXAMPLES"]
 
 
 ALLOWED_INTENTS: tuple[str, ...] = (
@@ -241,157 +245,3 @@ def classify(message: str) -> NluResult:
 
 def is_confident(result: NluResult) -> bool:
     return result.confidence >= _MIN_CONFIDENCE
-
-
-# ------------------------------------------------------- stock decision helper
-
-def classify_stock_decision(items: list[dict]) -> dict[str, Any]:
-    """Classify a stock decision request using the service layer logic."""
-    return classify_stock_decision(items)
-
-
-# ------------------------------------------------------- entrypoint
-
-
-@app.get("/health", dependencies=[Depends(verify_api_key)])
-def health() -> dict[str, Any]:
-    """
-    FIX: Health endpoint now requires the API key.
-    Previously it was open and leaked whether the DB, LLM and API key were
-    configured — useful info for an attacker probing the service.
-    """
-    return {
-        "ok": True,
-        "service": "woodverse-ai-service",
-        "version": "1.1.0",
-        "liveIntents": ["order_tracking", "product_search", "production", "vendor_supplier"],
-    }
-
-
-@app.post("/ai/chat", response_model=ChatResponse, dependencies=[Depends(verify_api_key)])
-def chat(request: ChatRequest) -> ChatResponse:
-    """
-    Route a customer message to an intent and return a reply.
-
-    DB-live intents:
-      order_tracking  — orders + vendors table, scoped to actorId
-      product_search  — products + vendors table (published only)
-      production      — orders table (active/manufacturing, scoped to actorId)
-      vendor_supplier — vendors table (approved only)
-
-    All other intents return canned text; no DB query is issued.
-
-    Security:
-    - actorId comes from the JWT injected by the Node API, never the browser.
-    - context is sanitized by ChatRequest.sanitize_context() before use.
-    - All DB queries are fully parameterised.
-    """
-    nlu = classify(request.message)
-
-    # ── Low-confidence: keyword fallback ──────────────────────────────────
-    if not is_confident(nlu):
-        reply, suggestions = _fallback_reply(request.message)
-        return ChatResponse(
-            reply=reply,
-            intent=nlu.intent,
-            confidence=nlu.confidence,
-            suggestions=suggestions,
-            source=f"{nlu.source}+keyword-fallback",
-        )
-
-    intent = nlu.intent
-
-    # ── order_tracking: original live DB path ─────────────────────────────
-    if intent == "order_tracking":
-        customer_id = normalize_uuid(request.actorId)
-        if not customer_id:
-            return ChatResponse(
-                reply="Sign in to your account and I can read the live status of your orders.",
-                intent=intent,
-                confidence=nlu.confidence,
-                suggestions=["Sign in", "Contact support"],
-                source=nlu.source,
-            )
-        order_result = load_order_status(
-            customer_id=customer_id,
-            order_reference=nlu.order_reference,
-            message=request.message,
-        )
-        reply, suggestions = render_order_reply(order_result)
-        return ChatResponse(
-            reply=reply,
-            intent=intent,
-            confidence=nlu.confidence,
-            suggestions=suggestions,
-            source=nlu.source,
-            orderData=order_result,
-        )
-
-    # ── product_search: live catalog query ────────────────────────────────
-    if intent == "product_search":
-        result = search_products(request.message)
-        reply, suggestions = render_product_reply(result)
-        return ChatResponse(
-            reply=reply,
-            intent=intent,
-            confidence=nlu.confidence,
-            suggestions=suggestions,
-            source=nlu.source,
-            catalogData=result,
-        )
-
-    # ── production: live manufacturing progress ───────────────────────────
-    if intent == "production":
-        customer_id = normalize_uuid(request.actorId)
-        if not customer_id:
-            return ChatResponse(
-                reply="Sign in to your account and I can show your live production and manufacturing progress.",
-                intent=intent,
-                confidence=nlu.confidence,
-                suggestions=["Sign in", "Contact support"],
-                source=nlu.source,
-            )
-        result = search_production(customer_id)
-        reply, suggestions = render_production_reply(result)
-        return ChatResponse(
-            reply=reply,
-            intent=intent,
-            confidence=nlu.confidence,
-            suggestions=suggestions,
-            source=nlu.source,
-            catalogData=result,
-        )
-
-    # ── vendor_supplier: live vendor info ─────────────────────────────────
-    if intent == "vendor_supplier":
-        result = search_vendors(request.message)
-        reply, suggestions = render_vendor_reply(result)
-        return ChatResponse(
-            reply=reply,
-            intent=intent,
-            confidence=nlu.confidence,
-            suggestions=suggestions,
-            source=nlu.source,
-            catalogData=result,
-        )
-
-    # ── All other intents: canned reply ───────────────────────────────────
-    reply, suggestions = _build_reply(intent)
-    return ChatResponse(
-        reply=reply,
-        intent=intent,
-        confidence=nlu.confidence,
-        suggestions=suggestions,
-        source=nlu.source,
-    )
-
-
-@app.post("/ai/stock-decision", dependencies=[Depends(verify_api_key)])
-def stock_decision(request: StockDecisionRequest) -> dict[str, Any]:
-    decisions = [_classify_stock_item(item) for item in request.items]
-    return {
-        "requiresVendorApproval": any(d["vendorApprovalRequired"] for d in decisions),
-        "productionTrackingRequired": any(d["productionTrackingRequired"] for d in decisions),
-        "fulfillmentPlan": decisions,
-        "source": "fastapi-scikit-learn",
-    }
