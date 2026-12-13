@@ -27,7 +27,7 @@
       "is my sofa still being made",
       "did my order leave the workshop",
       "show my order status",
-      "where is my delivery",
+      "where is my delivery"
     ],
     "delivery": [
       "how much is delivery",
@@ -40,7 +40,7 @@
       "do you ship to galle",
       "how long is delivery",
       "what is the shipping fee",
-      "deliver to my address",
+      "deliver to my address"
     ],
     "product_search": [
       "find teak furniture",
@@ -57,7 +57,7 @@
       "do you have walnut desks",
       "browse gift products",
       "find wooden items",
-      "search products",
+      "search products"
     ],
     "payment": [
       "how do I pay",
@@ -68,7 +68,7 @@
       "when will I be charged",
       "is cash on delivery available",
       "how to complete payment",
-      "payment not working",
+      "payment not working"
     ],
     "stock_manufacture": [
       "is this item in stock",
@@ -79,7 +79,7 @@
       "why does my order need vendor approval",
       "will you make a custom item",
       "check if item is available",
-      "out of stock item",
+      "out of stock item"
     ],
     "production": [
       "when does production start",
@@ -98,7 +98,7 @@
       "is the work order started",
       "check my build status",
       "manufacturing progress",
-      "how is my furniture coming along",
+      "how is my furniture coming along"
     ],
     "realtime_chat": [
       "contact the vendor",
@@ -108,7 +108,7 @@
       "I need help from a person",
       "can I chat about my order",
       "message the seller",
-      "speak to support",
+      "speak to support"
     ],
     "returns": [
       "I want to return my order",
@@ -118,7 +118,7 @@
       "the product arrived damaged",
       "cancel my order",
       "how to get a refund",
-      "damaged item return",
+      "damaged item return"
     ],
     "account": [
       "how do I create an account",
@@ -128,7 +128,7 @@
       "login as a customer",
       "why do vendors need documents",
       "forgot password",
-      "sign up for woodverse",
+      "sign up for woodverse"
     ],
     "vendor_supplier": [
       "who made this product",
@@ -147,7 +147,7 @@
       "how do I find a trusted vendor",
       "show vendor information",
       "who makes teak furniture here",
-      "find a verified vendor",
+      "find a verified vendor"
     ],
     "general_help": [
       "help me",
