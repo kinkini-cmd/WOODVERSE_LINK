@@ -22,14 +22,14 @@ const SectionDivider = () => (
   <hr className="mx-auto w-full max-w-[1400px] border-t border-brand-400/20 my-12" aria-hidden="true" />
 );
 
-export function HomePage({ addToCart }) {
+export function HomePage({ addToCart, cartCount = 0 }) {
   const scrollTo = (id) => {
     document.querySelector(id)?.scrollIntoView({ behavior: "smooth" });
   };
 
   return (
     <main className="overflow-hidden bg-paper text-ink dark:bg-slate-950 dark:text-brand-50">
-      <HomeNavbar onScrollTo={scrollTo} />
+      <HomeNavbar onScrollTo={scrollTo} cartCount={cartCount} />
       <HomeHero onScrollTo={scrollTo} />
       <SectionDivider />
       <CategoriesSection />

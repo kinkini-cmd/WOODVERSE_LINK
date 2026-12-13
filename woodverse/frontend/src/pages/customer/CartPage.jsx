@@ -24,7 +24,7 @@ export function CartPage({ cart, setCart }) {
       ) : (
         <section className="page-shell grid grid-cols-[minmax(0,1fr)_minmax(320px,380px)] gap-8 pb-16 max-lg:grid-cols-1">
           <div className="grid gap-6">
-            <Panel title="Order Items" subtitle={`${cart.length} item{cart.length !== 1 ? "s" : ""} from verified vendors`} action={<button onClick={() => setCart([])} className="font-semibold text-forest hover:text-forest/80 transition-colors">Clear Cart</button>}>
+            <Panel title="Order Items" subtitle={`${cart.length} item${cart.length !== 1 ? "s" : ""} from verified vendors`} action={<button onClick={() => setCart([])} className="font-semibold text-forest hover:text-forest/80 transition-colors">Clear Cart</button>}>
               {cart.map((item) => (
                 <article key={item.id} className="grid grid-cols-[120px_minmax(0,1fr)_auto] items-center gap-4 border-t border-slate-200 py-5 dark:border-slate-700 max-sm:grid-cols-[88px_minmax(0,1fr)] max-sm:gap-3">
                   <div className="h-24 overflow-hidden rounded-xl bg-slate-100 dark:bg-slate-800">

@@ -1,14 +1,15 @@
 import { useState } from "react";
 import { CreditCard, Banknote, Truck, CheckCircle2, ChevronRight } from "lucide-react";
-import { apiRequest, formatPrice, DELIVERY_FEE, ASSURANCE_FEE } from "../../utils";
+import { apiRequest, formatPrice, navigate, DELIVERY_FEE, ASSURANCE_FEE } from "../../utils";
+import { Footer } from "../../components/LayoutParts";
 import { CheckoutHero, OrderSummary, Panel } from "./CartPage";
 
-export function PaymentPage({ cart = [], setCart, catalogItems = [] }) {
+export function PaymentPage({ cart = [], setCart }) {
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [isPlacing, setIsPlacing] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState("card");
-  const orderItems = cart.length ? cart : catalogItems.slice(0, 2).map((item) => ({ ...item, quantity: 1 }));
+  const orderItems = cart;
   const subtotal = orderItems.reduce((sum, item) => sum + Number(item.price || 0) * (item.quantity || 1), 0);
   const delivery = orderItems.length ? DELIVERY_FEE : 0;
   const assurance = orderItems.length ? ASSURANCE_FEE : 0;
@@ -62,6 +63,13 @@ export function PaymentPage({ cart = [], setCart, catalogItems = [] }) {
       <CheckoutHero title="Payment" subtitle="Choose a payment method. WoodVerse holds payment until vendors confirm readiness." active="Payment" back="/delivery" />
       <section className="page-shell grid grid-cols-[minmax(0,1fr)_minmax(320px,380px)] gap-8 pb-16 max-lg:grid-cols-1">
         <div className="grid gap-6">
+          {orderItems.length === 0 && !confirmed && (
+            <Panel title="Your cart is empty" subtitle="Add products from the marketplace before checking out.">
+              <button onClick={() => navigate("/shop")} className="min-h-11 rounded-lg bg-forest px-6 font-extrabold text-white hover:bg-forest/90 transition-colors dark:hover:bg-forest/80">
+                Browse Products
+              </button>
+            </Panel>
+          )}
           <Panel title="Payment Method" subtitle="Select how you want to complete this order.">
             <div className="grid gap-3">
               {paymentMethods.map((method) => (

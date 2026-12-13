@@ -1,5 +1,5 @@
-﻿import { useState } from "react";
-import { Bell, Heart, ShoppingCart } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Bell, Check, Heart, ShoppingCart } from "lucide-react";
 import { CroppedImage } from "./CroppedImage";
 import { Button } from "./ui/Button";
 import { Card } from "./ui/Card";
@@ -33,6 +33,13 @@ export function ProductMedia({ product }) {
 export function ProductCard({ product, onAdd }) {
   const [saved, setSaved] = useState(() => isWishlisted(product.id, product.slugId));
   const [alerted, setAlerted] = useState(() => isRestockAlerted(product.id, product.slugId));
+  const [justAdded, setJustAdded] = useState(false);
+
+  useEffect(() => {
+    if (!justAdded) return undefined;
+    const timer = setTimeout(() => setJustAdded(false), 1500);
+    return () => clearTimeout(timer);
+  }, [justAdded]);
 
   const stock = stockConfig[product.stockType];
   const isOut = product.stockType === "out";
@@ -86,12 +93,13 @@ export function ProductCard({ product, onAdd }) {
                   return;
                 }
                 onAdd?.(product);
+                setJustAdded(true);
               }}
-              className={`grid h-10 w-10 shrink-0 place-items-center rounded-lg transition-colors ${isOut ? "bg-slate-100 text-slate-400 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-500" : "bg-brand-400 text-slate-900 hover:bg-brand-300 dark:bg-brand-400 dark:hover:bg-brand-300"}`}
-              aria-label={isOut ? (alerted ? `Cancel restock alert for ${product.name}` : `Notify me when ${product.name} is available`) : `Add ${product.name} to cart`}
+              className={`grid h-10 w-10 shrink-0 place-items-center rounded-lg transition-colors ${isOut ? "bg-slate-100 text-slate-400 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-500" : justAdded ? "bg-emerald-600 text-white" : "bg-brand-400 text-slate-900 hover:bg-brand-300 dark:bg-brand-400 dark:hover:bg-brand-300"}`}
+              aria-label={isOut ? (alerted ? `Cancel restock alert for ${product.name}` : `Notify me when ${product.name} is available`) : justAdded ? `Added ${product.name} to cart` : `Add ${product.name} to cart`}
               aria-pressed={isOut ? alerted : undefined}
             >
-              {isOut ? <Bell className="h-5 w-5" fill={alerted ? "currentColor" : "none"} strokeWidth={alerted ? 0 : 2} /> : <ShoppingCart className="h-5 w-5" />}
+              {isOut ? <Bell className="h-5 w-5" fill={alerted ? "currentColor" : "none"} strokeWidth={alerted ? 0 : 2} /> : justAdded ? <Check className="h-5 w-5" /> : <ShoppingCart className="h-5 w-5" />}
             </button>
           </div>
         </div>

@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Phone, MapPin, Clock, ChevronRight } from "lucide-react";
 import { CheckoutHero, OrderSummary, Panel } from "./CartPage";
+import { Footer } from "../../components/LayoutParts";
 import { navigate } from "../../utils";
 
 const DEFAULT_ADDRESS = {
@@ -50,6 +51,7 @@ export function DeliveryPage({ cart = [] }) {
         </Panel>
         <OrderSummary subtotal={subtotal} cta="Continue to Payment" onAction={handleContinue} />
       </section>
+      <Footer />
     </>
   );
 }

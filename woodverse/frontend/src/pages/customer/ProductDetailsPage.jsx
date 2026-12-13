@@ -1,5 +1,5 @@
-﻿import { useState } from "react";
-import { Bell, BellOff, ShoppingCart, ChevronRight } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Bell, BellOff, Check, ShoppingCart } from "lucide-react";
 import { navigate, formatPrice } from "../../utils";
 import { Footer } from "../../components/LayoutParts";
 import { ProductMedia } from "../../components/ProductCard";
@@ -9,7 +9,14 @@ import { ProductSection } from "./HomePage";
 
 export function ProductDetailsPage({ product, catalogItems = [], addToCart }) {
   const [alerted, setAlerted] = useState(() => (product ? isRestockAlerted(product.id) : false));
+  const [justAdded, setJustAdded] = useState(false);
   const isOut = product?.stockType === "out";
+
+  useEffect(() => {
+    if (!justAdded) return undefined;
+    const timer = setTimeout(() => setJustAdded(false), 1800);
+    return () => clearTimeout(timer);
+  }, [justAdded]);
 
   if (!product) {
     return (
@@ -77,14 +84,25 @@ export function ProductDetailsPage({ product, catalogItems = [], addToCart }) {
                     return;
                   }
                   addToCart(product);
-                  navigate("/cart");
+                  setJustAdded(true);
                 }}
-                className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-lg px-6 font-semibold text-white transition-all duration-200 ${isOut ? "bg-slate-200 text-slate-500 hover:bg-slate-300 dark:bg-slate-700 dark:text-slate-400 dark:hover:bg-slate-600" : "bg-forest hover:bg-forest/90 shadow-sm"}`}
+                className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-lg px-6 font-semibold text-white transition-all duration-200 ${isOut ? "bg-slate-200 text-slate-500 hover:bg-slate-300 dark:bg-slate-700 dark:text-slate-400 dark:hover:bg-slate-600" : justAdded ? "bg-emerald-600 hover:bg-emerald-700 shadow-sm" : "bg-forest hover:bg-forest/90 shadow-sm"}`}
                 aria-pressed={isOut ? alerted : undefined}
               >
-                {isOut ? (alerted ? <BellOff className="h-5 w-5" /> : <Bell className="h-5 w-5" />) : <ShoppingCart className="h-5 w-5" />}
-                {isOut ? (alerted ? "Alert Set" : "Notify Me") : "Add to Cart"}
+                {isOut ? (alerted ? <BellOff className="h-5 w-5" /> : <Bell className="h-5 w-5" />) : justAdded ? <Check className="h-5 w-5" /> : <ShoppingCart className="h-5 w-5" />}
+                {isOut ? (alerted ? "Alert Set" : "Notify Me") : justAdded ? "Added to Cart" : "Add to Cart"}
               </button>
+              {!isOut && (
+                <button
+                  onClick={() => {
+                    addToCart(product);
+                    navigate("/cart");
+                  }}
+                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-forest px-5 font-semibold text-forest hover:bg-forest/5 transition-colors dark:border-emerald-300 dark:text-emerald-200 dark:hover:bg-emerald-950/30"
+                >
+                  Buy Now
+                </button>
+              )}
             </div>
           </div>
         </aside>

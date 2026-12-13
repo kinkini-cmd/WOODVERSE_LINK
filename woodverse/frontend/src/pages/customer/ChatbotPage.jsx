@@ -10,11 +10,11 @@ import { BrandLogo } from "../../components/BrandLogo";
 import { CroppedImage } from "../../components/CroppedImage";
 import { crop } from "../../data/catalog";
 
+const nowLabel = () => new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
 export function ChatbotPage() {
-  const [messages, setMessages] = useState([
-    ["assistant", "Ayubowan! How can I help you with your furniture order today?"],
-    ["user", "I'd like to check the shipping cost for Kandy."],
-    ["assistant", "Delivery to Kandy for the Maharaja Bed Frame is LKR 4,500. Would you like me to add this to your quote?"],
+  const [messages, setMessages] = useState(() => [
+    ["assistant", "Ayubowan! How can I help you with your furniture order today?", nowLabel()],
   ]);
   const [input, setInput] = useState("");
   const [isThinking, setIsThinking] = useState(false);
@@ -32,16 +32,16 @@ export function ChatbotPage() {
   const send = async (text) => {
     const message = text.trim();
     if (!message || isThinking) return;
-    setMessages((rows) => [...rows, ["user", message]]);
+    setMessages((rows) => [...rows, ["user", message, nowLabel()]]);
     setInput("");
     setIsThinking(true);
 
     try {
       const result = await apiRequest("/api/ai/chat", { method: "POST", body: JSON.stringify({ message, context: { role: "customer", page: "chatbot" } }) });
-      setMessages((rows) => [...rows, ["assistant", result.reply || "I can help with WoodVerse orders and support."]]);
+      setMessages((rows) => [...rows, ["assistant", result.reply || "I can help with WoodVerse orders and support.", nowLabel()]]);
       if (Array.isArray(result.suggestions) && result.suggestions.length) setSuggestions(result.suggestions);
     } catch {
-      setMessages((rows) => [...rows, ["assistant", "I can help with product search, delivery estimates, payment options, vendor contact, order tracking, and stock/manufacturing decisions."]]);
+      setMessages((rows) => [...rows, ["assistant", "I can help with product search, delivery estimates, payment options, vendor contact, order tracking, and stock/manufacturing decisions.", nowLabel()]]);
       setSuggestions(["Track My Order", "Search Products", "Check Stock", "Contact Support"]);
     } finally {
       setIsThinking(false);
@@ -54,7 +54,7 @@ export function ChatbotPage() {
         <header className="flex min-w-0 items-center justify-between gap-4 border-b border-slate-200 p-3 dark:border-slate-700"><h2><BrandLogo imageClassName="h-8 w-8" textClassName="text-xl text-forest dark:text-emerald-200" subtitle="Assistant" subtitleClassName="text-xs font-bold text-slate-500 dark:text-stone-400" /></h2><div className="flex shrink-0 items-center gap-2"><button onClick={startNewChat} className="flex min-h-10 items-center gap-1 rounded-lg border border-slate-200 px-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 lg:hidden dark:border-slate-700 dark:text-stone-200 dark:hover:bg-slate-800"><Plus className="h-4 w-4" /><span>New chat</span></button><button className="shrink-0" onClick={() => navigate("/")} aria-label="Close chat"><X /></button></div></header>
         <div className="grid min-h-0 content-start gap-3 overflow-y-auto overscroll-contain bg-[#fffdf9] p-3 sm:gap-4 sm:p-4 dark:bg-[#1d2422]" aria-live="polite">
           <div className="grid grid-cols-2 gap-2 sm:gap-3">{suggestions.map((prompt) => <button onClick={() => send(prompt)} key={prompt} className="flex min-h-11 min-w-0 items-center gap-2 rounded-lg border border-emerald-200 px-2.5 py-2 text-left text-sm font-bold leading-snug text-forest hover:bg-emerald-50 sm:px-4 sm:py-3 dark:border-emerald-900 dark:text-emerald-200 dark:hover:bg-emerald-950/30"><Search className="h-4 w-4 shrink-0 sm:h-5 sm:w-5" /><span className="min-w-0 break-words">{prompt}</span></button>)}</div>
-          {messages.map(([role, text], index) => <article key={index} className={`max-w-[92%] min-w-0 sm:max-w-[78%] ${role === "user" ? "justify-self-end" : ""}`}><p className={`break-words rounded-lg p-3 leading-relaxed sm:p-4 ${role === "user" ? "bg-slate-100 text-slate-800 dark:bg-slate-700 dark:text-stone-100" : "bg-[#E7F2EB] text-[#173E31] dark:bg-[#24453A] dark:text-emerald-50"}`}>{text}</p><time className="text-xs text-slate-500 dark:text-stone-400">10:02 AM</time></article>)}
+          {messages.map(([role, text, timestamp], index) => <article key={index} className={`max-w-[92%] min-w-0 sm:max-w-[78%] ${role === "user" ? "justify-self-end" : ""}`}><p className={`break-words rounded-lg p-3 leading-relaxed sm:p-4 ${role === "user" ? "bg-slate-100 text-slate-800 dark:bg-slate-700 dark:text-stone-100" : "bg-[#E7F2EB] text-[#173E31] dark:bg-[#24453A] dark:text-emerald-50"}`}>{text}</p><time className="text-xs text-slate-500 dark:text-stone-400">{timestamp || "Now"}</time></article>)}
           {isThinking && <article className="max-w-[78%] min-w-0"><p className="break-words rounded-lg bg-[#E7F2EB] p-3 leading-relaxed text-[#173E31] sm:p-4 dark:bg-[#24453A] dark:text-emerald-50">Checking WoodVerse AI service...</p><time className="text-xs text-slate-500 dark:text-stone-400">Now</time></article>}
           <div ref={messagesEndRef} />
         </div>

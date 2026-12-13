@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { Menu, X } from "lucide-react";
+import { Menu, ShoppingCart, X } from "lucide-react";
 import { navigate } from "../../../utils";
 
 const HOME_LINKS = [
   ["Home", "#top"],
+  ["Shop", "/shop"],
   ["Features", "#features"],
   ["About", "#about"],
   ["Services", "#services"],
@@ -13,7 +14,7 @@ const HOME_LINKS = [
   ["Contact", "#contact"],
 ];
 
-export function HomeNavbar({ onScrollTo }) {
+export function HomeNavbar({ onScrollTo, cartCount = 0 }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const handleLinkClick = (target) => {
@@ -53,7 +54,19 @@ export function HomeNavbar({ onScrollTo }) {
               {item}
             </button>
           ))}
-          <div className="mt-3 grid gap-2 border-t border-line pt-3 lg:ml-3 lg:mt-0 lg:flex lg:border-l lg:border-t-0 lg:pl-4 lg:pt-0">
+          <div className="mt-3 grid gap-2 border-t border-line pt-3 lg:ml-3 lg:mt-0 lg:flex lg:items-center lg:border-l lg:border-t-0 lg:pl-4 lg:pt-0">
+            <button
+              onClick={() => navigate("/cart")}
+              className="relative inline-flex items-center justify-center rounded-lg p-2 text-muted hover:bg-line hover:text-ink dark:hover:bg-line/50 dark:hover:text-brand-50"
+              aria-label="Cart"
+            >
+              <ShoppingCart className="h-4 w-4" />
+              {cartCount > 0 && (
+                <span className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-brand-400 px-1 text-[10px] font-bold text-slate-900">
+                  {cartCount}
+                </span>
+              )}
+            </button>
             <button
               onClick={() => navigate("/login")}
               className="rounded-lg px-4 py-2 text-sm font-medium text-muted hover:bg-line dark:hover:bg-line/50"
