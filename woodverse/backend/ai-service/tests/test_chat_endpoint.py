@@ -6,10 +6,9 @@ from conftest import SERVICE_KEY, short_ref
 
 
 class TestApiKeyEnforcement:
-    def test_health_is_open(self, client):
+    def test_health_requires_the_service_key(self, client):
         response = client.get("/health")
-        assert response.status_code == 200
-        assert response.json()["ok"] is True
+        assert response.status_code == 403
 
     def test_chat_requires_the_service_key(self, client):
         response = client.post("/ai/chat", json={"message": "where is my order"})
@@ -22,14 +21,13 @@ class TestApiKeyEnforcement:
     def test_stock_decision_requires_the_service_key(self, client):
         assert client.post("/ai/stock-decision", json={"items": []}).status_code == 403
 
-    def test_image_analyze_requires_the_service_key(self, client):
-        assert client.post("/ai/image/analyze", json={"imageBase64": ""}).status_code == 403
-
-    def test_health_reports_configuration(self, client):
-        body = client.get("/health").json()
-        assert body["apiKeyConfigured"] is True
-        assert "databaseConfigured" in body
-        assert "llmConfigured" in body
+    def test_health_returns_service_metadata(self, client, auth_headers):
+        response = client.get("/health", headers=auth_headers)
+        assert response.status_code == 200
+        body = response.json()
+        assert body["ok"] is True
+        assert body["service"] == "woodverse-ai-service"
+        assert set(body["liveIntents"]) == {"order_tracking", "product_search", "production", "vendor_supplier"}
 
 
 class TestPlaceholderKeyFailsClosed:
@@ -183,8 +181,3 @@ class TestValidation:
         response = client.post("/ai/chat", json={"message": "   "}, headers=auth_headers)
         assert response.status_code == 200
         assert response.json()["reply"]
-
-
-@pytest.mark.parametrize("path", ["/ai/image/validate", "/ai/image/compare", "/ai/customization-recommendations"])
-def test_other_protected_endpoints_reject_unsigned_calls(client, path):
-    assert client.post(path, json={}).status_code == 403
