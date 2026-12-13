@@ -6,16 +6,15 @@
  *   get(query) -> PaginatedOrders
  *   getById(id, user) -> Order
  *
- * No HTTP, no Socket.IO, no DB awareness. Pure business logic.
+ * Owns order preparation, domain rules, and persistence orchestration without HTTP concerns.
  */
 
 import OrderDAO from '../../dao/OrderDAO.js';
+import ProductDAO from '../../dao/ProductDAO.js';
 import VendorDAO from '../../dao/VendorDAO.js';
 import UserDAO from '../../dao/UserDAO.js';
 import {
-  InsufficientStockError,
   VendorNotFoundError,
-  InvalidItemsError,
   InvalidOrderStatusError,
   MultiVendorNotSupportedError,
   ProductNotFoundError,
@@ -27,31 +26,63 @@ import { parseOrderItems, buildFulfillmentPlan } from './fulfillment.js';
 
 const dao = OrderDAO;
 
+async function prepareOrder(user, rawItems, requestedVendorId) {
+  const { items } = parseOrderItems(rawItems);
+  const catalogProducts = await Promise.all(items.map(async ({ id }) => {
+    const product = await ProductDAO.findById(id);
+    if (!product || (product.status && product.status !== 'published' && user.role !== 'admin')) {
+      throw new ProductNotFoundError(id);
+    }
+    return product;
+  }));
+
+  const vendorIds = [...new Set(catalogProducts.map((product) => product.vendor_id).filter(Boolean))];
+  if (vendorIds.length === 0) {
+    throw new VendorNotFoundError('The selected products do not belong to a vendor.');
+  }
+  if (vendorIds.length > 1) throw new MultiVendorNotSupportedError();
+
+  const vendorId = vendorIds[0];
+  if (user.role === 'vendor') {
+    const vendor = await VendorDAO.findByUserId(user.id);
+    if (!vendor || String(vendor.id) !== String(vendorId)) {
+      throw new UnauthorizedOrderAccessError('You can only order from your own catalog.');
+    }
+  }
+  if (user.role === 'admin' && requestedVendorId && String(requestedVendorId) !== String(vendorId)) {
+    throw new UnauthorizedOrderAccessError('The supplied vendor does not match the selected products.');
+  }
+
+  return { items, catalogProducts, vendorId };
+}
+
+export async function evaluateOrderStock(user, rawItems) {
+  const { items, catalogProducts } = await prepareOrder(user, rawItems);
+  const fulfillmentPlan = buildFulfillmentPlan(items, catalogProducts);
+  const requiresVendorApproval = fulfillmentPlan.some((item) => item.vendorApprovalRequired);
+
+  return {
+    requiresVendorApproval,
+    productionTrackingRequired: requiresVendorApproval,
+    fulfillmentPlan,
+  };
+}
+
 /**
  * Places a new order.
  * @param {Object} input
  * @param {Object} input.user - { id, role, email, fullName }
- * @param {string} input.vendorId - Vendor UUID (pre-resolved by caller)
+ * @param {string} [input.vendorId] - Optional vendor constraint for admins
  * @param {Array<{productId: string, quantity: number}>} input.items
  * @param {Object} input.shippingAddress
- * @param {Array<Object>} input.catalogProducts - Pre-fetched catalog products
  * @returns {Promise<Object>} Order result with pricing, fulfillment plan, and metadata
  */
 export async function placeOrder(input) {
-  const { user, vendorId, items, shippingAddress, catalogProducts } = input;
-
-  // Parse and validate items
-  const { items: parsedItems } = parseOrderItems(items);
+  const { user, shippingAddress } = input;
+  const { items, catalogProducts, vendorId } = await prepareOrder(user, input.items, input.vendorId);
 
   // Build fulfillment plan
-  const fulfillmentPlan = buildFulfillmentPlan(parsedItems, catalogProducts);
-
-  // Check for insufficient stock on manufacture-required items
-  const insufficientItems = fulfillmentPlan.filter((item) => item.vendorApprovalRequired);
-  if (insufficientItems.length > 0) {
-    // Still allow order but flag for vendor approval
-    // Could throw InsufficientStockError here if business rule changes
-  }
+  const fulfillmentPlan = buildFulfillmentPlan(items, catalogProducts);
 
   // Build line items with pricing
   const lineItems = buildLineItems(fulfillmentPlan, catalogProducts);
@@ -107,6 +138,7 @@ export async function placeOrder(input) {
 
   return {
     orderId: createdOrder.id,
+    vendorId,
     order: createdOrder,
     status: createdOrder.status,
     pricing,
@@ -231,6 +263,7 @@ export async function updateOrderStatus(user, orderId, status) {
 
 export default {
   placeOrder,
+  evaluateOrderStock,
   getOrders,
   getOrderById,
   updateOrderStatus,

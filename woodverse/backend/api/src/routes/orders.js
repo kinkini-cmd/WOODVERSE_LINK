@@ -2,17 +2,8 @@ import { Router } from "express";
 import { databaseConfigured, query } from "../db.js";
 import { asyncHandler } from "../utils/helpers.js";
 import { authenticateToken, authorizeRoles } from "../middleware/auth.js";
-import { placeOrder, getOrders, getOrderById, updateOrderStatus } from "../modules/order-intake/index.js";
+import { placeOrder, evaluateOrderStock, getOrders, getOrderById, updateOrderStatus } from "../modules/order-intake/index.js";
 import { createSocketIONotificationAdapter } from "../modules/order-intake/notification-adapter.js";
-import { buildFulfillmentPlan, parseOrderItems } from "../modules/order-intake/fulfillment.js";
-import ProductDAO from "../dao/ProductDAO.js";
-import VendorDAO from "../dao/VendorDAO.js";
-import {
-  MultiVendorNotSupportedError,
-  ProductNotFoundError,
-  UnauthorizedOrderAccessError,
-  VendorNotFoundError,
-} from "../modules/order-intake/errors.js";
 
 export const ordersRouter = Router();
 
@@ -26,49 +17,11 @@ ordersRouter.post(
       return response.status(503).json({ error: "PostgreSQL is not configured." });
     }
 
-    const { items } = parseOrderItems(request.body.items);
-
-    const catalogProducts = [];
-    for (const item of items) {
-      const productId = item.id;
-      const product = await ProductDAO.findById(productId);
-      if (!product) throw new ProductNotFoundError(productId);
-      if (product.status && product.status !== "published" && request.user.role !== "admin") {
-        throw new ProductNotFoundError(productId);
-      }
-      catalogProducts.push(product);
-    }
-
-    const vendorIds = [...new Set(catalogProducts.map((product) => product.vendor_id).filter(Boolean))];
-    if (vendorIds.length === 0) {
-      throw new VendorNotFoundError("The selected products do not belong to a vendor.");
-    }
-    if (vendorIds.length > 1) {
-      throw new MultiVendorNotSupportedError();
-    }
-
-    if (request.user.role === "vendor") {
-      const actingVendor = await VendorDAO.findByUserId(request.user.id);
-      if (!actingVendor || String(actingVendor.id) !== String(vendorIds[0])) {
-        throw new UnauthorizedOrderAccessError("You can only place orders for your own catalog.");
-      }
-    }
-
-    if (request.user.role === "admin" && request.body.vendorId) {
-      if (String(request.body.vendorId) !== String(vendorIds[0])) {
-        throw new UnauthorizedOrderAccessError("The supplied vendor does not match the selected products.");
-      }
-    }
-
-    const vendorId = vendorIds[0];
-
-    // Place order using OrderIntake
     const result = await placeOrder({
       user: request.user,
-      vendorId,
-      items,
-      shippingAddress: request.body.shippingAddress,
-      catalogProducts,
+      vendorId: request.body?.vendorId,
+      items: request.body?.items,
+      shippingAddress: request.body?.shippingAddress,
     });
 
     // Emit notification via adapter
@@ -77,9 +30,9 @@ ordersRouter.post(
       type: 'order.placed',
       orderId: result.orderId,
       customerId: result.userId || request.user.id,
-      vendorId,
+      vendorId: result.vendorId,
       requiresManufacturing: result.requiresVendorApproval,
-      items: request.body.items,
+      items: request.body?.items,
     });
 
     response.status(201).json(result);
@@ -147,30 +100,7 @@ ordersRouter.post(
       return response.status(503).json({ error: "PostgreSQL is not configured." });
     }
 
-    const { items } = parseOrderItems(request.body.items);
-
-    const vendorIds = new Set();
-    const catalogProducts = [];
-    for (const item of items) {
-      const product = await ProductDAO.findById(item.id);
-      catalogProducts.push(product);
-      vendorIds.add(product.vendor_id);
-    }
-    if (vendorIds.size > 1) throw new MultiVendorNotSupportedError();
-    if (vendorIds.size === 1 && request.user.role === "vendor") {
-      const actingVendor = await VendorDAO.findByUserId(request.user.id);
-      if (!actingVendor || String(actingVendor.id) !== String([...vendorIds][0])) {
-        throw new UnauthorizedOrderAccessError("You can only evaluate stock for your own catalog.");
-      }
-    }
-
-    const fulfillmentPlan = buildFulfillmentPlan(items, catalogProducts);
-    const requiresVendorApproval = fulfillmentPlan.some((item) => item.vendorApprovalRequired);
-
-    response.json({
-      requiresVendorApproval,
-      productionTrackingRequired: requiresVendorApproval,
-      fulfillmentPlan,
-    });
+    const evaluation = await evaluateOrderStock(request.user, request.body?.items);
+    response.json(evaluation);
   })
 );
