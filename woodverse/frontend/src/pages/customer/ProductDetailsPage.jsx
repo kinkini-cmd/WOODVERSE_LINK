@@ -1,14 +1,15 @@
 import { useEffect, useState } from "react";
 import { Bell, BellOff, Check, ShoppingCart } from "lucide-react";
-import { navigate, formatPrice } from "../../utils";
+import { apiRequest, getSession, navigate, formatPrice } from "../../utils";
 import { Footer } from "../../components/LayoutParts";
 import { ProductMedia } from "../../components/ProductCard";
-import { isRestockAlerted, toggleRestockAlert } from "../../lib/wishlist";
 import { BackHome } from "./CatalogPage";
 import { ProductSection } from "./HomePage";
 
 export function ProductDetailsPage({ product, catalogItems = [], addToCart }) {
-  const [alerted, setAlerted] = useState(() => (product ? isRestockAlerted(product.id) : false));
+  const [alerted, setAlerted] = useState(false);
+  const [waitlistBusy, setWaitlistBusy] = useState(false);
+  const [waitlistMessage, setWaitlistMessage] = useState("");
   const [justAdded, setJustAdded] = useState(false);
   const isOut = product?.stockType === "out";
 
@@ -17,6 +18,45 @@ export function ProductDetailsPage({ product, catalogItems = [], addToCart }) {
     const timer = setTimeout(() => setJustAdded(false), 1800);
     return () => clearTimeout(timer);
   }, [justAdded]);
+
+  useEffect(() => {
+    let cancelled = false;
+    setAlerted(false);
+    if (!product || product.stockType !== "out" || getSession()?.role !== "customer") return undefined;
+    apiRequest(`/api/waitlist/${encodeURIComponent(product.id)}`)
+      .then(({ active }) => { if (!cancelled) setAlerted(Boolean(active)); })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, [product?.id, product?.stockType]);
+
+  const toggleWaitlist = async () => {
+    const session = getSession();
+    if (!session) {
+      navigate(`/login?role=customer&next=${encodeURIComponent(window.location.pathname)}`);
+      return;
+    }
+    if (session.role !== "customer") {
+      setWaitlistMessage("Restock alerts are available to customer accounts.");
+      return;
+    }
+    setWaitlistBusy(true);
+    setWaitlistMessage("");
+    try {
+      if (alerted) {
+        await apiRequest(`/api/waitlist/${encodeURIComponent(product.id)}`, { method: "DELETE" });
+        setAlerted(false);
+        setWaitlistMessage("You have been removed from this restock waitlist.");
+      } else {
+        await apiRequest("/api/waitlist", { method: "POST", body: JSON.stringify({ productId: product.id }) });
+        setAlerted(true);
+        setWaitlistMessage("You’re on the waitlist. We’ll notify you when it’s available.");
+      }
+    } catch (error) {
+      setWaitlistMessage(error.message || "Could not update your restock alert.");
+    } finally {
+      setWaitlistBusy(false);
+    }
+  };
 
   if (!product) {
     return (
@@ -80,7 +120,7 @@ export function ProductDetailsPage({ product, catalogItems = [], addToCart }) {
               <button
                 onClick={() => {
                   if (isOut) {
-                    setAlerted(toggleRestockAlert(product));
+                    toggleWaitlist();
                     return;
                   }
                   addToCart(product);
@@ -88,6 +128,7 @@ export function ProductDetailsPage({ product, catalogItems = [], addToCart }) {
                 }}
                 className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-lg px-6 font-semibold text-white transition-all duration-200 ${isOut ? "bg-slate-200 text-slate-500 hover:bg-slate-300 dark:bg-slate-700 dark:text-slate-400 dark:hover:bg-slate-600" : justAdded ? "bg-emerald-600 hover:bg-emerald-700 shadow-sm" : "bg-forest hover:bg-forest/90 shadow-sm"}`}
                 aria-pressed={isOut ? alerted : undefined}
+                disabled={isOut && waitlistBusy}
               >
                 {isOut ? (alerted ? <BellOff className="h-5 w-5" /> : <Bell className="h-5 w-5" />) : justAdded ? <Check className="h-5 w-5" /> : <ShoppingCart className="h-5 w-5" />}
                 {isOut ? (alerted ? "Alert Set" : "Notify Me") : justAdded ? "Added to Cart" : "Add to Cart"}
@@ -105,6 +146,7 @@ export function ProductDetailsPage({ product, catalogItems = [], addToCart }) {
               )}
             </div>
           </div>
+          {isOut && waitlistMessage && <p className="mt-3 text-sm font-semibold text-forest dark:text-emerald-200" role="status">{waitlistMessage}</p>}
         </aside>
       </section>
 

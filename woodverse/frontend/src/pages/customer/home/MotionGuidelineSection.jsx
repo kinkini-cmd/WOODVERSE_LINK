@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { SectionHeading } from "../../../components/LayoutParts";
 import { navigate } from "../../../utils";
+import { OrderWorkflowGraph } from "./OrderWorkflowGraph";
 
 const SCENES = [
   {
@@ -138,6 +139,8 @@ export function MotionGuidelineSection() {
         title="Platform Guideline: How Customer, Vendor & Supplier Dashboards Work"
         subtitle="Watch the interactive motion walkthrough of a complete WoodVerse order from customer checkout to vendor workshop and supplier timber delivery."
       />
+
+      <OrderWorkflowGraph />
 
       <div className="mt-8 overflow-hidden rounded-2xl border border-line/40 bg-slate-950 text-brand-50 shadow-2xl">
         {/* Top video player bar */}

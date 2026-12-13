@@ -30,7 +30,10 @@ const DEMO_ACCOUNTS = [
 ];
 
 export function LoginPage({ onAuthSuccess }) {
-  const [accountType, setAccountType] = useState(ACCOUNT_TYPES[0].id);
+  const [accountType, setAccountType] = useState(() => {
+    const requestedRole = new URLSearchParams(window.location.search).get("role");
+    return ACCOUNT_TYPES.some(({ id }) => id === requestedRole) ? requestedRole : ACCOUNT_TYPES[0].id;
+  });
   const [authMode, setAuthMode] = useState("signin");
   const [emailInput, setEmailInput] = useState("");
   const [passwordInput, setPasswordInput] = useState("");
