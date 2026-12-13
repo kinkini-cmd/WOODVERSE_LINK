@@ -12,13 +12,13 @@ export function CatalogPage({ title, subtitle, items, addToCart }) {
   const [selectedCategories, setSelectedCategories] = useState([]);
   const [selectedMaterials, setSelectedMaterials] = useState([]);
 
-  const searchQuery = useMemo(() => {
+  const searchQuery = (() => {
     try {
       return new URLSearchParams(window.location.search).get("q") || "";
     } catch {
       return "";
     }
-  }, []);
+  })();
 
   const toggleCategory = (cat) => {
     setSelectedCategories((prev) =>

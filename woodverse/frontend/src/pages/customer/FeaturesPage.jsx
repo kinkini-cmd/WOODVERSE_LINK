@@ -1,8 +1,9 @@
-﻿import {
+import {
+  ArrowRight,
   CheckCircle2,
 } from "lucide-react";
+import { navigate } from "../../utils";
 import { Footer } from "../../components/LayoutParts";
-import { vendors } from "../../data/catalog";
 
 export function FeaturesPage() {
   const features = [
@@ -19,6 +20,14 @@ export function FeaturesPage() {
           <p className="eyebrow">WoodVerse features</p>
           <h1 className="max-w-3xl text-5xl font-extrabold leading-[1.05] sm:text-6xl">Everything woodcraft needs to move forward.</h1>
           <p className="mt-3 max-w-2xl text-lg leading-relaxed text-slate-600 dark:text-stone-300">One connected platform for customers, vendors, and suppliers to discover, create, and deliver better work.</p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <button onClick={() => navigate("/shop")} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#102f27] px-6 font-bold text-white hover:bg-[#173E31] transition-colors">
+              Explore the Shop <ArrowRight className="h-4 w-4 shrink-0" />
+            </button>
+            <button onClick={() => navigate("/seller")} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 bg-white px-6 font-bold text-[#17231f] hover:bg-slate-50 transition-colors dark:border-white/20 dark:bg-transparent dark:text-stone-100 dark:hover:bg-white/5">
+              Become a Seller
+            </button>
+          </div>
         </div>
         <div className="rounded-lg bg-[#102f27] p-4 text-white shadow-xl sm:p-9">
           <p className="text-sm font-extrabold uppercase tracking-[0.18em] text-emerald-200">Built around the craft</p>

@@ -11,6 +11,7 @@ import { messagesRouter } from "./messages.js";
 import { aiRouter } from "./ai.js";
 import { notificationsRouter } from "./notifications.js";
 import { uploadsRouter } from "./uploads.js";
+import { adminRouter } from "./admin.js";
 
 // Routes are currently at /api/*. A /api/v1/* alias can be added here when clients are updated.
 export function registerRoutes(app, io) {
@@ -31,6 +32,7 @@ export function registerRoutes(app, io) {
     next();
   });
   app.use(notificationsRouter);
+  app.use(adminRouter);
 
   app.get("/", (request, response) => {
     response.json({

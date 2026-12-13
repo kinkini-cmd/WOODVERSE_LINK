@@ -19,8 +19,8 @@ describe("HomePage", () => {
         <HomePage addToCart={() => {}} />
       </BrowserRouter>
     );
-    expect(screen.getAllByText("Get Started").length).toBeGreaterThan(0);
-    expect(screen.getByText("Learn More")).toBeInTheDocument();
+    expect(screen.getAllByText("Get started").length).toBeGreaterThan(0);
+    expect(screen.getByText("Learn more")).toBeInTheDocument();
   });
 
   it("does not render Customize Furniture button", () => {
@@ -32,15 +32,27 @@ describe("HomePage", () => {
     expect(screen.queryByText("Customize Furniture")).not.toBeInTheDocument();
   });
 
+  it("renders traditional Sri Lankan woodworking tools section", () => {
+    render(
+      <BrowserRouter>
+        <HomePage addToCart={() => {}} />
+      </BrowserRouter>
+    );
+    expect(screen.getByText("Traditional Sri Lankan Woodworking Tools")).toBeInTheDocument();
+    expect(screen.getByText("Adze")).toBeInTheDocument();
+    expect(screen.getByText("Wooden mallet")).toBeInTheDocument();
+  });
+
   it("renders stats section", () => {
     render(
       <BrowserRouter>
         <HomePage addToCart={() => {}} />
       </BrowserRouter>
     );
-    expect(screen.getAllByText("2,400+").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("2,400").length).toBeGreaterThan(0);
     expect(screen.getAllByText("184").length).toBeGreaterThan(0);
     expect(screen.getAllByText("42").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("96.8").length).toBeGreaterThan(0);
   });
 
   it("renders FAQ section", () => {
