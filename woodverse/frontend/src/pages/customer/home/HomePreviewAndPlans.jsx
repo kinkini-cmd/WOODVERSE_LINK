@@ -93,7 +93,7 @@ export function PricingSection() {
             <ul className="mt-4 grid gap-2" role="list">
               {points.map((point) => (
                 <li key={point} className="flex items-center gap-2 text-sm">
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-brand-400" />
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-forest dark:text-brand-300" />
                   {point}
                 </li>
               ))}
@@ -103,7 +103,7 @@ export function PricingSection() {
               className={
                 featured
                   ? "mt-6 w-full h-10 rounded-md bg-brand-400 text-slate-900 hover:bg-brand-300 font-medium transition-colors"
-                  : "mt-6 w-full h-10 rounded-md border border-brand-400 text-brand-400 hover:bg-brand-400 hover:text-slate-900 font-medium transition-colors"
+                  : "mt-6 w-full h-10 rounded-md border border-brand-400 text-forest dark:text-brand-300 hover:bg-brand-400 hover:text-slate-900 font-medium transition-colors"
               }
             >
               {name === "Enterprise" ? "Contact sales" : "Get started"}

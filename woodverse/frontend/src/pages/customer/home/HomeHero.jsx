@@ -1,5 +1,4 @@
 import { ArrowRight, BarChart3, PackageCheck, Play, Store, UserRound, Warehouse } from "lucide-react";
-import { navigate } from "../../../utils";
 
 const HERO_METRICS = [
   ["Orders fulfilled", "2,400", "+18% vs last month"],
@@ -32,10 +31,9 @@ export function HomeHero({ onScrollTo }) {
             <h2 className="mb-3 text-sm font-semibold uppercase tracking-[0.16em] text-brand-200">Who are you?</h2>
             <div className="grid gap-2 sm:grid-cols-3">
               {ROLE_CHOICES.map(({ id, label, description, icon: Icon, href }) => (
-                <button
+                <a
                   key={id}
-                  type="button"
-                  onClick={() => navigate(href)}
+                  href={href}
                   className="group flex min-h-[76px] items-center gap-3 rounded-lg border border-white/20 bg-slate-950/55 px-3 py-3 text-left transition hover:border-brand-300/70 hover:bg-slate-900/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-300"
                   aria-label={`${label}: ${description}`}
                 >
@@ -47,7 +45,7 @@ export function HomeHero({ onScrollTo }) {
                     <span className="mt-0.5 block text-xs leading-snug text-brand-200">{description}</span>
                   </span>
                   <ArrowRight className="ml-auto h-4 w-4 shrink-0 text-brand-300 opacity-70 transition group-hover:translate-x-0.5 group-hover:opacity-100" aria-hidden="true" />
-                </button>
+                </a>
               ))}
             </div>
           </div>
@@ -69,14 +67,14 @@ export function HomeHero({ onScrollTo }) {
                   <span className="flex items-center gap-2 text-sm font-medium">
                     <span className="h-2 w-2 rounded-full bg-brand-400" /> WoodVerse workspace
                   </span>
-                  <span className="text-xs font-medium text-brand-400">Live</span>
+                  <span className="text-xs font-medium text-forest dark:text-brand-300">Live</span>
                 </div>
                 <div className="grid grid-cols-3 gap-3">
                   {HERO_METRICS.map(([label, value, note]) => (
                     <div key={label} className="rounded-lg border border-line/30 bg-slate-900/50 p-3">
-                      <p className="text-[11px] font-medium text-brand-400">{label}</p>
+                      <p className="text-[11px] font-medium text-forest dark:text-brand-300">{label}</p>
                       <p className="mt-1 text-2xl font-medium tabular-nums">{value}</p>
-                      <p className="text-[11px] font-medium text-brand-400">{note}</p>
+                      <p className="text-[11px] font-medium text-forest dark:text-brand-300">{note}</p>
                     </div>
                   ))}
                 </div>
@@ -84,7 +82,7 @@ export function HomeHero({ onScrollTo }) {
                   <div className="rounded-lg border border-line/30 bg-slate-900/50 p-3">
                     <div className="flex items-center justify-between mb-2">
                       <span className="text-sm font-medium">Fulfillment overview</span>
-                      <BarChart3 className="h-4 w-4 text-brand-400" />
+                      <BarChart3 className="h-4 w-4 text-forest dark:text-brand-300" />
                     </div>
                     <div className="flex h-24 items-end gap-1.5">
                       {FULFILLMENT_BARS.map((height, index) => (
@@ -95,7 +93,7 @@ export function HomeHero({ onScrollTo }) {
                         />
                       ))}
                     </div>
-                    <div className="flex justify-between text-[10px] font-medium text-brand-400/70 mt-2">
+                    <div className="flex justify-between text-[10px] font-medium text-forest dark:text-brand-300/70 mt-2">
                       <span>Mon</span>
                       <span>Sun</span>
                     </div>

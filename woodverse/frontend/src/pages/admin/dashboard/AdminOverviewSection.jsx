@@ -31,7 +31,7 @@ export function PendingApprovalsPanel({ approvals, onViewAll, onApprove, onRevie
                   </span>
                 </td>
                 <td className="px-4 py-4">
-                  <span className="rounded px-2 py-1 text-xs font-medium uppercase text-brand-400 bg-brand-400/10 dark:bg-brand-400/20 dark:text-brand-300">
+                  <span className="rounded px-2 py-1 text-xs font-medium uppercase text-forest dark:text-brand-300 bg-brand-400/10 dark:bg-brand-400/20 dark:text-brand-300">
                     {item.type}
                   </span>
                 </td>
@@ -188,7 +188,7 @@ export function AdminOverviewSection({
             </p>
             <button
               onClick={onOpenSupport}
-              className="mt-3 inline-flex items-center gap-2 text-sm font-medium text-brand-400 hover:text-brand-300 transition-colors"
+              className="mt-3 inline-flex items-center gap-2 text-sm font-medium text-forest dark:text-brand-300 hover:text-brand-300 transition-colors"
             >
               Open Support Ticket <ChevronRight className="h-4 w-4" />
             </button>

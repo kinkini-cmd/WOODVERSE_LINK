@@ -1,6 +1,6 @@
 ﻿import { Warehouse } from "lucide-react";
 
-export function SupplierMetricCard({ icon: Icon, title, value, helper, helperClass = "text-brand-400 dark:text-brand-300", tone = "bg-green-100 text-green-700 dark:bg-green-950/40 dark:text-green-200", dark = false }) {
+export function SupplierMetricCard({ icon: Icon, title, value, helper, helperClass = "text-forest dark:text-brand-300", tone = "bg-green-100 text-green-700 dark:bg-green-950/40 dark:text-green-200", dark = false }) {
   return (
     <article className={`relative min-h-[120px] overflow-hidden rounded-lg border border-line/30 p-4 shadow-sm dark:border-line/20 ${dark ? "bg-brand-600 text-white dark:bg-brand-700" : "bg-paper text-ink dark:bg-slate-900/50 dark:text-brand-50"}`}>
       {dark && <Warehouse className="absolute -bottom-8 -right-6 h-28 w-28 text-white/5" />}
@@ -9,7 +9,7 @@ export function SupplierMetricCard({ icon: Icon, title, value, helper, helperCla
         {helper && <span className={`max-w-[110px] text-right font-medium leading-snug ${dark ? "text-white/80" : helperClass}`}>{helper}</span>}
       </div>
       <h2 className={`text-sm font-medium uppercase tracking-wide ${dark ? "text-white/70" : "text-muted"}`}>{title}</h2>
-      <p className={`mt-2 text-lg font-medium ${dark ? "text-white" : "text-brand-400 dark:text-brand-300"}`}>{value}</p>
+      <p className={`mt-2 text-lg font-medium ${dark ? "text-white" : "text-forest dark:text-brand-300"}`}>{value}</p>
     </article>
   );
 }

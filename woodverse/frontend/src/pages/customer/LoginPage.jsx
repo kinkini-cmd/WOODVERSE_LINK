@@ -29,6 +29,11 @@ const DEMO_ACCOUNTS = [
   { role: "Admin", email: "admin@woodverse.example", pass: "WoodVerse@123" },
 ];
 
+function helpfulAuthError(error, fallback) {
+  const message = error?.message || fallback;
+  return /^API request failed:\s*\d+/i.test(message) ? fallback : message;
+}
+
 export function LoginPage({ onAuthSuccess }) {
   const [accountType, setAccountType] = useState(() => {
     const requestedRole = new URLSearchParams(window.location.search).get("role");
@@ -43,6 +48,7 @@ export function LoginPage({ onAuthSuccess }) {
   const [showPassword, setShowPassword] = useState(false);
   const [registrationDocuments, setRegistrationDocuments] = useState({});
   const [registrationMessage, setRegistrationMessage] = useState("");
+  const [invalidFields, setInvalidFields] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
 
   const isRegister = authMode === "register";
@@ -68,22 +74,27 @@ export function LoginPage({ onAuthSuccess }) {
     setEmailInput(demo.email);
     setPasswordInput(demo.pass);
     setRegistrationMessage("");
+    setInvalidFields([]);
   };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
     setIsLoading(true);
     setRegistrationMessage("");
+    setInvalidFields([]);
 
     if (isRegister) {
       const registeredEmail = emailInput.trim().toLowerCase();
       if (requiresVerification && requiredDocuments.some(([id]) => !registrationDocuments[id])) {
-        setRegistrationMessage("Upload all required documents before submitting your application.");
+        const missingDocuments = requiredDocuments.filter(([id]) => !registrationDocuments[id]);
+        setInvalidFields(missingDocuments.map(([id]) => id));
+        setRegistrationMessage(`Upload the required document${missingDocuments.length > 1 ? "s" : ""}: ${missingDocuments.map(([, label]) => label).join(", ")}.`);
         setIsLoading(false);
         return;
       }
 
       if (passwordInput !== confirmPasswordInput) {
+        setInvalidFields(["password", "confirmPassword"]);
         setRegistrationMessage("Passwords do not match.");
         setIsLoading(false);
         return;
@@ -107,7 +118,7 @@ export function LoginPage({ onAuthSuccess }) {
           }),
         });
       } catch (requestError) {
-        setRegistrationMessage(requestError.message || "Registration failed. Please try again.");
+        setRegistrationMessage(helpfulAuthError(requestError, "We couldn’t create your account. Check your details and try again."));
         setIsLoading(false);
         return;
       }
@@ -180,7 +191,7 @@ export function LoginPage({ onAuthSuccess }) {
       });
     } catch (requestError) {
       clearAuth();
-      setRegistrationMessage(requestError.message || "Sign in failed. Please try again.");
+      setRegistrationMessage(helpfulAuthError(requestError, "We couldn’t sign you in. Check your email and password, then try again."));
       setIsLoading(false);
       return;
     }
@@ -227,17 +238,17 @@ export function LoginPage({ onAuthSuccess }) {
 
           {/* Mode Switcher: Segmented Control matching reference design */}
           <div
-            role="tablist"
-            aria-label="Authentication Options"
+            role="group"
+            aria-label="Authentication options"
             className="mt-6 flex rounded-2xl border border-slate-200/70 bg-[#eceef1] p-1.5 shadow-inner dark:border-white/10 dark:bg-[#192420]"
           >
             <button
               type="button"
-              role="tab"
-              aria-selected={!isRegister}
+              aria-pressed={!isRegister}
               onClick={() => {
                 setAuthMode("signin");
                 setRegistrationMessage("");
+                setInvalidFields([]);
               }}
               className={`flex-1 rounded-xl py-2.5 text-xs font-semibold transition-all duration-200 ${
                 !isRegister
@@ -249,11 +260,11 @@ export function LoginPage({ onAuthSuccess }) {
             </button>
             <button
               type="button"
-              role="tab"
-              aria-selected={isRegister}
+              aria-pressed={isRegister}
               onClick={() => {
                 setAuthMode("register");
                 setRegistrationMessage("");
+                setInvalidFields([]);
               }}
               className={`flex-1 rounded-xl py-2.5 text-xs font-semibold transition-all duration-200 ${
                 isRegister
@@ -279,7 +290,7 @@ export function LoginPage({ onAuthSuccess }) {
 
           {/* Registration / Error Alert Message */}
           {registrationMessage && (
-            <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50/90 p-3 text-xs text-amber-900 shadow-sm dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-200">
+            <div id="auth-form-message" role="alert" className="mt-4 flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50/90 p-3 text-xs text-amber-900 shadow-sm dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-200">
               <Info className="h-4 w-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
               <p className="font-semibold leading-relaxed">{registrationMessage}</p>
             </div>
@@ -349,6 +360,8 @@ export function LoginPage({ onAuthSuccess }) {
                 onChange={(e) => setEmailInput(e.target.value)}
                 autoComplete="email"
                 icon={Mail}
+                invalid={invalidFields.includes("email")}
+                describedBy={registrationMessage ? "auth-form-message" : undefined}
                 required
               />
 
@@ -363,6 +376,8 @@ export function LoginPage({ onAuthSuccess }) {
                   onChange={(e) => setPasswordInput(e.target.value)}
                   autoComplete="new-password"
                   icon={Lock}
+                  invalid={invalidFields.includes("password")}
+                  describedBy={registrationMessage ? "auth-form-message" : undefined}
                   required
                 />
                 <AuthField
@@ -375,6 +390,8 @@ export function LoginPage({ onAuthSuccess }) {
                   onChange={(e) => setConfirmPasswordInput(e.target.value)}
                   autoComplete="new-password"
                   icon={Lock}
+                  invalid={invalidFields.includes("confirmPassword")}
+                  describedBy={registrationMessage ? "auth-form-message" : undefined}
                   required
                 />
               </div>
@@ -392,9 +409,12 @@ export function LoginPage({ onAuthSuccess }) {
                       <label key={id} className="grid gap-1 text-xs font-semibold text-slate-700 dark:text-stone-300">
                         <span className="truncate">{label}</span>
                         <input
+                          id={id}
                           required
                           type="file"
                           accept=".pdf,.jpg,.jpeg,.png"
+                          aria-invalid={invalidFields.includes(id) || undefined}
+                          aria-describedby={registrationMessage ? "auth-form-message" : undefined}
                           onChange={(e) =>
                             setRegistrationDocuments((prev) => ({
                               ...prev,
@@ -449,6 +469,8 @@ export function LoginPage({ onAuthSuccess }) {
                 onChange={(e) => setEmailInput(e.target.value)}
                 autoComplete="email"
                 icon={Mail}
+                invalid={invalidFields.includes("email")}
+                describedBy={registrationMessage ? "auth-form-message" : undefined}
                 required
               />
 
@@ -465,6 +487,8 @@ export function LoginPage({ onAuthSuccess }) {
                 trailingIcon={showPassword ? EyeOff : Eye}
                 trailingAction={() => setShowPassword(!showPassword)}
                 trailingAriaLabel={showPassword ? "Hide password" : "Show password"}
+                invalid={invalidFields.includes("password")}
+                describedBy={registrationMessage ? "auth-form-message" : undefined}
                 required
               />
 
@@ -578,6 +602,8 @@ export function AuthField({
   trailingIcon: TrailingIcon,
   trailingAction,
   trailingAriaLabel,
+  invalid = false,
+  describedBy,
   required,
   className = "",
 }) {
@@ -597,6 +623,8 @@ export function AuthField({
           placeholder={placeholder}
           required={required}
           autoComplete={autoComplete}
+          aria-invalid={invalid || undefined}
+          aria-describedby={describedBy}
           className="min-w-0 flex-1 bg-transparent text-sm text-[#151d28] outline-none placeholder:text-slate-400 dark:text-stone-100 dark:placeholder:text-stone-500"
         />
         {TrailingIcon && (

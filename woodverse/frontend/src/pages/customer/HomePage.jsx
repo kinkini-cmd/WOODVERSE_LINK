@@ -29,29 +29,31 @@ export function HomePage({ addToCart, cartCount = 0 }) {
   };
 
   return (
-    <main className="overflow-hidden bg-paper text-ink dark:bg-slate-950 dark:text-brand-50">
+    <div className="overflow-hidden bg-paper text-ink dark:bg-slate-950 dark:text-brand-50">
       <HomeNavbar onScrollTo={scrollTo} cartCount={cartCount} />
-      <HomeHero onScrollTo={scrollTo} />
-      <SectionDivider />
-      <CategoriesSection />
-      <FeaturedProductsSection addToCart={addToCart} />
-      <SectionDivider />
-      <HomeAboutSection />
-      <TraditionalToolsSection />
-      <ServicesSection />
-      <FeaturesSection />
-      <SectionDivider />
-      <VendorsSection />
-      <HowItWorksSection />
-      <MotionGuidelineSection />
-      <StatsSection />
-      <SectionDivider />
-      <PlatformPreviewSection />
-      <TestimonialMarquee />
-      <PricingSection />
-      <FaqSection />
-      <SectionDivider />
-      <ContactSection />
+      <main id="main-content" className="overflow-hidden">
+        <HomeHero onScrollTo={scrollTo} />
+        <SectionDivider />
+        <CategoriesSection />
+        <FeaturedProductsSection addToCart={addToCart} />
+        <SectionDivider />
+        <HomeAboutSection />
+        <TraditionalToolsSection />
+        <ServicesSection />
+        <FeaturesSection />
+        <SectionDivider />
+        <VendorsSection />
+        <HowItWorksSection />
+        <MotionGuidelineSection />
+        <StatsSection />
+        <SectionDivider />
+        <PlatformPreviewSection />
+        <TestimonialMarquee />
+        <PricingSection />
+        <FaqSection />
+        <SectionDivider />
+        <ContactSection />
+      </main>
       <HomeFooter />
 
       <button
@@ -61,6 +63,6 @@ export function HomePage({ addToCart, cartCount = 0 }) {
       >
         <ArrowLeft className="h-5 w-5 rotate-90" />
       </button>
-    </main>
+    </div>
   );
 }

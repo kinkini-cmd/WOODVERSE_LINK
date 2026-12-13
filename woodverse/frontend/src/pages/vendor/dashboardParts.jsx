@@ -7,7 +7,7 @@ export function StatCard({ stat }) {
     <article className={`grid min-h-[116px] content-between rounded-xl border border-line/30 bg-paper p-3 shadow-sm ${stat.danger ? "border-red-400/30 bg-red-50 dark:bg-red-950/20 text-red-600" : ""}`}>
       <div className="flex items-start justify-between gap-3">
         <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${stat.tone}`}><stat.icon className="h-5 w-5" /></span>
-        {stat.helper && <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${stat.danger ? "bg-red-500 text-white" : "bg-brand-400/10 text-brand-400 dark:bg-brand-400/20 dark:text-brand-300"}`}>{stat.helper}</span>}
+        {stat.helper && <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${stat.danger ? "bg-red-500 text-white" : "bg-brand-400/10 text-forest dark:text-brand-300 dark:bg-brand-400/20 dark:text-brand-300"}`}>{stat.helper}</span>}
       </div>
       <div>
         <h2 className="text-xs font-medium text-muted">{stat.label}</h2>
@@ -25,7 +25,7 @@ export function RecentOrders({ orders, onViewAll }) {
           <h2 className="text-xl font-bold text-ink dark:text-brand-50">Recent Orders</h2>
           <p className="mt-1 text-sm text-muted">Latest customer order activity.</p>
         </div>
-        <button onClick={onViewAll} className="rounded-md bg-brand-400/10 px-3 py-2 text-sm font-medium text-brand-400 hover:bg-brand-400/20 transition-colors dark:bg-brand-400/20 dark:text-brand-300 dark:hover:bg-brand-400/30">View All Orders</button>
+        <button onClick={onViewAll} className="rounded-md bg-brand-400/10 px-3 py-2 text-sm font-medium text-forest dark:text-brand-300 hover:bg-brand-400/20 transition-colors dark:bg-brand-400/20 dark:text-brand-300 dark:hover:bg-brand-400/30">View All Orders</button>
       </div>
       <div className="grid grid-cols-[1fr_1.6fr_1fr_1.2fr_1.2fr] bg-line/50 px-6 py-4 text-xs font-medium uppercase tracking-wide text-muted max-lg:hidden">
         <span>Order ID</span><span>Customer</span><span>Date</span><span>Amount</span><span>Status</span>
@@ -74,7 +74,7 @@ export function SystemAlerts({ alerts, onClear, onManageAll }) {
                 <div>
                   <strong className="block text-sm leading-tight text-ink dark:text-brand-50">{alert.title}</strong>
                   <p className="mt-2 text-sm leading-relaxed text-muted">{alert.detail}</p>
-                  <button onClick={() => onClear(alert.id)} className="mt-3 text-xs font-medium text-muted hover:text-brand-400 transition-colors">{alert.time}</button>
+                  <button onClick={() => onClear(alert.id)} className="mt-3 text-xs font-medium text-muted hover:text-forest dark:text-brand-300 transition-colors">{alert.time}</button>
                 </div>
               </div>
             </article>
@@ -95,7 +95,7 @@ export function WorkOrderQueue({ workOrders }) {
           <h2 className="text-xl font-bold text-ink dark:text-brand-50">Created Work Orders</h2>
           <p className="mt-1 text-sm text-muted">New production tasks created from the vendor dashboard.</p>
         </div>
-        <span className="text-xs font-medium text-brand-400">{workOrders.length} Active</span>
+        <span className="text-xs font-medium text-forest dark:text-brand-300">{workOrders.length} Active</span>
       </div>
       <div className="grid gap-3">
         {workOrders.map((workOrder) => (
@@ -171,7 +171,7 @@ export function AlertManagerModal({ alerts, resolvedAlerts, onClose, onResolve, 
                   </div>
                   <button
                     onClick={() => (tab === "active" ? onResolve(alert.id) : onRestore(alert.id))}
-                    className="min-h-9 rounded-md border border-line bg-paper px-4 text-sm font-medium text-brand-400 hover:bg-line/50 transition-colors dark:bg-slate-800/50 dark:border-line/20 dark:text-brand-300"
+                    className="min-h-9 rounded-md border border-line bg-paper px-4 text-sm font-medium text-forest dark:text-brand-300 hover:bg-line/50 transition-colors dark:bg-slate-800/50 dark:border-line/20 dark:text-brand-300"
                   >
                     {tab === "active" ? "Mark Managed" : "Restore Alert"}
                   </button>
@@ -207,7 +207,7 @@ export function NotificationCenterModal({ notifications, readIds, status, onClos
             <NotificationSummary label="Customer" value={String(customerCount)} />
           </div>
           <div className="flex flex-wrap gap-2">
-            <button onClick={() => onSendDemo("Supplier")} className="min-h-9 rounded-md bg-brand-400/10 px-3 text-sm font-medium text-brand-400 hover:bg-brand-400/20 transition-colors dark:bg-brand-400/20 dark:text-brand-300">Send Supplier Notice</button>
+            <button onClick={() => onSendDemo("Supplier")} className="min-h-9 rounded-md bg-brand-400/10 px-3 text-sm font-medium text-forest dark:text-brand-300 hover:bg-brand-400/20 transition-colors dark:bg-brand-400/20 dark:text-brand-300">Send Supplier Notice</button>
             <button onClick={() => onSendDemo("Customer")} className="min-h-9 rounded-md bg-amber-100 px-3 text-sm font-medium text-amber-700 hover:bg-amber-200 transition-colors dark:bg-amber-950/40 dark:text-amber-200">Send Customer Notice</button>
           </div>
         </div>
@@ -256,7 +256,7 @@ export function NotificationCenterModal({ notifications, readIds, status, onClos
                   <button
                     onClick={() => onRead(notification.id)}
                     disabled={!isUnread}
-                    className="min-h-9 rounded-md border border-line bg-paper px-4 text-sm font-medium text-brand-400 hover:bg-line/50 transition-colors disabled:cursor-not-allowed disabled:text-muted dark:bg-slate-800/50 dark:border-line/20 dark:text-brand-300"
+                    className="min-h-9 rounded-md border border-line bg-paper px-4 text-sm font-medium text-forest dark:text-brand-300 hover:bg-line/50 transition-colors disabled:cursor-not-allowed disabled:text-muted dark:bg-slate-800/50 dark:border-line/20 dark:text-brand-300"
                   >
                     {isUnread ? "Mark Read" : "Read"}
                   </button>
@@ -274,7 +274,7 @@ export function NotificationSummary({ label, value, connected = false }) {
   return (
     <div className="rounded-lg border border-line/30 bg-paper px-4 py-3 dark:bg-slate-900/50 dark:border-line/20">
       <span className="text-xs font-medium uppercase tracking-wide text-muted">{label}</span>
-      <strong className={`mt-1 block text-lg ${connected ? "text-brand-400" : "text-ink dark:text-brand-50"}`}>{value}</strong>
+      <strong className={`mt-1 block text-lg ${connected ? "text-forest dark:text-brand-300" : "text-ink dark:text-brand-50"}`}>{value}</strong>
     </div>
   );
 }

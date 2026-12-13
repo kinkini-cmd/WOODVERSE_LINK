@@ -19,30 +19,30 @@ export function ContactSection() {
           </p>
           <dl className="mt-8 grid gap-3 text-sm font-medium">
             <div className="flex items-center gap-3">
-              <Mail className="h-5 w-5 text-brand-400 shrink-0" />
-              <a href="mailto:hello@woodverse.example" className="text-muted hover:text-brand-400 transition-colors">
+              <Mail className="h-5 w-5 text-forest dark:text-brand-300 shrink-0" />
+              <a href="mailto:hello@woodverse.example" className="text-muted hover:text-forest dark:text-brand-300 transition-colors">
                 hello@woodverse.example
               </a>
             </div>
             <div className="flex items-center gap-3">
-              <Phone className="h-5 w-5 text-brand-400 shrink-0" />
-              <a href="tel:+94110000000" className="text-muted hover:text-brand-400 transition-colors">
+              <Phone className="h-5 w-5 text-forest dark:text-brand-300 shrink-0" />
+              <a href="tel:+94110000000" className="text-muted hover:text-forest dark:text-brand-300 transition-colors">
                 +94 11 000 0000
               </a>
             </div>
             <div className="flex items-center gap-3">
-              <MapPin className="h-5 w-5 text-brand-400 shrink-0" />
+              <MapPin className="h-5 w-5 text-forest dark:text-brand-300 shrink-0" />
               <span className="text-muted">Colombo, Sri Lanka</span>
             </div>
           </dl>
           <div className="mt-6 flex gap-3">
-            <a href="https://instagram.com" aria-label="Instagram" className="grid h-9 w-9 place-items-center rounded-lg bg-line/50 text-brand-400 hover:bg-brand-400/10 transition-colors">
+            <a href="https://instagram.com" aria-label="Instagram" className="grid h-9 w-9 place-items-center rounded-lg bg-line/50 text-forest dark:text-brand-300 hover:bg-brand-400/10 transition-colors">
               <Instagram className="h-5 w-5" />
             </a>
-            <a href="https://facebook.com" aria-label="Facebook" className="grid h-9 w-9 place-items-center rounded-lg bg-line/50 text-brand-400 hover:bg-brand-400/10 transition-colors">
+            <a href="https://facebook.com" aria-label="Facebook" className="grid h-9 w-9 place-items-center rounded-lg bg-line/50 text-forest dark:text-brand-300 hover:bg-brand-400/10 transition-colors">
               <Facebook className="h-5 w-5" />
             </a>
-            <a href="https://linkedin.com" aria-label="LinkedIn" className="grid h-9 w-9 place-items-center rounded-lg bg-line/50 text-brand-400 hover:bg-brand-400/10 transition-colors">
+            <a href="https://linkedin.com" aria-label="LinkedIn" className="grid h-9 w-9 place-items-center rounded-lg bg-line/50 text-forest dark:text-brand-300 hover:bg-brand-400/10 transition-colors">
               <Linkedin className="h-5 w-5" />
             </a>
           </div>
@@ -119,7 +119,7 @@ export function HomeFooter() {
         </div>
         {FOOTER_COLUMNS.map(([title, ...links]) => (
           <div key={title}>
-            <h3 className="font-medium text-brand-400">{title}</h3>
+            <h3 className="font-medium text-forest dark:text-brand-300">{title}</h3>
             <nav className="mt-3 grid gap-2 text-sm text-brand-300/70" aria-label={title}>
               {links.map((link) => (
                 <button

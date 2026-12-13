@@ -65,7 +65,7 @@ export function FeaturedProductsSection({ addToCart }) {
       <div className="page-shell -mt-4 pb-8 text-center">
         <button
           onClick={() => navigate("/shop")}
-          className="inline-flex h-10 items-center gap-2 rounded-md border border-brand-400 px-5 font-medium text-brand-400 hover:bg-brand-400 hover:text-slate-900 transition-colors"
+          className="inline-flex h-10 items-center gap-2 rounded-md border border-brand-400 px-5 font-medium text-forest dark:text-brand-300 hover:bg-brand-400 hover:text-slate-900 transition-colors"
         >
           View all products <ArrowRight className="h-4 w-4 shrink-0" />
         </button>

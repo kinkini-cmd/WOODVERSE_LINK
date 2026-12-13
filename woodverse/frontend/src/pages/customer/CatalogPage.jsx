@@ -73,8 +73,9 @@ export function CatalogPage({ title, subtitle, items, addToCart }) {
 
   return (
     <>
-      <CatalogHero title={title} subtitle={subtitle} eyebrow="Marketplace Catalog" />
-      <section className="page-shell grid gap-8 pb-16 lg:grid-cols-[280px_minmax(0,1fr)] max-lg:grid-cols-1">
+      <main id="main-content">
+        <CatalogHero title={title} subtitle={subtitle} eyebrow="Marketplace Catalog" />
+        <section className="page-shell grid gap-8 pb-16 lg:grid-cols-[280px_minmax(0,1fr)] max-lg:grid-cols-1">
         <aside className={`lg:static lg:block hidden ${mobileFilterOpen ? "block" : ""}`}>
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900">
             <div className="flex items-center justify-between mb-6 max-lg:hidden">
@@ -124,7 +125,8 @@ export function CatalogPage({ title, subtitle, items, addToCart }) {
             </div>
           )}
         </div>
-      </section>
+        </section>
+      </main>
       <Footer />
     </>
   );
@@ -186,7 +188,8 @@ export function CategoryPage({ type, items: catalogItems = [], addToCart }) {
 
   return (
     <>
-      <section className="page-shell grid grid-cols-[minmax(0,1fr)_minmax(280px,360px)] items-center gap-8 py-10 lg:gap-12 max-lg:grid-cols-1">
+      <main id="main-content">
+        <section className="page-shell grid grid-cols-[minmax(0,1fr)_minmax(280px,360px)] items-center gap-8 py-10 lg:gap-12 max-lg:grid-cols-1">
         <div className="min-w-0">
           <BackHome />
           <p className="eyebrow">{gift ? "Wooden Gift Collection" : "Sri Lankan Furniture"}</p>
@@ -249,6 +252,7 @@ export function CategoryPage({ type, items: catalogItems = [], addToCart }) {
         </div>
       </section>
       <VendorBand />
+      </main>
       <Footer />
     </>
   );
