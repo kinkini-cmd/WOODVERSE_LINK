@@ -3,6 +3,7 @@ import { databaseConfigured, getPool, query } from "../db.js";
 import { authenticateToken, authorizeRoles } from "../middleware/auth.js";
 import { asyncHandler } from "../utils/helpers.js";
 import { createUploadMiddleware } from "../middleware/upload.js";
+import ProductDAO from "../dao/ProductDAO.js";
 
 export const productsRouter = Router();
 
@@ -19,8 +20,8 @@ productsRouter.post("/api/products", authenticateToken, authorizeRoles("vendor",
     }
   }
 
-  const result = await query("INSERT INTO products (vendor_id, name, description, category, material, price, stock_quantity, image_url) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING *", [vendorId, name, description || null, category || null, material || null, price, stockQuantity, imageUrl || null]);
-  response.status(201).json({ product: result.rows[0] });
+  const product = await ProductDAO.create({ vendorId, name, description, category, material, price, stockQuantity, imageUrl });
+  response.status(201).json({ product });
 }));
 
 productsRouter.get("/api/products", asyncHandler(async (request, response) => {

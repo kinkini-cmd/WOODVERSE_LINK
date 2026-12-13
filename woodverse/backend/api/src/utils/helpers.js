@@ -1,4 +1,12 @@
-export const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+import {
+  buildFulfillmentPlan,
+  parseAvailableQuantity,
+  uuidPattern,
+} from "../modules/order-intake/fulfillment.js";
+import { parseOrderItems } from "./order.js";
+
+export { buildFulfillmentPlan, parseAvailableQuantity, uuidPattern };
+export { parseOrderItems };
 
 export const asyncHandler = fn => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 
@@ -6,40 +14,8 @@ export const asyncHandler = fn => (req, res, next) => Promise.resolve(fn(req, re
 // let a caller set their own price.
 export const DELIVERY_FEE = 7500;
 export const ASSURANCE_FEE = 3500;
-const MAX_QUANTITY_PER_LINE = 100;
-const MAX_LINES = 50;
-
 // Accepts only product ids and quantities. Price, vendor, stock and name are all
 // looked up in the products table, so none of them can be forged by the caller.
-export function parseOrderItems(rawItems) {
-  if (!Array.isArray(rawItems) || rawItems.length === 0) {
-    return { error: "An order needs at least one item." };
-  }
-  if (rawItems.length > MAX_LINES) {
-    return { error: `An order cannot contain more than ${MAX_LINES} lines.` };
-  }
-
-  const items = [];
-  for (const raw of rawItems) {
-    const id = String(raw?.id ?? raw?.productId ?? "").trim().toLowerCase();
-    if (!uuidPattern.test(id)) {
-      return { error: "Each item must reference a product id." };
-    }
-    const quantity = Number(raw?.quantity);
-    if (!Number.isInteger(quantity) || quantity < 1 || quantity > MAX_QUANTITY_PER_LINE) {
-      return { error: `Quantity for ${id} must be a whole number between 1 and ${MAX_QUANTITY_PER_LINE}.` };
-    }
-    const existing = items.find((item) => item.id === id);
-    if (existing) {
-      existing.quantity = Math.min(MAX_QUANTITY_PER_LINE, existing.quantity + quantity);
-    } else {
-      items.push({ id, quantity });
-    }
-  }
-
-  return { items };
-}
-
 export function currentTime() {
   return new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 }
@@ -82,40 +58,6 @@ export function normalizeRecommendationResponse(result = {}) {
     fabricRecommendations: (result.fabricRecommendations || []).map(normalizeFabricOption),
     paintRecommendations: (result.paintRecommendations || []).map(normalizePaintOption),
   };
-}
-
-export function parseAvailableQuantity(item) {
-  if (Number.isFinite(Number(item.quantityAvailable))) return Number(item.quantityAvailable);
-  const match = String(item.stock || "").match(/\d+/);
-  if (match) return Number(match[0]);
-  if (item.stockType === "in") return Number.POSITIVE_INFINITY;
-  return 0;
-}
-
-export function buildFulfillmentPlan(items = [], catalogProducts) {
-  return items.map((item) => {
-    const product = catalogProducts.find((row) => row.id === item.id || row.name === item.name);
-    const merged = { ...product, ...item };
-    const quantity = Math.max(1, Number(merged.quantity) || 1);
-    const available = parseAvailableQuantity(merged);
-    const stockType = merged.stockType || (available > 0 ? "in" : "out");
-    const manufactureRequired = stockType === "out" || quantity > available;
-
-    return {
-      id: merged.id || `item-${Date.now()}`,
-      name: merged.name || "Custom product",
-      vendor: merged.vendor || "Vendor review required",
-      quantity,
-      available: Number.isFinite(available) ? available : quantity,
-      stock: merged.stock || (manufactureRequired ? "Out of Stock" : "In Stock"),
-      decision: manufactureRequired ? "manufacture" : "stock",
-      vendorApprovalRequired: manufactureRequired,
-      nextStep: manufactureRequired ? "Vendor must approve before production tracking starts." : "Reserve stock and prepare delivery.",
-      reason: manufactureRequired
-        ? "Requested quantity is not available in stock."
-        : "Requested quantity is available in stock.",
-    };
-  });
 }
 
 export async function callAiService(aiServiceUrl, path, payload) {

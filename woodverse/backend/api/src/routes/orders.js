@@ -4,11 +4,10 @@ import { asyncHandler } from "../utils/helpers.js";
 import { authenticateToken, authorizeRoles } from "../middleware/auth.js";
 import { placeOrder, getOrders, getOrderById, updateOrderStatus } from "../modules/order-intake/index.js";
 import { createSocketIONotificationAdapter } from "../modules/order-intake/notification-adapter.js";
-import { buildFulfillmentPlan, parseOrderItems, uuidPattern } from "../modules/order-intake/fulfillment.js";
+import { buildFulfillmentPlan, parseOrderItems } from "../modules/order-intake/fulfillment.js";
 import ProductDAO from "../dao/ProductDAO.js";
 import VendorDAO from "../dao/VendorDAO.js";
 import {
-  InvalidItemsError,
   MultiVendorNotSupportedError,
   ProductNotFoundError,
   UnauthorizedOrderAccessError,
@@ -27,19 +26,13 @@ ordersRouter.post(
       return response.status(503).json({ error: "PostgreSQL is not configured." });
     }
 
-    const items = request.body.items;
-    if (!Array.isArray(items) || items.length === 0) {
-      throw new InvalidItemsError("An order needs at least one item.");
-    }
+    const { items } = parseOrderItems(request.body.items);
 
     const catalogProducts = [];
     for (const item of items) {
-      const productId = String(item?.id || item?.productId || "").trim();
-      if (!uuidPattern.test(productId)) {
-        throw new InvalidItemsError("Each item must reference a valid product id.");
-      }
+      const productId = item.id;
       const product = await ProductDAO.findById(productId);
-      if (!product) throw new InvalidItemsError(`Product not found: ${productId}`);
+      if (!product) throw new ProductNotFoundError(productId);
       if (product.status && product.status !== "published" && request.user.role !== "admin") {
         throw new ProductNotFoundError(productId);
       }
@@ -70,18 +63,13 @@ ordersRouter.post(
     const vendorId = vendorIds[0];
 
     // Place order using OrderIntake
-    let result;
-    try {
-      result = await placeOrder({
-        user: request.user,
-        vendorId,
-        items: request.body.items,
-        shippingAddress: request.body.shippingAddress,
-        catalogProducts,
-      });
-    } catch (error) {
-      return response.status(error.statusCode || error.status || 400).json({ error: error.message });
-    }
+    const result = await placeOrder({
+      user: request.user,
+      vendorId,
+      items,
+      shippingAddress: request.body.shippingAddress,
+      catalogProducts,
+    });
 
     // Emit notification via adapter
     const notificationAdapter = createSocketIONotificationAdapter(request.io, query);
@@ -145,12 +133,8 @@ ordersRouter.patch(
       return response.status(400).json({ error: "status is required." });
     }
 
-    try {
-      const order = await updateOrderStatus(request.user, request.params.id, status);
-      return response.json({ order });
-    } catch (error) {
-      return response.status(error.statusCode || error.status || 400).json({ error: error.message });
-    }
+    const order = await updateOrderStatus(request.user, request.params.id, status);
+    return response.json({ order });
   })
 );
 
@@ -163,15 +147,12 @@ ordersRouter.post(
       return response.status(503).json({ error: "PostgreSQL is not configured." });
     }
 
-    if (!Array.isArray(request.body.items) || request.body.items.length === 0) {
-      throw new InvalidItemsError("An order needs at least one item.");
-    }
+    const { items } = parseOrderItems(request.body.items);
 
     const vendorIds = new Set();
     const catalogProducts = [];
-    for (const item of request.body.items) {
-      const product = await ProductDAO.findById(String(item?.id || item?.productId || ""));
-      if (!product) throw new ProductNotFoundError(String(item?.id || item?.productId || ""));
+    for (const item of items) {
+      const product = await ProductDAO.findById(item.id);
       catalogProducts.push(product);
       vendorIds.add(product.vendor_id);
     }
@@ -183,7 +164,6 @@ ordersRouter.post(
       }
     }
 
-    const { items } = parseOrderItems(request.body.items);
     const fulfillmentPlan = buildFulfillmentPlan(items, catalogProducts);
     const requiresVendorApproval = fulfillmentPlan.some((item) => item.vendorApprovalRequired);
 

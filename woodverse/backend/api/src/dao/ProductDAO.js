@@ -103,17 +103,17 @@ const ProductDAO = {
    * @returns {Promise<Object>} The created product object.
    */
   async create(productData) {
-    const { vendorId, name, description, category, material, price, stockQuantity } = productData;
+    const { vendorId, name, description, category, material, price, stockQuantity, imageUrl } = productData;
 
     if (!vendorId || !name) {
       throw new Error("vendorId and name are required.");
     }
 
     const result = await query(
-      `INSERT INTO products (vendor_id, name, description, category, material, price, stock_quantity, status)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, 'draft')
+      `INSERT INTO products (vendor_id, name, description, category, material, price, stock_quantity, image_url, status)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'draft')
        RETURNING *`,
-      [vendorId, name, description || null, category || null, material || null, price, stockQuantity || 0]
+      [vendorId, name, description || null, category || null, material || null, price, stockQuantity || 0, imageUrl || null]
     );
 
     return result.rows[0];
