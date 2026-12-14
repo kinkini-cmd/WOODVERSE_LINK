@@ -11,16 +11,21 @@ const tones = {
   },
 };
 
-export function NavItem({ active = false, tone = "storefront", className = "", children, ...props }) {
+export function NavItem({ active = false, tone = "storefront", className = "", children, href, onClick, ...props }) {
   const style = tones[tone] || tones.storefront;
   return (
-    <button
-      type="button"
+    <a
+      href={href}
+      onClick={(event) => {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        onClick?.(event);
+      }}
       className={`${style.base} ${active ? style.active : style.idle} ${className}`}
       aria-current={active ? "page" : undefined}
       {...props}
     >
       {children}
-    </button>
+    </a>
   );
 }

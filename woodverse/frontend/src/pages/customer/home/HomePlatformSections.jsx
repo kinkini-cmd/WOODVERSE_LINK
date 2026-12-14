@@ -55,7 +55,7 @@ export function ServicesSection() {
         />
         <div className="mt-8 grid gap-4">
           <article className="group grid gap-3 rounded-xl border border-line/30 bg-paper p-5 shadow-sm transition-shadow hover:shadow-md dark:bg-slate-900/50">
-            <div className="grid h-10 w-10 place-items-center rounded-lg bg-brand-400/10 text-brand-400 transition-colors group-hover:bg-brand-400 group-hover:text-slate-900">
+            <div className="grid h-10 w-10 place-items-center rounded-lg bg-brand-400/10 text-forest dark:text-brand-300 transition-colors group-hover:bg-brand-400 group-hover:text-slate-900">
               <UserRound className="h-5 w-5" />
             </div>
             <div>
@@ -85,7 +85,7 @@ export function FeaturesSection() {
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {FEATURES.map(([Icon, title, detail]) => (
             <article key={title} className="group rounded-xl border border-line/30 bg-paper p-5 shadow-sm transition-shadow hover:shadow-md dark:bg-slate-900/50">
-              <div className="grid h-10 w-10 place-items-center rounded-lg bg-brand-400/10 text-brand-400 transition-colors group-hover:bg-brand-400 group-hover:text-slate-900">
+              <div className="grid h-10 w-10 place-items-center rounded-lg bg-brand-400/10 text-forest dark:text-brand-300 transition-colors group-hover:bg-brand-400 group-hover:text-slate-900">
                 <Icon className="h-5 w-5" />
               </div>
               <h3 className="mt-3 text-base font-medium">{title}</h3>
@@ -105,11 +105,11 @@ export function VendorsSection() {
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {vendors.map(({ initials, name, rating, description }) => (
           <article key={name} className="group rounded-xl border border-line/30 bg-paper p-5 shadow-sm transition-shadow hover:shadow-md dark:bg-slate-900/50">
-            <div className="grid h-10 w-10 place-items-center rounded-lg bg-brand-400/10 text-brand-400 font-bold text-lg transition-colors group-hover:bg-brand-400 group-hover:text-slate-900">
+            <div className="grid h-10 w-10 place-items-center rounded-lg bg-brand-400/10 text-forest dark:text-brand-300 font-bold text-lg transition-colors group-hover:bg-brand-400 group-hover:text-slate-900">
               {initials}
             </div>
             <h3 className="mt-3 text-base font-medium">{name}</h3>
-            <p className="mt-2 flex items-center gap-1.5 text-sm font-medium text-brand-400">
+            <p className="mt-2 flex items-center gap-1.5 text-sm font-medium text-forest dark:text-brand-300">
               <Star className="h-4 w-4 fill-current shrink-0" /> {rating}
             </p>
             <p className="mt-3 text-sm leading-relaxed text-muted">{description}</p>
@@ -119,7 +119,7 @@ export function VendorsSection() {
       <div className="mt-8 text-center">
         <button
           onClick={() => navigate("/shop")}
-          className="inline-flex h-10 items-center gap-2 rounded-md border border-brand-400 px-5 font-medium text-brand-400 hover:bg-brand-400 hover:text-slate-900 transition-colors"
+          className="inline-flex h-10 items-center gap-2 rounded-md border border-brand-400 px-5 font-medium text-forest dark:text-brand-300 hover:bg-brand-400 hover:text-slate-900 transition-colors"
         >
           Shop from all vendors <ArrowRight className="h-4 w-4 shrink-0" />
         </button>
@@ -138,7 +138,7 @@ export function HowItWorksSection() {
           {WORKFLOW_STEPS.map(([Icon, title, detail], index) => (
             <article key={title} className="relative flex flex-col items-center text-center">
               <div className="relative z-10 flex h-14 w-14 items-center justify-center rounded-xl bg-paper border border-line/30 shadow-sm transition-shadow hover:shadow-md dark:bg-slate-900/50 dark:border-line/20">
-                <Icon className="h-6 w-6 text-brand-400" />
+                <Icon className="h-6 w-6 text-forest dark:text-brand-300" />
               </div>
               <span className="absolute -top-3 left-1/2 -translate-x-1/2 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-brand-400 text-xs font-bold text-slate-900 ring-2 ring-paper dark:ring-slate-950">
                 {index + 1}
@@ -224,7 +224,7 @@ export function AnimatedStat({ value, suffix = "" }) {
     : displayValue.toFixed(1);
 
   return (
-    <strong ref={statRef} className="text-2xl font-medium tabular-nums text-brand-400">
+    <strong ref={statRef} className="text-2xl font-medium tabular-nums text-forest dark:text-brand-300">
       {formattedValue}
       {suffix}
     </strong>

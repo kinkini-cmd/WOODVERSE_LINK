@@ -27,7 +27,7 @@ export function SupplierDashboardPage({ theme, onToggleTheme }) {
   const [showDeliveryCalendar, setShowDeliveryCalendar] = useState(false);
   const [selectedDeliveryDay, setSelectedDeliveryDay] = useState(null);
   const deliveries = [
-    { date: "Oct 25, 09:00", customer: "Demo Interiors", material: "Mahogany", badge: "bg-brand-400/10 text-brand-400 dark:bg-brand-400/20 dark:text-brand-300", volume: "450 m3" },
+    { date: "Oct 25, 09:00", customer: "Demo Interiors", material: "Mahogany", badge: "bg-brand-400/10 text-forest dark:text-brand-300 dark:bg-brand-400/20 dark:text-brand-300", volume: "450 m3" },
     { date: "Oct 25, 14:30", customer: "Demo Homes", material: "Satinwood", badge: "bg-green-100 text-green-700 dark:bg-green-950/40 dark:text-green-200", volume: "120 m3" },
     { date: "Oct 26, 11:00", customer: "Demo Furniture", material: "Teak Grade-A", badge: "bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-200", volume: "2,100 m3" },
   ];
@@ -88,7 +88,7 @@ export function SupplierDashboardPage({ theme, onToggleTheme }) {
           <div className="mx-auto grid max-w-[1040px] gap-8 px-6 py-9 xl:px-10">
             <div className="flex min-w-0 items-start justify-between gap-3 max-md:grid">
               <div className="min-w-0">
-                <p className="text-lg text-brand-400">Good morning, Demo Timber</p>
+                <p className="text-lg text-forest dark:text-brand-300">Good morning, Demo Timber</p>
                 <h1 className="mt-1 break-words text-xl leading-snug text-ink dark:text-brand-50">Here's your operational overview for today, October 24th.</h1>
               </div>
               <div className="flex flex-wrap gap-3">
@@ -103,7 +103,7 @@ export function SupplierDashboardPage({ theme, onToggleTheme }) {
               </div>
             </div>
 
-            <div className="rounded-md border border-line/30 bg-paper/65 px-4 py-3 text-sm font-medium text-brand-400 shadow-sm dark:border-line/20 dark:bg-slate-900/50 dark:text-brand-300">
+            <div className="rounded-md border border-line/30 bg-paper/65 px-4 py-3 text-sm font-medium text-forest dark:text-brand-300 shadow-sm dark:border-line/20 dark:bg-slate-900/50 dark:text-brand-300">
               {notice}
             </div>
 
@@ -119,7 +119,7 @@ export function SupplierDashboardPage({ theme, onToggleTheme }) {
                 <article className="overflow-hidden rounded-lg border border-line/30 bg-paper shadow-sm dark:border-line/20 dark:bg-slate-900/50">
                   <div className="flex min-h-14 items-center justify-between gap-4 border-b border-line/30 px-6 dark:border-line/20">
                     <div>
-                      <h2 className="text-lg font-bold text-brand-400">Upcoming Deliveries</h2>
+                      <h2 className="text-lg font-bold text-forest dark:text-brand-300">Upcoming Deliveries</h2>
                       <p className="text-sm text-muted">{selectedDeliveryDay ? `Showing Oct ${selectedDeliveryDay}` : "Showing all scheduled dates"}</p>
                     </div>
                     <button
@@ -127,7 +127,7 @@ export function SupplierDashboardPage({ theme, onToggleTheme }) {
                         setShowDeliveryCalendar((visible) => !visible);
                         setNotice(showDeliveryCalendar ? "Delivery calendar closed." : "Delivery calendar opened.");
                       }}
-                      className="inline-flex min-h-9 items-center gap-2 rounded-md border border-line bg-paper px-3 font-medium text-brand-400 hover:bg-line/50 transition-colors dark:border-line/20 dark:bg-slate-900/50 dark:text-brand-300"
+                      className="inline-flex min-h-9 items-center gap-2 rounded-md border border-line bg-paper px-3 font-medium text-forest dark:text-brand-300 hover:bg-line/50 transition-colors dark:border-line/20 dark:bg-slate-900/50 dark:text-brand-300"
                     >
                       <CalendarCheck className="h-4 w-4" />
                       {showDeliveryCalendar ? "Hide Calendar" : "View Calendar"}
@@ -175,20 +175,20 @@ export function SupplierDashboardPage({ theme, onToggleTheme }) {
 
                 <div className="grid grid-cols-2 gap-4 max-md:grid-cols-1">
                   <article className="grid min-h-52 grid-cols-[116px_minmax(0,1fr)] items-center gap-4 rounded-lg border border-line/30 bg-paper p-4 shadow-sm dark:border-line/20 dark:bg-slate-900/50 max-sm:grid-cols-1">
-                    <div className="grid h-24 w-24 place-items-center rounded-full border-4 border-brand-400 text-2xl font-bold text-brand-400 dark:border-brand-400 dark:text-brand-300">75%</div>
+                    <div className="grid h-24 w-24 place-items-center rounded-full border-4 border-brand-400 text-2xl font-bold text-forest dark:text-brand-300 dark:border-brand-400 dark:text-brand-300">75%</div>
                     <div className="min-w-0">
                       <h3 className="font-medium text-ink dark:text-brand-50">Inventory Capacity</h3>
                       <p className="mt-2 leading-relaxed text-muted">Storage Yard A is reaching full capacity (4,200/5,000 m3).</p>
-                      <button onClick={() => setNotice("Yard management view opened.")} className="mt-3 inline-flex items-center gap-1 font-medium text-brand-400 hover:text-brand-300 transition-colors">Manage Yard <ArrowRight className="h-4 w-4" /></button>
+                      <button onClick={() => setNotice("Yard management view opened.")} className="mt-3 inline-flex items-center gap-1 font-medium text-forest dark:text-brand-300 hover:text-brand-300 transition-colors">Manage Yard <ArrowRight className="h-4 w-4" /></button>
                     </div>
                   </article>
 
                   <article className="grid min-h-52 grid-cols-[70px_minmax(0,1fr)] items-center gap-8 rounded-lg border border-line/30 bg-paper p-4 shadow-sm dark:border-line/20 dark:bg-slate-900/50 max-sm:grid-cols-1">
-                    <span className="grid h-14 w-14 place-items-center rounded-full bg-brand-400/10 text-brand-400 dark:bg-brand-400/20 dark:text-brand-300"><TrendingUp className="h-7 w-7" /></span>
+                    <span className="grid h-14 w-14 place-items-center rounded-full bg-brand-400/10 text-forest dark:text-brand-300 dark:bg-brand-400/20 dark:text-brand-300"><TrendingUp className="h-7 w-7" /></span>
                     <div className="min-w-0">
                       <h3 className="font-medium text-ink dark:text-brand-50">Teak Price Spike</h3>
                       <p className="mt-2 leading-relaxed text-muted">Global market prices for Grade-A Teak rose by 14% this week.</p>
-                      <button onClick={() => setNotice("Market analysis opened for Grade-A Teak.")} className="mt-3 inline-flex items-center gap-1 font-medium text-brand-400 hover:text-brand-300 transition-colors">Market Analysis <ArrowRight className="h-4 w-4" /></button>
+                      <button onClick={() => setNotice("Market analysis opened for Grade-A Teak.")} className="mt-3 inline-flex items-center gap-1 font-medium text-forest dark:text-brand-300 hover:text-brand-300 transition-colors">Market Analysis <ArrowRight className="h-4 w-4" /></button>
                     </div>
                   </article>
                 </div>
@@ -197,7 +197,7 @@ export function SupplierDashboardPage({ theme, onToggleTheme }) {
               <aside className="grid h-fit gap-4">
                 <article className="rounded-lg border border-line/30 bg-paper p-4 shadow-sm dark:border-line/20 dark:bg-slate-900/50">
                   <div className="mb-6 flex items-center justify-between gap-4">
-                    <h2 className="text-lg font-bold text-brand-400">Recent Notifications</h2>
+                    <h2 className="text-lg font-bold text-forest dark:text-brand-300">Recent Notifications</h2>
                     <span className="rounded-full bg-red-500 px-2 py-1 text-[10px] font-medium uppercase text-white">3 New</span>
                   </div>
                   <div className="grid gap-3">
@@ -214,7 +214,7 @@ export function SupplierDashboardPage({ theme, onToggleTheme }) {
                       );
                     })}
                   </div>
-                  <button onClick={() => setNotice("All activity opened.")} className="mt-3 min-h-12 w-full border-t border-line/30 pt-4 font-medium text-brand-400 hover:text-brand-300 transition-colors dark:border-line/20">View All Activity</button>
+                  <button onClick={() => setNotice("All activity opened.")} className="mt-3 min-h-12 w-full border-t border-line/30 pt-4 font-medium text-forest dark:text-brand-300 hover:text-brand-300 transition-colors dark:border-line/20">View All Activity</button>
                 </article>
 
                 <article className="rounded-lg border border-line/30 bg-line/50 p-4 shadow-sm dark:border-line/20 dark:bg-slate-900/50">
@@ -225,7 +225,7 @@ export function SupplierDashboardPage({ theme, onToggleTheme }) {
                     <h3 className="mb-4 font-bold text-ink dark:text-brand-50">Logistics Partners</h3>
                     <div className="flex -space-x-2">
                       {["LK", "TR", "EX"].map((initials) => (
-                        <span key={initials} className="grid h-9 w-9 place-items-center rounded-full border-2 border-line bg-paper text-xs font-bold text-brand-400 dark:border-line/20 dark:bg-slate-800/50 dark:text-brand-300">{initials}</span>
+                        <span key={initials} className="grid h-9 w-9 place-items-center rounded-full border-2 border-line bg-paper text-xs font-bold text-forest dark:text-brand-300 dark:border-line/20 dark:bg-slate-800/50 dark:text-brand-300">{initials}</span>
                       ))}
                       <span className="grid h-9 w-9 place-items-center rounded-full border-2 border-line bg-paper/50 text-sm font-bold text-muted dark:border-line/20 dark:bg-slate-900/50 dark:text-brand-300">+4</span>
                     </div>
@@ -264,7 +264,7 @@ export function SupplierDeliveryCalendar({ deliveries, selectedDay, onSelectDay 
             onClick={() => onSelectDay(null)}
             className={`min-h-9 rounded-md border px-3 text-sm font-bold ${
               selectedDay
-                ? "border-line bg-paper text-brand-400 dark:border-line/20 dark:bg-slate-900/50 dark:text-brand-300"
+                ? "border-line bg-paper text-forest dark:text-brand-300 dark:border-line/20 dark:bg-slate-900/50 dark:text-brand-300"
                 : "border-brand-400 bg-brand-400 text-slate-900"
             }`}
           >
@@ -289,7 +289,7 @@ export function SupplierDeliveryCalendar({ deliveries, selectedDay, onSelectDay 
                   active
                     ? "border-brand-400 bg-brand-400 text-slate-900"
                     : events.length
-                      ? "border-green-200 bg-green-50 text-brand-400 hover:border-brand-400 dark:border-green-900 dark:bg-green-950/30 dark:text-green-200"
+                      ? "border-green-200 bg-green-50 text-forest dark:text-brand-300 hover:border-brand-400 dark:border-green-900 dark:bg-green-950/30 dark:text-green-200"
                       : "border-line/30 bg-paper text-ink hover:border-line dark:border-line/20 dark:bg-slate-900/50 dark:text-brand-300"
                 }`}
                 title={events.length ? `${events.length} scheduled deliver${events.length === 1 ? "y" : "ies"}` : "No deliveries scheduled"}

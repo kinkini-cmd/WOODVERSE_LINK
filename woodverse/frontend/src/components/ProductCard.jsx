@@ -3,13 +3,13 @@ import { Bell, Check, Heart, ShoppingCart } from "lucide-react";
 import { CroppedImage } from "./CroppedImage";
 import { Button } from "./ui/Button";
 import { Card } from "./ui/Card";
-import { formatPrice, navigate } from "../utils";
+import { formatPrice } from "../utils";
 import { isRestockAlerted, isWishlisted, toggleRestockAlert, toggleWishlist } from "../lib/wishlist";
 
 const stockConfig = {
   in:  { bg: "bg-brand-400",  text: "text-slate-900" },
-  low: { bg: "bg-amber-500",  text: "text-white" },
-  out: { bg: "bg-slate-500",  text: "text-white" },
+  low: { bg: "bg-amber-800",  text: "text-white" },
+  out: { bg: "bg-slate-700",  text: "text-white" },
 };
 
 export function ProductMedia({ product }) {
@@ -23,7 +23,7 @@ export function ProductMedia({ product }) {
 
   return (
     <div className="grid h-full place-items-center bg-slate-100 dark:bg-slate-800">
-      <span className="grid h-20 w-20 place-items-center rounded-full bg-white/80 text-xl font-medium text-brand-400 dark:bg-slate-700/80 dark:text-brand-300">
+      <span className="grid h-20 w-20 place-items-center rounded-full bg-white/80 text-xl font-medium text-forest dark:bg-slate-700/80 dark:text-brand-300">
         {product.name.split(" ").map((word) => word[0]).join("").slice(0, 2)}
       </span>
     </div>
@@ -47,13 +47,13 @@ export function ProductCard({ product, onAdd }) {
   return (
     <Card variant="interactive" className="group flex h-full flex-col overflow-hidden">
       <div className="relative aspect-[3/2] overflow-hidden bg-slate-100 dark:bg-slate-800">
-        <button onClick={() => navigate(`/products/${product.id}`)} className="block h-full w-full text-left" aria-label={`View details for ${product.name}`}>
+        <a href={`/products/${product.id}`} className="block h-full w-full text-left" aria-label={`View details for ${product.name}`}>
           <ProductMedia product={product} />
-        </button>
+        </a>
 
         <button
           onClick={() => setSaved(toggleWishlist(product))}
-          className={`absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full shadow-md transition-colors ${saved ? "bg-red-500 text-white" : "bg-white/90 text-brand-400 dark:bg-slate-800/90 dark:text-brand-300"} hover:bg-line/50 dark:hover:bg-line/30`}
+          className={`absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full shadow-md transition-colors ${saved ? "bg-red-700 text-white" : "bg-white/90 text-forest dark:bg-slate-800/90 dark:text-brand-300"} hover:bg-line/50 dark:hover:bg-line/30`}
           aria-label={saved ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`}
           aria-pressed={saved}
         >
@@ -66,9 +66,9 @@ export function ProductCard({ product, onAdd }) {
       </div>
 
       <div className="flex flex-1 flex-col p-4">
-        <button onClick={() => navigate(`/products/${product.id}`)} className="text-left">
-          <h3 className="break-words text-base font-medium leading-snug text-ink transition-colors group-hover:text-brand-400 dark:text-brand-50 dark:group-hover:text-brand-300">{product.name}</h3>
-        </button>
+        <a href={`/products/${product.id}`} className="text-left">
+          <h3 className="break-words text-base font-medium leading-snug text-ink transition-colors group-hover:text-forest dark:text-brand-50 dark:group-hover:text-brand-300">{product.name}</h3>
+        </a>
 
         <p className="mt-2 text-sm text-muted">Vendor: {product.vendor}</p>
 
@@ -83,7 +83,7 @@ export function ProductCard({ product, onAdd }) {
         </div>
 
         <div className="mt-auto flex items-center justify-between gap-3 pt-4">
-          <strong className="min-w-0 break-words text-lg leading-tight text-brand-400 dark:text-brand-300">{formatPrice(product.price)}</strong>
+          <strong className="min-w-0 break-words text-lg leading-tight text-forest dark:text-emerald-300">{formatPrice(product.price)}</strong>
 
           <div className="flex gap-2">
             <button

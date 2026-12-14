@@ -3,6 +3,8 @@
  * No external dependencies. Unit-testable with fixtures.
  */
 
+import { InvalidItemsError } from "./errors.js";
+
 const MAX_QUANTITY_PER_LINE = 100;
 const MAX_LINES = 50;
 
@@ -15,21 +17,21 @@ export const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-
  */
 export function parseOrderItems(rawItems) {
   if (!Array.isArray(rawItems) || rawItems.length === 0) {
-    throw new Error('An order needs at least one item.');
+    throw new InvalidItemsError('An order needs at least one item.');
   }
   if (rawItems.length > MAX_LINES) {
-    throw new Error(`An order cannot contain more than ${MAX_LINES} lines.`);
+    throw new InvalidItemsError(`An order cannot contain more than ${MAX_LINES} lines.`);
   }
 
   const items = [];
   for (const raw of rawItems) {
     const id = String(raw?.id ?? raw?.productId ?? '').trim().toLowerCase();
     if (!uuidPattern.test(id)) {
-      throw new Error('Each item must reference a valid product id.');
+      throw new InvalidItemsError('Each item must reference a valid product id.');
     }
     const quantity = Number(raw?.quantity);
     if (!Number.isInteger(quantity) || quantity < 1 || quantity > MAX_QUANTITY_PER_LINE) {
-      throw new Error(`Quantity for ${id} must be a whole number between 1 and ${MAX_QUANTITY_PER_LINE}.`);
+      throw new InvalidItemsError(`Quantity for ${id} must be a whole number between 1 and ${MAX_QUANTITY_PER_LINE}.`);
     }
     const existing = items.find((item) => item.id === id);
     if (existing) {

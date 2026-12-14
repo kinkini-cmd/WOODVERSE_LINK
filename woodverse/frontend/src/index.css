@@ -27,6 +27,15 @@
   button {
     cursor: pointer;
   }
+
+  :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 3px solid #1e3a8a !important;
+    outline-offset: 2px;
+  }
+
+  html.dark :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline-color: #facc15 !important;
+  }
 }
 
 @layer components {

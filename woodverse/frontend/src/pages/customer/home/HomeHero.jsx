@@ -1,5 +1,4 @@
-import { ArrowRight, BarChart3, PackageCheck, Play } from "lucide-react";
-import { navigate } from "../../../utils";
+import { ArrowRight, BarChart3, PackageCheck, Play, Store, UserRound, Warehouse } from "lucide-react";
 
 const HERO_METRICS = [
   ["Orders fulfilled", "2,400", "+18% vs last month"],
@@ -8,6 +7,11 @@ const HERO_METRICS = [
 ];
 
 const FULFILLMENT_BARS = [42, 58, 49, 76, 64, 88, 72];
+const ROLE_CHOICES = [
+  { id: "customer", label: "Customer", description: "Browse and shop furniture", icon: UserRound, href: "/shop" },
+  { id: "vendor", label: "Vendor", description: "Manage your woodcraft business", icon: Store, href: "/login?role=vendor&next=%2Fvendor-dashboard" },
+  { id: "supplier", label: "Supplier", description: "Supply timber and materials", icon: Warehouse, href: "/login?role=supplier&next=%2Fsupplier" },
+];
 
 export function HomeHero({ onScrollTo }) {
   return (
@@ -23,13 +27,29 @@ export function HomeHero({ onScrollTo }) {
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-brand-300">
             WoodVerse connects customers, verified vendors, and material suppliers in one workflow — from first search to final delivery.
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <button
-              onClick={() => navigate("/shop")}
-              className="inline-flex h-11 items-center gap-2 rounded-md bg-brand-400 px-6 text-base font-medium text-slate-900 hover:bg-brand-300 transition-colors"
-            >
-              Get started <ArrowRight className="h-5 w-5 shrink-0" />
-            </button>
+          <div className="mt-8">
+            <h2 className="mb-3 text-sm font-semibold uppercase tracking-[0.16em] text-brand-200">Who are you?</h2>
+            <div className="grid gap-2 sm:grid-cols-3">
+              {ROLE_CHOICES.map(({ id, label, description, icon: Icon, href }) => (
+                <a
+                  key={id}
+                  href={href}
+                  className="group flex min-h-[76px] items-center gap-3 rounded-lg border border-white/20 bg-slate-950/55 px-3 py-3 text-left transition hover:border-brand-300/70 hover:bg-slate-900/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-300"
+                  aria-label={`${label}: ${description}`}
+                >
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-md bg-brand-400/15 text-brand-300 transition group-hover:bg-brand-400 group-hover:text-slate-950">
+                    <Icon className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block font-semibold text-white">{label}</span>
+                    <span className="mt-0.5 block text-xs leading-snug text-brand-200">{description}</span>
+                  </span>
+                  <ArrowRight className="ml-auto h-4 w-4 shrink-0 text-brand-300 opacity-70 transition group-hover:translate-x-0.5 group-hover:opacity-100" aria-hidden="true" />
+                </a>
+              ))}
+            </div>
+          </div>
+          <div className="mt-4 flex flex-wrap gap-3">
             <button
               onClick={() => onScrollTo("#about")}
               className="inline-flex h-11 items-center gap-2 rounded-md border border-line bg-transparent px-6 text-base font-medium text-brand-50 hover:bg-line/50 transition-colors"
@@ -47,14 +67,14 @@ export function HomeHero({ onScrollTo }) {
                   <span className="flex items-center gap-2 text-sm font-medium">
                     <span className="h-2 w-2 rounded-full bg-brand-400" /> WoodVerse workspace
                   </span>
-                  <span className="text-xs font-medium text-brand-400">Live</span>
+                  <span className="text-xs font-medium text-forest dark:text-brand-300">Live</span>
                 </div>
                 <div className="grid grid-cols-3 gap-3">
                   {HERO_METRICS.map(([label, value, note]) => (
                     <div key={label} className="rounded-lg border border-line/30 bg-slate-900/50 p-3">
-                      <p className="text-[11px] font-medium text-brand-400">{label}</p>
+                      <p className="text-[11px] font-medium text-forest dark:text-brand-300">{label}</p>
                       <p className="mt-1 text-2xl font-medium tabular-nums">{value}</p>
-                      <p className="text-[11px] font-medium text-brand-400">{note}</p>
+                      <p className="text-[11px] font-medium text-forest dark:text-brand-300">{note}</p>
                     </div>
                   ))}
                 </div>
@@ -62,7 +82,7 @@ export function HomeHero({ onScrollTo }) {
                   <div className="rounded-lg border border-line/30 bg-slate-900/50 p-3">
                     <div className="flex items-center justify-between mb-2">
                       <span className="text-sm font-medium">Fulfillment overview</span>
-                      <BarChart3 className="h-4 w-4 text-brand-400" />
+                      <BarChart3 className="h-4 w-4 text-forest dark:text-brand-300" />
                     </div>
                     <div className="flex h-24 items-end gap-1.5">
                       {FULFILLMENT_BARS.map((height, index) => (
@@ -73,7 +93,7 @@ export function HomeHero({ onScrollTo }) {
                         />
                       ))}
                     </div>
-                    <div className="flex justify-between text-[10px] font-medium text-brand-400/70 mt-2">
+                    <div className="flex justify-between text-[10px] font-medium text-forest dark:text-brand-300/70 mt-2">
                       <span>Mon</span>
                       <span>Sun</span>
                     </div>

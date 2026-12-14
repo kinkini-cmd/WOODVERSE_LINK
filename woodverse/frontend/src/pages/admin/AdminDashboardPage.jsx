@@ -552,7 +552,7 @@ export function AdminDashboardPage() {
       title: "System Setting Updated",
       detail: message,
       time: "Just now",
-      tone: "text-brand-400",
+      tone: "text-forest dark:text-brand-300",
     }, ...items]);
     setNotice(message);
   };
@@ -806,7 +806,7 @@ export function AdminDashboardPage() {
       title: `Admin notification sent to ${audiences.join(", ")}`,
       detail: adminRecord.title,
       time: "Just now",
-      tone: "text-brand-400",
+      tone: "text-forest dark:text-brand-300",
     }, ...items]);
     setNotice(`Notification sent to ${audiences.join(", ")}.`);
   };

@@ -111,7 +111,7 @@ export function TraditionalToolsSection() {
             <div className="flex flex-1 flex-col p-5">
               <div className="flex items-baseline justify-between gap-2">
                 <h3 className="text-lg font-medium">{tool.name}</h3>
-                <p className="text-sm font-medium text-brand-400">
+                <p className="text-sm font-medium text-forest dark:text-brand-300">
                   <span lang="si">{tool.sinhala}</span> ({tool.romanization})
                 </p>
               </div>
@@ -132,7 +132,7 @@ export function TraditionalToolsSection() {
       <div className="mt-8 rounded-xl border border-line/30 bg-paper p-5 shadow-sm dark:bg-slate-900/50">
         <div className="grid gap-4 md:grid-cols-[1.2fr_1.8fr] md:items-center">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-brand-400">Traditional workflow &amp; heritage</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-forest dark:text-brand-300">Traditional workflow &amp; heritage</p>
             <p className="mt-1.5 text-sm leading-relaxed text-muted">
               The carved timber pillars and brackets at Embekke Devalaya near Kandy show the detail of historic Sri Lankan woodcarving.
             </p>
@@ -140,7 +140,7 @@ export function TraditionalToolsSection() {
           <div className="grid gap-2.5 sm:grid-cols-3">
             {WORKFLOW_STEPS.map(([title, detail]) => (
               <div key={title} className="rounded-lg border border-line/20 bg-brand-400/5 p-3">
-                <p className="text-xs font-semibold text-brand-400">{title}</p>
+                <p className="text-xs font-semibold text-forest dark:text-brand-300">{title}</p>
                 <p className="mt-1 text-xs text-muted">{detail}</p>
               </div>
             ))}

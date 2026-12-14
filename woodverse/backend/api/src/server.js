@@ -46,7 +46,17 @@ registerSocketHandlers(io);
 // Global Express error handler — must be 4-argument to be recognized as error middleware
 app.use((err, req, res, next) => {
   console.error("[error]", err);
-  res.status(err.status || 500).json({ error: err.status ? err.message : "Internal server error" });
+  const databaseErrors = {
+    "23505": { status: 409, code: "CONFLICT", message: "A record with these values already exists." },
+    "23503": { status: 400, code: "INVALID_REFERENCE", message: "A referenced record does not exist." },
+    "22P02": { status: 400, code: "INVALID_VALUE", message: "A supplied value is invalid." },
+    "23514": { status: 400, code: "INVALID_VALUE", message: "A supplied value is invalid." },
+  };
+  const databaseError = databaseErrors[err.code];
+  const status = databaseError?.status || err.statusCode || err.status || 500;
+  const message = databaseError?.message || (status >= 500 ? "Internal server error" : err.message);
+  const code = databaseError?.code || (status < 500 ? err.code : undefined);
+  res.status(status).json({ error: message, ...(code ? { code } : {}) });
 });
 
 const frontendDistPath = path.join(__dirname, "..", "..", "..", "frontend", "dist");

@@ -195,13 +195,13 @@ export function VendorDashboardPage() {
           <div className="mx-auto grid w-full max-w-[1480px] gap-4 px-5 py-6 sm:px-8 lg:px-10">
             <section className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-end">
               <div>
-                <p className="text-sm font-medium text-brand-400">Overview</p>
+                <p className="text-sm font-medium text-forest dark:text-brand-300">Overview</p>
                 <h1 className="mt-2 text-2xl font-bold leading-tight sm:text-3xl">
                   Welcome back. Here is what is happening with WoodVerse today.
                 </h1>
               </div>
               <div className="flex flex-wrap gap-3">
-                <button onClick={() => setNotice("Add product form opened.")} className="inline-flex h-11 items-center justify-center gap-2 rounded-md border border-line bg-paper px-4 text-sm font-medium text-brand-400 hover:bg-line/50 transition-colors">
+                <button onClick={() => setNotice("Add product form opened.")} className="inline-flex h-11 items-center justify-center gap-2 rounded-md border border-line bg-paper px-4 text-sm font-medium text-forest dark:text-brand-300 hover:bg-line/50 transition-colors">
                   <PlusCircle className="h-5 w-5" />
                   Add New Product
                 </button>
@@ -212,7 +212,7 @@ export function VendorDashboardPage() {
               </div>
             </section>
 
-            <div className="rounded-md border border-line/30 bg-paper px-4 py-3 text-sm font-medium text-brand-400 shadow-sm dark:bg-slate-900/50 dark:border-line/20 dark:text-brand-300">
+            <div className="rounded-md border border-line/30 bg-paper px-4 py-3 text-sm font-medium text-forest dark:text-brand-300 shadow-sm dark:bg-slate-900/50 dark:border-line/20 dark:text-brand-300">
               {notice}
             </div>
 
@@ -244,7 +244,7 @@ export function VendorDashboardPage() {
                     <h2 className="text-xl font-bold text-ink dark:text-brand-50">Production Stages</h2>
                     <p className="mt-1 text-sm leading-relaxed text-muted">Workload distribution across artisan workshops.</p>
                   </div>
-                  <span className="text-xs font-medium text-brand-400">Live</span>
+                  <span className="text-xs font-medium text-forest dark:text-brand-300">Live</span>
                 </div>
                 <div className="mt-7 grid place-items-center">
                   <DonutChart />

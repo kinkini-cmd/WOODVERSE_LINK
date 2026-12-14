@@ -10,11 +10,16 @@ import { quotationsRouter } from "./quotations.js";
 import { messagesRouter } from "./messages.js";
 import { aiRouter } from "./ai.js";
 import { notificationsRouter } from "./notifications.js";
+import { waitlistRouter } from "./waitlist.js";
 import { uploadsRouter } from "./uploads.js";
 import { adminRouter } from "./admin.js";
 
 // Routes are currently at /api/*. A /api/v1/* alias can be added here when clients are updated.
 export function registerRoutes(app, io) {
+  app.use((request, response, next) => {
+    request.io = io;
+    next();
+  });
   app.use(healthRouter);
   app.use(authRouter);
   app.use(catalogRouter);
@@ -26,11 +31,8 @@ export function registerRoutes(app, io) {
   app.use(messagesRouter);
   app.use(aiRouter);
   app.use(uploadsRouter);
+  app.use(waitlistRouter);
 
-  app.use((request, response, next) => {
-    request.io = io;
-    next();
-  });
   app.use(notificationsRouter);
   app.use(adminRouter);
 

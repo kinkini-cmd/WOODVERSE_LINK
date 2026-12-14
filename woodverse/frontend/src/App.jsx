@@ -195,7 +195,7 @@ export default function App() {
 
   return (
     <div className={theme === "dark" ? "min-h-screen bg-forest-950 text-brand-100" : "min-h-screen bg-paper text-ink"}>
-      {!isAuthPage && !isStandalonePage && page !== "home" && <Header path={path} theme={theme} cartCount={cartCount} isLoggedIn={isLoggedIn} onToggleTheme={toggleTheme} onLogout={handleLogout} showChatLink={["shop", "furniture", "gifts"].includes(page)} />}
+      {!isAuthPage && !isStandalonePage && page !== "home" && <Header path={path} theme={theme} cartCount={cartCount} isLoggedIn={isLoggedIn} role={session?.role} onToggleTheme={toggleTheme} onLogout={handleLogout} showChatLink={["shop", "furniture", "gifts"].includes(page)} />}
       {isBlocked ? (
         <RouteLoading standalone={isStandalonePage} />
       ) : (

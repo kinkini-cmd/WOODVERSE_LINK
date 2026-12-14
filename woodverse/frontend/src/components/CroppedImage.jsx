@@ -67,5 +67,9 @@ export function CroppedImage({ crop, src, label, className = "" }) {
     return <img src={src} alt={label} loading="lazy" decoding="async" className={`block h-full w-full object-cover ${className}`} />;
   }
 
-  return <canvas ref={ref} aria-label={label} className={`block h-full w-full ${className}`} />;
+  return (
+    <canvas ref={ref} role="img" aria-label={label || "Product image"} className={`block h-full w-full ${className}`}>
+      {label ? `Image of ${label}` : "Product image"}
+    </canvas>
+  );
 }

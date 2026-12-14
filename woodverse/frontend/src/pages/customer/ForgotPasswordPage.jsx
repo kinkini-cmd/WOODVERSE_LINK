@@ -10,22 +10,31 @@ import { AuthField, AuthShell } from "./LoginPage";
 
 export function ForgotPasswordPage() {
   const [sent, setSent] = useState(false);
+  const [error, setError] = useState("");
+  const [isSending, setIsSending] = useState(false);
 
   return (
     <AuthShell>
       <form
         onSubmit={async (event) => {
           event.preventDefault();
+          setError("");
+          setSent(false);
           const formData = new FormData(event.currentTarget);
           const email = String(formData.get("email") || "").trim();
           if (!email) return;
+          setIsSending(true);
           try {
             await apiRequest("/api/auth/forgot-password", {
               method: "POST",
               body: JSON.stringify({ email }),
             });
-          } catch {}
-          setSent(true);
+            setSent(true);
+          } catch {
+            setError("We couldn’t send reset instructions. Check your connection and try again.");
+          } finally {
+            setIsSending(false);
+          }
         }}
         className="flex min-h-[760px] flex-col px-16 py-12 max-lg:min-h-0 max-sm:px-7 max-sm:py-10"
       >
@@ -41,17 +50,22 @@ export function ForgotPasswordPage() {
         </div>
 
         <div className="mt-4 grid gap-4">
-          <AuthField name="email" label="Email Address" placeholder="name@company.com" type="email" autoComplete="email" icon={Mail} />
+          <AuthField id="reset-email" name="email" label="Email Address" placeholder="name@company.com" type="email" autoComplete="email" icon={Mail} describedBy={error ? "reset-error" : undefined} required />
         </div>
 
+        {error && (
+          <div id="reset-error" role="alert" className="mt-3 rounded-md border border-red-300 bg-red-50 p-4 text-sm font-semibold leading-relaxed text-red-800">
+            {error}
+          </div>
+        )}
         {sent && (
-          <div className="mt-3 rounded-md border border-[#b9d8c8] bg-[#edf6ef] p-4 text-sm font-semibold leading-relaxed text-[#164f40]">
-            Password reset instructions have been sent to your email address.
+          <div role="status" className="mt-3 rounded-md border border-[#b9d8c8] bg-[#edf6ef] p-4 text-sm font-semibold leading-relaxed text-[#164f40]">
+            If an account matches that email, password reset instructions have been sent.
           </div>
         )}
 
-        <button type="submit" className="mt-4 inline-flex min-h-[68px] w-full min-w-0 items-center justify-center gap-3 rounded-md bg-[#164f40] px-4 text-base font-bold text-white shadow-sm">
-          <span>Send Reset Link</span>
+        <button type="submit" disabled={isSending} className="mt-4 inline-flex min-h-[68px] w-full min-w-0 items-center justify-center gap-3 rounded-md bg-[#164f40] px-4 text-base font-bold text-white shadow-sm disabled:cursor-wait disabled:opacity-70">
+          <span>{isSending ? "Sending instructions…" : "Send Reset Link"}</span>
           <ArrowRight className="h-6 w-6 shrink-0" />
         </button>
 

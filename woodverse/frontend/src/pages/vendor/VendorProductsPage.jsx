@@ -8,6 +8,7 @@ import {
   Search,
 } from "lucide-react";
 import { publishAdminEvent } from "../../lib/adminEvents";
+import { apiRequest } from "../../utils";
 import { VendorHeader } from "./VendorHeader";
 import { VendorSidebar } from "./VendorSidebar";
 import { normalizeLkrPrice, parseOrderAmount } from "./format.js";
@@ -29,6 +30,7 @@ export function VendorProductsPage() {
   const [status, setStatus] = useState("All");
   const [activeProduct, setActiveProduct] = useState(null);
   const [modalMode, setModalMode] = useState(null);
+  const [usingDatabaseProducts, setUsingDatabaseProducts] = useState(false);
 
   const filteredProducts = products.filter((product) => {
     const matchesQuery = `${product.name} ${product.category} ${product.material}`.toLowerCase().includes(query.toLowerCase());
@@ -43,6 +45,33 @@ export function VendorProductsPage() {
       localStorage.setItem("woodverse-vendor-products", JSON.stringify(products));
     } catch {}
   }, [products]);
+
+  useEffect(() => {
+    let cancelled = false;
+    apiRequest("/api/vendor/products")
+      .then(({ products: rows = [] }) => {
+        if (cancelled || !Array.isArray(rows)) return;
+        if (!rows.length) {
+          setNotice("No live database products found. The current product list is a local demo.");
+          return;
+        }
+        setProducts(rows.map((product) => ({
+          id: product.id,
+          name: product.name,
+          category: product.category || "Furniture",
+          material: product.material || "Wood",
+          price: Number(product.price || 0),
+          stock: Number(product.stock_quantity || 0),
+          status: product.status === "published" ? "Published" : product.status === "archived" ? "Archived" : "Draft",
+          image: product.image_url || "/assets/workspace-desk-neutral.webp",
+          isApiProduct: true,
+        })));
+        setUsingDatabaseProducts(true);
+        setNotice("Live vendor products loaded.");
+      })
+      .catch(() => { if (!cancelled) setNotice("Live inventory is unavailable. The current product list is a local demo."); });
+    return () => { cancelled = true; };
+  }, []);
 
   const openAddProduct = () => {
     setActiveProduct(null);
@@ -88,9 +117,25 @@ export function VendorProductsPage() {
     setNotice(`Product ${id} marked as ${nextStatus}.`);
   };
 
-  const restockProduct = (product) => {
-    setProducts((items) => items.map((item) => (item.id === product.id ? { ...item, stock: item.stock + 10 } : item)));
-    setNotice(`${product.name} stock increased by 10 units.`);
+  const restockProduct = async (product) => {
+    const nextStock = product.stock + 10;
+    if (product.isApiProduct) {
+      try {
+        const result = await apiRequest(`/api/products/${product.id}`, {
+          method: "PATCH",
+          body: JSON.stringify({ stockQuantity: nextStock }),
+        });
+        setProducts((items) => items.map((item) => (item.id === product.id ? { ...item, stock: Number(result.product.stock_quantity) } : item)));
+        setNotice(result.restockNotificationsSent
+          ? `${product.name} is back in stock. ${result.restockNotificationsSent} customer${result.restockNotificationsSent === 1 ? " was" : "s were"} notified.`
+          : `${product.name} stock increased to ${nextStock} units.`);
+      } catch (error) {
+        setNotice(error.message || "Could not update product stock.");
+      }
+      return;
+    }
+    setProducts((items) => items.map((item) => (item.id === product.id ? { ...item, stock: nextStock } : item)));
+    setNotice(`${product.name} stock increased by 10 units${usingDatabaseProducts ? "." : " in the local demo."}`);
   };
 
   return (

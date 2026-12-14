@@ -3,7 +3,7 @@ const variants = {
   secondary: "border border-slate-200/90 bg-white text-[#253243] shadow-[0_1px_3px_rgba(0,0,0,0.05)] hover:bg-[#f8fafc] hover:border-slate-300 active:scale-[0.99] dark:border-white/10 dark:bg-[#1c2823] dark:text-stone-100 dark:hover:bg-[#23332c]",
   pill: "bg-[#eceef1] text-[#253243] hover:bg-[#e2e5e9] active:scale-[0.99] dark:bg-[#192420] dark:text-stone-200 dark:hover:bg-[#202e29]",
   ghost: "bg-transparent text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-stone-300 dark:hover:bg-white/5 dark:hover:text-stone-100",
-  danger: "border border-error/40 text-error hover:bg-error-light dark:hover:bg-error/10",
+  danger: "border border-error/40 text-error-dark hover:bg-error-light dark:hover:bg-error/10",
 };
 
 const sizes = {

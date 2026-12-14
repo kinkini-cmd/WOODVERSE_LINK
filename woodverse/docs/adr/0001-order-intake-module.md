@@ -18,10 +18,11 @@ The current order intake logic is spread across:
 
 ## Decision
 
-Extract a single **OrderIntake** module at `backend/api/src/modules/order-intake/` with narrow interface: `place(input)`, `get(query)`, `getById(id)`.
+Use **OrderIntake** at `backend/api/src/modules/order-intake/` as the single order workflow entry point for placement, stock evaluation, listing, retrieval, and status changes.
 
-- **Pure Business Logic**: Pricing, fulfillment, stock evaluation, and status transitions live behind this seam.
-- **Inverted Dependencies**: Caller provides `vendorId` and `catalogProducts`. No internal side effects.
+- **Order Preparation**: The module validates item IDs, loads products, enforces single-vendor and ownership rules, and computes fulfillment and pricing.
+- **Persistence**: The module uses DAOs for product, vendor, user, and order data.
+- **HTTP Boundary**: Routes handle authentication, request/response serialization, and notification delivery; they do not prepare order data.
 - **Notification Seam**: `NotificationAdapter` interface (starting with `notifyOrderPlaced`) abstracts Socket.IO away.
 - **Domain Errors**: Throw specific errors instead of returning status objects.
 - **JSDoc Typed**: Formal typedefs for all interface inputs/outputs.
@@ -33,5 +34,5 @@ Extract a single **OrderIntake** module at `backend/api/src/modules/order-intake
     - Route tests become trivial (auth + serialization).
     - Clear locality: change a business rule in one file.
     - Improved AI-navigability via single domain entry point.
-- **Negative**: Initial refactor effort to move logic from `helpers.js` and `order.service.js`.
+- **Negative**: The module depends on DAOs, so domain workflow tests need persistence mocks or a test database.
 - **Risk**: None identified; preserves existing single-vendor constraints.

@@ -2,15 +2,15 @@ import { Router } from "express";
 import { databaseConfigured, query } from "../db.js";
 import { authenticateToken, authorizeRoles } from "../middleware/auth.js";
 import { asyncHandler } from "../utils/helpers.js";
+import QuotationDAO from "../dao/QuotationDAO.js";
 
 export const quotationsRouter = Router();
 
-quotationsRouter.post("/api/quotations", authenticateToken, authorizeRoles("vendor", "admin"), async (request, response) => {
+quotationsRouter.post("/api/quotations", authenticateToken, authorizeRoles("vendor", "admin"), asyncHandler(async (request, response) => {
   if (!databaseConfigured) return response.status(503).json({ error: "PostgreSQL is not configured." });
 
   const { orderId, customerId, vendorId, amount = 0, notes, validUntil } = request.body;
-  try {
-    let effectiveCustomerId = customerId || null;
+  let effectiveCustomerId = customerId || null;
     let effectiveVendorId = vendorId || null;
 
     if (request.user.role === "vendor") {
@@ -69,16 +69,16 @@ quotationsRouter.post("/api/quotations", authenticateToken, authorizeRoles("vend
       return response.status(400).json({ error: "customerId and vendorId are required." });
     }
 
-    const result = await query(
-      "INSERT INTO quotations (order_id, customer_id, vendor_id, amount, notes, valid_until, status) VALUES ($1, $2, $3, $4, $5, $6, 'sent') RETURNING *",
-      [orderId || null, effectiveCustomerId, effectiveVendorId, amount, notes || null, validUntil || null]
-    );
-    response.status(201).json({ quotation: result.rows[0] });
-  } catch (error) {
-    console.error(error);
-    response.status(500).json({ error: "Internal server error" });
-  }
-});
+  const quotation = await QuotationDAO.create({
+    orderId,
+    customerId: effectiveCustomerId,
+    vendorId: effectiveVendorId,
+    amount,
+    notes,
+    validUntil,
+  });
+  response.status(201).json({ quotation });
+}));
 
 quotationsRouter.get("/api/quotations", authenticateToken, authorizeRoles("admin", "vendor", "customer"), asyncHandler(async (request, response) => {
   if (!databaseConfigured) return response.status(503).json({ error: "PostgreSQL is not configured." });

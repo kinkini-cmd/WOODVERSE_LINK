@@ -19,21 +19,21 @@ export function HomeAboutSection() {
             >
               Explore the marketplace <ArrowRight className="h-4 w-4 shrink-0" />
             </button>
-            <a href="#traditional-tools" className="font-medium text-brand-400 underline underline-offset-4">
+            <a href="#traditional-tools" className="font-medium text-forest dark:text-brand-300 underline underline-offset-4">
               Explore traditional tools
             </a>
           </div>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <article className="rounded-xl border border-line/30 bg-paper p-5 shadow-sm dark:bg-slate-900/50">
-            <Zap className="h-6 w-6 text-brand-400" />
+            <Zap className="h-6 w-6 text-forest dark:text-brand-300" />
             <h3 className="mt-3 text-lg font-medium">Mission</h3>
             <p className="mt-2 leading-relaxed text-muted">
               Make sustainable, locally crafted furniture easier to discover, produce, and deliver.
             </p>
           </article>
           <article className="rounded-xl border border-line/30 bg-brand-400/5 p-5 dark:bg-brand-400/10">
-            <Users className="h-6 w-6 text-brand-400" />
+            <Users className="h-6 w-6 text-forest dark:text-brand-300" />
             <h3 className="mt-3 text-lg font-medium">Vision</h3>
             <p className="mt-2 leading-relaxed text-muted">
               A transparent woodcraft ecosystem where every partner can grow with confidence.

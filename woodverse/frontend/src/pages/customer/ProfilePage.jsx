@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import {
   ArrowRight,
+  Bell,
   CreditCard,
   Download,
   Home,
@@ -9,6 +10,7 @@ import {
   PackageCheck,
   Phone,
   Plus,
+  Trash2,
   UserRound,
 } from "lucide-react";
 import { navigate, formatPrice, apiRequest } from "../../utils";
@@ -90,6 +92,10 @@ export function ProfilePage({ isLoggedIn, role, onLogout }) {
   const [customerOrders, setCustomerOrders] = useState([]);
   const [ordersLoading, setOrdersLoading] = useState(false);
   const [ordersError, setOrdersError] = useState("");
+  const [restockWaitlist, setRestockWaitlist] = useState([]);
+  const [restockNotifications, setRestockNotifications] = useState([]);
+  const [restockLoading, setRestockLoading] = useState(false);
+  const [restockError, setRestockError] = useState("");
   useEffect(() => {
     if (!isLoggedIn || role !== "customer") return;
     let cancelled = false;
@@ -106,6 +112,44 @@ export function ProfilePage({ isLoggedIn, role, onLogout }) {
       });
     return () => { cancelled = true; };
   }, [isLoggedIn, role]);
+
+  useEffect(() => {
+    if (!isLoggedIn || role !== "customer") return undefined;
+    let cancelled = false;
+    setRestockLoading(true);
+    Promise.all([
+      apiRequest("/api/waitlist"),
+      apiRequest("/api/notifications/me"),
+    ])
+      .then(([waitlistResult, notificationResult]) => {
+        if (cancelled) return;
+        setRestockWaitlist(Array.isArray(waitlistResult?.items) ? waitlistResult.items : []);
+        setRestockNotifications(Array.isArray(notificationResult?.notifications)
+          ? notificationResult.notifications.filter((item) => item.category === "product_restock")
+          : []);
+      })
+      .catch((error) => { if (!cancelled) setRestockError(error.message || "Could not load restock updates."); })
+      .finally(() => { if (!cancelled) setRestockLoading(false); });
+    return () => { cancelled = true; };
+  }, [isLoggedIn, role]);
+
+  const removeRestockAlert = async (productId) => {
+    try {
+      await apiRequest(`/api/waitlist/${encodeURIComponent(productId)}`, { method: "DELETE" });
+      setRestockWaitlist((items) => items.filter((item) => item.product_id !== productId));
+    } catch (error) {
+      setRestockError(error.message || "Could not remove this restock alert.");
+    }
+  };
+
+  const markRestockNotificationRead = async (notificationId) => {
+    try {
+      const { notification } = await apiRequest(`/api/notifications/me/${encodeURIComponent(notificationId)}/read`, { method: "PATCH" });
+      setRestockNotifications((items) => items.map((item) => item.id === notificationId ? { ...item, read_at: notification.read_at } : item));
+    } catch (error) {
+      setRestockError(error.message || "Could not mark this update as read.");
+    }
+  };
   const customerOrderRows = customerOrders.map((row) => {
     const statusLabels = {
       vendor_approval: "Awaiting vendor approval",
@@ -277,6 +321,62 @@ export function ProfilePage({ isLoggedIn, role, onLogout }) {
               </article>
             ))}
           </div>
+
+          {role === "customer" && (
+            <section id="notifications" className="mt-8 scroll-mt-20 border-t border-slate-200 pt-8 dark:border-slate-700">
+              <div className="mb-5 flex items-start gap-3">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-emerald-50 text-forest dark:bg-emerald-950/40 dark:text-emerald-200"><Bell className="h-5 w-5" /></span>
+                <div>
+                  <h2 className="text-xl font-bold text-slate-800 dark:text-stone-100">Restock alerts & updates</h2>
+                  <p className="mt-1 text-sm text-slate-500 dark:text-stone-400">Waitlisted products and notifications when they become available.</p>
+                </div>
+              </div>
+              {restockError && <p className="mb-3 rounded-lg bg-amber-50 p-3 text-sm font-semibold text-amber-800 dark:bg-amber-950/30 dark:text-amber-200" role="status">{restockError}</p>}
+              {restockLoading ? (
+                <p className="rounded-lg border border-slate-200 bg-slate-50 p-4 text-sm text-slate-500 dark:border-slate-700 dark:bg-[#1d2422] dark:text-stone-400">Loading your restock updates…</p>
+              ) : (
+                <div className="grid gap-5">
+                  <div>
+                    <h3 className="mb-2 text-sm font-extrabold uppercase tracking-wide text-slate-500 dark:text-stone-400">Availability updates</h3>
+                    <div className="grid gap-2">
+                      {restockNotifications.map((item) => (
+                        <article key={item.id} className="flex min-w-0 items-start gap-3 rounded-lg border border-emerald-200 bg-emerald-50/70 p-3 dark:border-emerald-900 dark:bg-emerald-950/20">
+                          <span className="mt-1 h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-500" aria-hidden="true" />
+                          <div className="min-w-0 flex-1">
+                            <p className="font-bold text-slate-800 dark:text-stone-100">{item.title}</p>
+                            <p className="mt-1 text-sm leading-relaxed text-slate-600 dark:text-stone-300">{item.message}</p>
+                            <p className="mt-1 text-xs text-slate-500 dark:text-stone-400">{item.created_at ? new Date(item.created_at).toLocaleString("en-LK", { dateStyle: "medium", timeStyle: "short" }) : "Recent"}</p>
+                            <div className="mt-2 flex flex-wrap gap-3">
+                              {item.href && <button type="button" onClick={() => navigate(item.href)} className="text-sm font-bold text-forest underline underline-offset-2 dark:text-emerald-200">View product</button>}
+                              {!item.read_at && <button type="button" onClick={() => markRestockNotificationRead(item.id)} className="text-sm font-semibold text-slate-600 underline underline-offset-2 dark:text-stone-300">Mark as read</button>}
+                            </div>
+                          </div>
+                        </article>
+                      ))}
+                      {!restockNotifications.length && <p className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-slate-500 dark:border-slate-700 dark:bg-[#1d2422] dark:text-stone-400">No products on your waitlist have been restocked yet.</p>}
+                    </div>
+                  </div>
+
+                  <div>
+                    <h3 className="mb-2 text-sm font-extrabold uppercase tracking-wide text-slate-500 dark:text-stone-400">Your product waitlist</h3>
+                    <div className="grid gap-2">
+                      {restockWaitlist.map((item) => (
+                        <article key={item.id} className="flex min-w-0 items-center gap-3 rounded-lg border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-[#1d2422] max-sm:flex-wrap">
+                          <div className="min-w-0 flex-1">
+                            <p className="break-words font-bold text-slate-800 dark:text-stone-100">{item.name}</p>
+                            <p className="mt-1 text-sm text-slate-500 dark:text-stone-400">{item.vendor_name} · {item.notified_at ? "Back in stock — notification sent" : "Waiting for restock"}</p>
+                          </div>
+                          <button type="button" onClick={() => navigate(`/products/${item.product_id}`)} className="min-h-9 rounded-md border border-slate-200 px-3 text-sm font-bold text-forest dark:border-slate-600 dark:text-emerald-200">View</button>
+                          <button type="button" onClick={() => removeRestockAlert(item.product_id)} className="grid h-9 w-9 shrink-0 place-items-center rounded-md text-slate-500 hover:bg-rose-50 hover:text-rose-700 dark:text-stone-400 dark:hover:bg-rose-950/30 dark:hover:text-rose-200" aria-label={`Remove ${item.name} from waitlist`}><Trash2 className="h-4 w-4" /></button>
+                        </article>
+                      ))}
+                      {!restockWaitlist.length && <p className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-slate-500 dark:border-slate-700 dark:bg-[#1d2422] dark:text-stone-400">Your waitlist is empty. Open an out-of-stock product and choose “Notify Me” to join.</p>}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </section>
+          )}
 
           <section className="mt-8 border-t border-slate-200 pt-8 dark:border-slate-700">
             <div className="mb-6 flex min-w-0 items-start justify-between gap-3 max-sm:flex-col">
