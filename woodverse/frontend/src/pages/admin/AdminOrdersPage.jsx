@@ -7,14 +7,15 @@ import {
   ShoppingCart,
   WalletCards,
 } from "lucide-react";
+import { vendorOrderNextActions } from "../vendor/orders.js";
 import { ApprovalStatusBadge, DirectoryStat, parseDirectoryValue } from "./AdminDirectoryPage";
 
 export function AdminOrdersPage({ orders, onCreate, onUpdate, onMessage }) {
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
   const [paymentFilter, setPaymentFilter] = useState("All");
-  const statuses = ["Vendor Approval", "Processing", "Ready for Delivery", "Completed", "Refund Review", "Cancelled"];
-  const payments = ["Pending", "Authorized", "Paid", "Refund Requested", "Refunded"];
+  const statuses = ["Vendor Approval", "Processing", "Manufacturing", "Ready for Delivery", "Shipped", "Completed", "Refund Review", "Cancelled"];
+  const payments = ["Not Collected", "Pending", "Authorized", "Paid", "Refund Requested", "Refunded"];
   const filteredOrders = orders.filter((order) => {
     const text = `${order.id} ${order.customer} ${order.vendor} ${order.product} ${order.status} ${order.payment}`.toLowerCase();
     const matchesQuery = text.includes(query.toLowerCase());
@@ -84,7 +85,7 @@ export function AdminOrdersPage({ orders, onCreate, onUpdate, onMessage }) {
                   <td className="px-4 py-4"><ApprovalStatusBadge status={order.payment} /></td>
                   <td className="px-4 py-4"><ApprovalStatusBadge status={order.status} /></td>
                   <td className="px-5 py-4">
-                    <div className="flex flex-wrap gap-2">
+                    {order.databaseId ? <LiveOrderActions order={order} onUpdate={onUpdate} onMessage={onMessage} /> : <div className="flex flex-wrap gap-2">
                       <button onClick={() => onUpdate(order, "status", "Processing")} className="min-h-9 rounded-lg border border-line bg-white px-3 text-xs font-extrabold text-slate-700">Process</button>
                       <button onClick={() => onUpdate(order, "status", "Ready for Delivery")} className="min-h-9 rounded-lg bg-[#d9ecd8] px-3 text-xs font-extrabold text-forest">Ready</button>
                       <button onClick={() => onUpdate(order, "status", "Completed")} className="min-h-9 rounded-lg bg-forest px-3 text-xs font-extrabold text-white">Complete</button>
@@ -92,7 +93,7 @@ export function AdminOrdersPage({ orders, onCreate, onUpdate, onMessage }) {
                       <button onClick={() => onUpdate(order, "status", "Refund Review")} className="min-h-9 rounded-lg border border-[#f0c46f] bg-white px-3 text-xs font-extrabold text-brand-700">Refund</button>
                       <button onClick={() => onUpdate(order, "status", "Cancelled")} className="min-h-9 rounded-lg bg-[#ffe1df] px-3 text-xs font-extrabold text-red-800">Cancel</button>
                       <button onClick={() => onMessage(order)} className="min-h-9 rounded-lg border border-line bg-white px-3 text-xs font-extrabold text-slate-700">Notify</button>
-                    </div>
+                    </div>}
                   </td>
                 </tr>
               ))}
@@ -109,3 +110,18 @@ export function AdminOrdersPage({ orders, onCreate, onUpdate, onMessage }) {
   );
 }
 
+const nextStatusLabels = { manufacturing: "Manufacturing", ready_for_delivery: "Ready for Delivery", shipped: "Shipped", completed: "Completed" };
+
+// Real orders move one step at a time, so only the steps the server accepts are offered.
+function LiveOrderActions({ order, onUpdate, onMessage }) {
+  const isClosed = ["completed", "cancelled"].includes(order.statusCode);
+  return (
+    <div className="flex flex-wrap gap-2">
+      {(vendorOrderNextActions[order.statusCode] || []).map((action) => (
+        <button key={action.status} onClick={() => onUpdate(order, "status", nextStatusLabels[action.status])} className="min-h-9 rounded-lg bg-forest px-3 text-xs font-extrabold text-white">{action.label}</button>
+      ))}
+      {!isClosed && <button onClick={() => onUpdate(order, "status", "Cancelled")} className="min-h-9 rounded-lg bg-[#ffe1df] px-3 text-xs font-extrabold text-red-800">Cancel</button>}
+      <button onClick={() => onMessage(order)} className="min-h-9 rounded-lg border border-line bg-white px-3 text-xs font-extrabold text-slate-700">Notify</button>
+    </div>
+  );
+}

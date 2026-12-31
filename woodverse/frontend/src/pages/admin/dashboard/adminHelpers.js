@@ -67,11 +67,45 @@ export function mapApiUser(user) {
   };
 }
 
+// Demo rows have ids such as "PRD-1024"; rows from the database have a UUID.
+export function isDatabaseId(id) {
+  return /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(String(id));
+}
+
+const orderStatusLabels = {
+  vendor_approval: "Vendor Approval",
+  processing: "Processing",
+  manufacturing: "Manufacturing",
+  ready_for_delivery: "Ready for Delivery",
+  shipped: "Shipped",
+  completed: "Completed",
+  cancelled: "Cancelled",
+};
+
+export function mapApiOrder(row) {
+  const lines = Array.isArray(row.fulfillment_plan) ? row.fulfillment_plan : [];
+  const status = orderStatusLabels[row.status] || row.status;
+  return {
+    id: `ORD-${String(row.id).slice(0, 8).toUpperCase()}`,
+    databaseId: row.id,
+    customer: row.customer_name || "Customer",
+    vendor: row.vendor_name || "Vendor",
+    product: lines.length > 1 ? `${lines[0].name} + ${lines.length - 1} more` : lines[0]?.name || "Order",
+    amount: `LKR ${new Intl.NumberFormat("en-LK").format(Number(row.total_amount || 0))}`,
+    payment: "Not Collected",
+    fulfillment: status,
+    status,
+    statusCode: row.status,
+    date: row.created_at ? new Date(row.created_at).toLocaleDateString("en-LK") : "Today",
+    priority: "Normal",
+  };
+}
+
 export function mapApiProduct(product) {
   const statusMap = {
     published: "Published",
-    pending: "Pending",
-    rejected: "Rejected",
+    pending_review: "Pending Review",
+    archived: "Archived",
     draft: "Draft",
   };
   return {
@@ -81,7 +115,7 @@ export function mapApiProduct(product) {
     category: product.category || "Furniture",
     price: `LKR ${new Intl.NumberFormat("en-LK").format(Number(product.price || 0))}`,
     stock: Number(product.stock_quantity ?? 0),
-    status: statusMap[product.status] || "Published",
+    status: statusMap[product.status] || "Draft",
     featured: Boolean(product.featured),
     sales: Number(product.sales || 0),
     submitted: product.created_at ? new Date(product.created_at).toLocaleDateString("en-LK") : "—",

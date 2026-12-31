@@ -27,27 +27,24 @@ export function VendorDashboardPage() {
   const [activeModal, setActiveModal] = useState(null);
   const [notifications, setNotifications] = useState(() => [...getStoredVendorAdminNotifications(), ...initialNotifications]);
   const [readNotificationIds, setReadNotificationIds] = useState([]);
-  const [notificationSocket, setNotificationSocket] = useState(null);
   const [notificationStatus, setNotificationStatus] = useState("Connecting");
 
   const [liveStats, setLiveStats] = useState({});
 
   useEffect(() => {
     let cancelled = false;
-    const merge = (values) => { if (!cancelled) setLiveStats((current) => ({ ...current, ...values })); };
-
-    apiRequest("/api/orders?limit=1000").then(({ data = [] }) => merge({
-      sales: formatPrice(data.filter((row) => row.status !== "cancelled").reduce((sum, row) => sum + Number(row.total_amount || 0), 0)),
-      newOrders: data.filter((row) => ["vendor_approval", "processing"].includes(row.status)).length,
-      works: data.filter((row) => row.status === "manufacturing").length,
-    })).catch(() => {});
-    apiRequest("/api/vendor/products").then(({ products = [] }) => merge({
-      products: products.filter((row) => row.status === "published").length,
-      lowStock: products.filter((row) => Number(row.stock_quantity) <= 4).length,
-    })).catch(() => {});
-    apiRequest("/api/quotations?limit=100").then(({ data = [] }) => merge({
-      quotes: data.filter((row) => ["draft", "sent"].includes(row.status)).length,
-    })).catch(() => {});
+    apiRequest("/api/vendor/summary").then(({ summary }) => {
+      if (cancelled || !summary) return;
+      setLiveStats((current) => ({
+        ...current,
+        sales: formatPrice(summary.sales),
+        newOrders: summary.newOrders,
+        works: summary.activeWorks,
+        products: summary.publishedProducts,
+        lowStock: summary.lowStock,
+        quotes: summary.openQuotations,
+      }));
+    }).catch(() => {});
 
     return () => { cancelled = true; };
   }, []);
@@ -55,7 +52,7 @@ export function VendorDashboardPage() {
   useEffect(() => {
     const socketUrl = import.meta.env.VITE_SOCKET_URL || "/";
     const socket = io(socketUrl, {
-      auth: { token: localStorage.getItem("woodverse-auth-token") },
+      withCredentials: true,
       autoConnect: true,
       reconnectionAttempts: 3,
       transports: ["websocket", "polling"],
@@ -77,14 +74,19 @@ export function VendorDashboardPage() {
     socket.on("connect", handleConnect);
     socket.on("disconnect", handleDisconnect);
     socket.on("connect_error", handleConnectError);
+    const handleTradeMessage = (message) => {
+      if (message?.sender !== "supplier") return;
+      handleNotification({ id: message.id, audience: "Vendor", source: message.vendor, title: `Message from ${message.vendor}`, message: message.text, time: message.time });
+    };
     socket.on("notification:event", handleNotification);
-    setNotificationSocket(socket);
+    socket.on("vendor:message", handleTradeMessage);
 
     return () => {
       socket.off("connect", handleConnect);
       socket.off("disconnect", handleDisconnect);
       socket.off("connect_error", handleConnectError);
       socket.off("notification:event", handleNotification);
+      socket.off("vendor:message", handleTradeMessage);
       socket.disconnect();
     };
   }, []);
@@ -128,13 +130,6 @@ export function VendorDashboardPage() {
       ...notification,
     };
     setNotifications((items) => [payload, ...items]);
-    notificationSocket?.emit("notification:send", {
-      room: "woodverse-notifications",
-      audience: payload.audience,
-      source: payload.source,
-      title: payload.title,
-      message: payload.message,
-    });
   };
 
   const createOrder = (form) => {

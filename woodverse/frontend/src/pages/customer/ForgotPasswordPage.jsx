@@ -1,89 +1,38 @@
-﻿import { useState } from "react";
-import {
-  ArrowRight,
-  Mail,
-  Send,
-} from "lucide-react";
-import { navigate, apiRequest } from "../../utils";
+﻿import { Mail } from "lucide-react";
+import { navigate } from "../../utils";
 import { BrandLogo } from "../../components/BrandLogo";
-import { AuthField, AuthShell } from "./LoginPage";
+import { AuthShell } from "./LoginPage";
 
+const SUPPORT_EMAIL = "hello@woodverse.example";
+
+// Reset emails are not set up yet, so this page points to support instead of pretending
+// that a message was sent.
 export function ForgotPasswordPage() {
-  const [sent, setSent] = useState(false);
-  const [error, setError] = useState("");
-  const [isSending, setIsSending] = useState(false);
-
   return (
     <AuthShell>
-      <form
-        onSubmit={async (event) => {
-          event.preventDefault();
-          setError("");
-          setSent(false);
-          const formData = new FormData(event.currentTarget);
-          const email = String(formData.get("email") || "").trim();
-          if (!email) return;
-          setIsSending(true);
-          try {
-            await apiRequest("/api/auth/forgot-password", {
-              method: "POST",
-              body: JSON.stringify({ email }),
-            });
-            setSent(true);
-          } catch {
-            setError("We couldn’t send reset instructions. Check your connection and try again.");
-          } finally {
-            setIsSending(false);
-          }
-        }}
-        className="flex min-h-[760px] flex-col px-16 py-12 max-lg:min-h-0 max-sm:px-7 max-sm:py-10"
-      >
+      <div className="flex min-h-[760px] flex-col px-16 py-12 max-lg:min-h-0 max-sm:px-7 max-sm:py-10">
         <button type="button" onClick={() => navigate("/")} className="w-fit text-left">
           <BrandLogo imageClassName="h-12 w-12" textClassName="text-[34px] text-[#164f40] max-sm:text-3xl" />
         </button>
 
-        <div className="mt-4">
-          <h1 className="break-words text-[34px] font-extrabold leading-tight tracking-normal text-[#151d28] max-sm:text-3xl">Forgot Password?</h1>
-          <p className="mt-2 break-words text-base leading-relaxed text-[#4b514f]">
-            Enter your email address and we will send reset instructions for your WoodVerse account.
-          </p>
-        </div>
+        <h1 className="mt-4 break-words text-[34px] font-extrabold leading-tight tracking-normal text-[#151d28] max-sm:text-3xl">Forgot Password?</h1>
+        <p className="mt-2 break-words text-base leading-relaxed text-[#4b514f]">
+          Password reset by email is not available yet. Contact our support team from the email address on your account and we will help you sign in again.
+        </p>
 
-        <div className="mt-4 grid gap-4">
-          <AuthField id="reset-email" name="email" label="Email Address" placeholder="name@company.com" type="email" autoComplete="email" icon={Mail} describedBy={error ? "reset-error" : undefined} required />
-        </div>
+        <a href={`mailto:${SUPPORT_EMAIL}?subject=Password%20reset`} className="mt-6 inline-flex min-h-[68px] w-full min-w-0 items-center justify-center gap-3 rounded-md bg-[#164f40] px-4 text-base font-bold text-white shadow-sm">
+          <Mail className="h-6 w-6 shrink-0" aria-hidden="true" />
+          <span>Email Support</span>
+        </a>
 
-        {error && (
-          <div id="reset-error" role="alert" className="mt-3 rounded-md border border-red-300 bg-red-50 p-4 text-sm font-semibold leading-relaxed text-red-800">
-            {error}
-          </div>
-        )}
-        {sent && (
-          <div role="status" className="mt-3 rounded-md border border-[#b9d8c8] bg-[#edf6ef] p-4 text-sm font-semibold leading-relaxed text-[#164f40]">
-            If an account matches that email, password reset instructions have been sent.
-          </div>
-        )}
-
-        <button type="submit" disabled={isSending} className="mt-4 inline-flex min-h-[68px] w-full min-w-0 items-center justify-center gap-3 rounded-md bg-[#164f40] px-4 text-base font-bold text-white shadow-sm disabled:cursor-wait disabled:opacity-70">
-          <span>{isSending ? "Sending instructions…" : "Send Reset Link"}</span>
-          <ArrowRight className="h-6 w-6 shrink-0" />
-        </button>
-
-        <div className="my-9 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-4 text-xs font-semibold uppercase text-[#6c736f]">
-          <span className="h-px bg-[#ecece8]" />
-          <span>or</span>
-          <span className="h-px bg-[#ecece8]" />
-        </div>
-
-        <button type="button" onClick={() => navigate("/login")} className="min-h-[70px] rounded-md border border-brand-700 bg-white px-4 font-bold text-brand-700">
+        <button type="button" onClick={() => navigate("/login")} className="mt-4 min-h-[70px] rounded-md border border-brand-700 bg-white px-4 font-bold text-brand-700">
           Back to Sign In
         </button>
 
         <p className="mt-auto pt-16 text-xs font-semibold leading-snug tracking-wide text-[#7b827e] max-lg:pt-10">
           © 2026 WoodVerse Sri Lanka. Built for sustainable timber craftsmanship.
         </p>
-      </form>
+      </div>
     </AuthShell>
   );
 }
-

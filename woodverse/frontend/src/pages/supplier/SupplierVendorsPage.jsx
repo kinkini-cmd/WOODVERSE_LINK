@@ -91,7 +91,7 @@ export function SupplierVendorsPage({ theme, onToggleTheme }) {
   useEffect(() => {
     const socketUrl = import.meta.env.VITE_SOCKET_URL || "/";
     const socket = io(socketUrl, {
-      auth: { token: localStorage.getItem("woodverse-auth-token") },
+      withCredentials: true,
       autoConnect: true,
       reconnectionAttempts: 3,
       transports: ["websocket", "polling"],
@@ -99,7 +99,7 @@ export function SupplierVendorsPage({ theme, onToggleTheme }) {
 
     const handleConnect = () => {
       setSocketStatus("Connected");
-      socket.emit("vendor:join", { room: "supplier-vendor-messages", supplier: "Demo Timber Co." });
+      socket.emit("vendor:join");
     };
     const handleDisconnect = () => setSocketStatus("Offline");
     const handleConnectError = () => setSocketStatus("Offline");
@@ -140,7 +140,17 @@ export function SupplierVendorsPage({ theme, onToggleTheme }) {
     setActiveMessageVendor(vendor);
     setMessageDraft("");
     setNotice(`Message thread opened for ${vendor.name}.`);
-    socketClient?.emit("vendor:thread:open", { vendor: vendor.name, supplier: "Demo Timber Co." });
+  };
+
+  // Reports what the server did with the message, so nothing is shown as sent when it was not.
+  const deliverMessage = (vendorName, text, sentNotice) => {
+    if (!socketClient?.connected) {
+      setNotice(`You are offline, so ${vendorName} has not received this message.`);
+      return;
+    }
+    socketClient.emit("vendor:message:send", { vendor: vendorName, text }, (result) => {
+      setNotice(result?.ok ? sentNotice : result?.error || "The message could not be sent.");
+    });
   };
 
   const sendVendorMessage = (event) => {
@@ -160,15 +170,8 @@ export function SupplierVendorsPage({ theme, onToggleTheme }) {
       ...threads,
       [activeMessageVendor.name]: [...(threads[activeMessageVendor.name] || []), message],
     }));
-    socketClient?.emit("vendor:message:send", {
-      room: "supplier-vendor-messages",
-      supplier: "Demo Timber Co.",
-      vendor: activeMessageVendor.name,
-      text,
-      sentAt: new Date().toISOString(),
-    });
     setMessageDraft("");
-    setNotice(socketClient?.connected ? `Message sent to ${activeMessageVendor.name}.` : `Message queued locally for ${activeMessageVendor.name}.`);
+    deliverMessage(activeMessageVendor.name, text, `Message sent to ${activeMessageVendor.name}.`);
   };
 
   const openPurchaseOrderDraft = (vendor) => {
@@ -211,14 +214,8 @@ export function SupplierVendorsPage({ theme, onToggleTheme }) {
         },
       ],
     }));
-    socketClient?.emit("vendor:message:send", {
-      room: "supplier-vendor-messages",
-      supplier: "Demo Timber Co.",
-      vendor: activePoVendor.name,
-      text: `${po.id} purchase order draft created for ${po.material}.`,
-      sentAt: new Date().toISOString(),
-    });
     setNotice(`${po.id} created for ${activePoVendor.name}.`);
+    deliverMessage(activePoVendor.name, `${po.id} purchase order draft created for ${po.material}.`, `${po.id} created and sent to ${activePoVendor.name}.`);
     setActivePoVendor(null);
   };
 

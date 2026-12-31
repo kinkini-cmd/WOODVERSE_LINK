@@ -73,6 +73,8 @@ import {
   adminSectionPaths,
   dispatchRoleNotification,
   downloadJsonFile,
+  isDatabaseId,
+  mapApiOrder,
   mapApiProduct,
   mapApiUser,
   mapApiVendor,
@@ -141,28 +143,9 @@ export function AdminDashboardPage() {
   }, []);
 
   useEffect(() => {
-    apiRequest("/api/orders").then(({ data: apiOrders = [], orders: legacyOrders = [] }) => {
-      const rows = Array.isArray(apiOrders) && apiOrders.length ? apiOrders : legacyOrders;
-      if (!rows.length) return;
-      setOrders((current) => {
-        const known = new Set(current.map((item) => item.id));
-        return [
-          ...rows.filter((item) => !known.has(item.id)).map((row) => ({
-            id: `ORD-${String(row.id).slice(0, 8).toUpperCase()}`,
-            customer: row.customer_name || "Customer",
-            vendor: row.vendor_name || "Vendor",
-            product: "Database order",
-            amount: `LKR ${new Intl.NumberFormat("en-LK").format(Number(row.total_amount || 0))}`,
-            payment: "Recorded",
-            fulfillment: row.status,
-            status: row.status,
-            date: row.created_at ? new Date(row.created_at).toLocaleDateString("en-LK") : "Today",
-            priority: "Normal",
-            databaseId: row.id,
-          })),
-          ...current,
-        ];
-      });
+    apiRequest("/api/orders?limit=100").then(({ data = [], orders: legacyOrders = [] }) => {
+      const rows = Array.isArray(data) && data.length ? data : legacyOrders;
+      if (rows.length) setOrders(rows.map(mapApiOrder));
     }).catch(() => {});
   }, []);
 
@@ -273,13 +256,20 @@ export function AdminDashboardPage() {
       }
       return;
     }
+    if (isDatabaseId(entity.id)) {
+      const apiStatus = status === "Suspended" ? "suspended" : "active";
+      try {
+        await apiRequest(`/api/users/${entity.id}/status`, { method: "PATCH", body: JSON.stringify({ status: apiStatus }) });
+      } catch (error) {
+        setNotice(`Could not update ${entity.name}: ${error.message}`);
+        return;
+      }
+    }
     config.setItems((items) => {
       const next = items.map((item) => (item.id === entity.id ? { ...item, status } : item));
-      saveStoredList(config.storageKey, next);
+      if (!isDatabaseId(entity.id)) saveStoredList(config.storageKey, next);
       return next;
     });
-    const apiStatus = status === "Suspended" ? "suspended" : "active";
-    apiRequest(`/api/users/${entity.id}/status`, { method: "PATCH", body: JSON.stringify({ status: apiStatus }) }).catch(() => {});
     dispatchRoleNotification(
       config.audience,
       `AN-${Date.now()}-${entity.id}`,
@@ -314,14 +304,27 @@ export function AdminDashboardPage() {
     dispatchRoleNotification("Vendor", `AN-${Date.now()}-${product.id}`, title, message, priority);
   };
 
-  const updateProductStatus = (product, status) => {
+  // Saves to the database first, so the screen never shows a change that was refused.
+  const saveProductChange = async (product, change) => {
+    if (!isDatabaseId(product.id)) return true;
+    try {
+      await apiRequest(`/api/products/${product.id}`, { method: "PATCH", body: JSON.stringify(change) });
+      return true;
+    } catch (error) {
+      setNotice(`Could not update ${product.name}: ${error.message}`);
+      return false;
+    }
+  };
+
+  const updateProductStatus = async (product, requestedStatus) => {
+    // The database has no "rejected" state: the product goes back to its vendor as a draft.
+    const status = requestedStatus === "Rejected" && isDatabaseId(product.id) ? "Draft" : requestedStatus;
+    if (!(await saveProductChange(product, { status: status.toLowerCase().replaceAll(" ", "_") }))) return;
     setProducts((items) => {
       const next = items.map((item) => (item.id === product.id ? { ...item, status } : item));
-      saveStoredList(adminProductsStorageKey, next);
+      if (!isDatabaseId(product.id)) saveStoredList(adminProductsStorageKey, next);
       return next;
     });
-    const apiStatus = status.toLowerCase();
-    apiRequest(`/api/products/${product.id}`, { method: "PATCH", body: JSON.stringify({ status: apiStatus }) }).catch(() => {});
     notifyProductVendor(product, `Product status updated: ${product.name}`, `${product.name} is now marked ${status} by WoodVerse Admin.`, status === "Rejected" ? "High" : "Normal");
     setActivities((items) => [{
       icon: Package,
@@ -344,14 +347,14 @@ export function AdminDashboardPage() {
     setNotice(`${product.name} ${nextFeatured ? "featured" : "unfeatured"}.`);
   };
 
-  const restockProduct = (product) => {
+  const restockProduct = async (product) => {
     const nextStock = Number(product.stock) + 10;
+    if (!(await saveProductChange(product, { stockQuantity: nextStock }))) return;
     setProducts((items) => {
       const next = items.map((item) => (item.id === product.id ? { ...item, stock: nextStock, status: item.status === "Stock Hold" ? "Published" : item.status } : item));
-      saveStoredList(adminProductsStorageKey, next);
+      if (!isDatabaseId(product.id)) saveStoredList(adminProductsStorageKey, next);
       return next;
     });
-    apiRequest(`/api/products/${product.id}`, { method: "PATCH", body: JSON.stringify({ stockQuantity: nextStock }) }).catch(() => {});
     notifyProductVendor(product, "Product stock adjusted", `${product.name} stock was increased to ${nextStock} by admin.`, "Normal");
     setNotice(`${product.name} stock increased to ${nextStock}.`);
   };
@@ -387,16 +390,23 @@ export function AdminDashboardPage() {
     dispatchRoleNotification("Vendor", `AN-${Date.now()}-${order.id}-vendor`, title, `${message} Order vendor: ${order.vendor}.`, priority);
   };
 
-  const updateOrderField = (order, field, value) => {
+  const updateOrderField = async (order, field, value) => {
     const nextOrder = { ...order, [field]: value };
+    if (field === "status" && order.databaseId) {
+      nextOrder.statusCode = value.toLowerCase().replaceAll(" ", "_");
+      nextOrder.fulfillment = value;
+      try {
+        await apiRequest(`/api/orders/${order.databaseId}/status`, { method: "PATCH", body: JSON.stringify({ status: nextOrder.statusCode }) });
+      } catch (error) {
+        setNotice(`Could not update ${order.id}: ${error.message}`);
+        return;
+      }
+    }
     setOrders((items) => {
       const next = items.map((item) => (item.id === order.id ? nextOrder : item));
-      saveStoredList(adminOrdersStorageKey, next);
+      if (!order.databaseId) saveStoredList(adminOrdersStorageKey, next);
       return next;
     });
-    if (field === "status" && order.databaseId) {
-      apiRequest(`/api/orders/${order.databaseId}`, { method: "PATCH", body: JSON.stringify({ status: value.toLowerCase().replaceAll(" ", "_") }) }).catch(() => {});
-    }
     notifyOrderParties(
       order,
       `Order ${order.id} updated`,
@@ -545,7 +555,6 @@ export function AdminDashboardPage() {
       saveStoredList(adminAuditLogStorageKey, next);
       return next;
     });
-    apiRequest("/api/admin/audit-logs", { method: "POST", body: JSON.stringify({ action: "admin.setting", detail: message }) }).catch(() => {});
     setActivities((items) => [{
       icon: Settings,
       title: "System Setting Updated",
@@ -564,22 +573,31 @@ export function AdminDashboardPage() {
     recordAudit(`${label} ${nextValue ? "enabled" : "disabled"}.`);
   };
 
-  const saveSystemSettings = (event) => {
+  // The server writes its own audit entry when settings are saved.
+  const persistSystemSettings = async (settings) => {
+    try {
+      await apiRequest("/api/admin/settings", { method: "PUT", body: JSON.stringify({ settings }) });
+      return true;
+    } catch (error) {
+      setNotice(`Settings were kept in this browser only. The server said: ${error.message}`);
+      return false;
+    }
+  };
+
+  const saveSystemSettings = async (event) => {
     event.preventDefault();
     try {
       localStorage.setItem(adminSystemSettingsStorageKey, JSON.stringify(systemSettings));
     } catch {}
-    apiRequest("/api/admin/settings", { method: "PUT", body: JSON.stringify({ settings: systemSettings }) }).catch(() => {});
-    recordAudit("System settings saved.");
+    if (await persistSystemSettings(systemSettings)) recordAudit("System settings saved.");
   };
 
-  const resetSystemSettings = () => {
+  const resetSystemSettings = async () => {
     setSystemSettings(systemSettingsSeed);
     try {
       localStorage.setItem(adminSystemSettingsStorageKey, JSON.stringify(systemSettingsSeed));
     } catch {}
-    apiRequest("/api/admin/settings", { method: "PUT", body: JSON.stringify({ settings: systemSettingsSeed }) }).catch(() => {});
-    recordAudit("System settings reset to defaults.");
+    if (await persistSystemSettings(systemSettingsSeed)) recordAudit("System settings reset to defaults.");
   };
 
   const exportSystemSettings = () => {
@@ -628,14 +646,7 @@ export function AdminDashboardPage() {
   };
 
   const requestAdminPasswordReset = () => {
-    appendStoredList("woodverse-admin-password-resets", {
-      id: `APR-${Date.now()}`,
-      email: adminProfile.email,
-      requestedAt: new Date().toISOString(),
-      status: "Sent",
-    });
-    apiRequest("/api/auth/forgot-password", { method: "POST", body: JSON.stringify({ email: adminProfile.email }) }).catch(() => {});
-    recordAudit(`Password reset sent to ${adminProfile.email}.`);
+    setNotice("Password reset by email is not available yet. Ask another admin or your developer to set a new password.");
   };
 
   const createDirectoryEntity = async (section, values = {}) => {

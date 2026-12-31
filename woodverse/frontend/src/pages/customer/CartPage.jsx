@@ -136,7 +136,7 @@ export function OrderSummary({ subtotal, cta, next, onAction, notice, error, dis
       </button>
       {notice && <p className="mt-4 rounded-lg border border-forest/30 bg-forest/5 p-3 text-sm font-semibold text-forest dark:border-forest/20 dark:bg-forest/10 dark:text-emerald-200">{notice}</p>}
       {error && <p role="alert" className="mt-4 rounded-lg border border-rose-300 bg-rose-50 p-3 text-sm font-semibold text-rose-700 dark:border-rose-900/30 dark:bg-rose-900/20 dark:text-rose-300">{error}</p>}
-      <p className="mt-4 text-sm text-muted">Payments are held until vendor stock and delivery readiness are confirmed.</p>
+      <p className="mt-4 text-sm text-muted">No payment is taken when you place an order.</p>
     </aside>
   );
 }

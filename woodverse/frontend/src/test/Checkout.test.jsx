@@ -57,7 +57,7 @@ describe("PaymentPage checkout", () => {
 
     renderPayment({ setCart });
 
-    fireEvent.click(screen.getByRole("button", { name: /Pay LKR/i }));
+    fireEvent.click(screen.getByRole("button", { name: "Place Order" }));
 
     await waitFor(() => expect(setCart).toHaveBeenCalledWith([]));
     const [, options] = vi.mocked(fetch).mock.calls[0];
@@ -71,11 +71,31 @@ describe("PaymentPage checkout", () => {
     expect(body.items[0].price).toBeUndefined();
   });
 
+  it("repeats the same order key when a failed attempt is retried", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => { throw new TypeError("Failed to fetch"); }));
+    renderPayment({ setCart });
+
+    fireEvent.click(screen.getByRole("button", { name: "Place Order" }));
+    await screen.findByRole("alert");
+    fireEvent.click(await screen.findByRole("button", { name: "Place Order" }));
+    await waitFor(() => expect(fetch).toHaveBeenCalledTimes(2));
+
+    const [first, second] = vi.mocked(fetch).mock.calls.map(([, options]) => JSON.parse(options.body).idempotencyKey);
+    expect(first).toMatch(/^[\w-]{8,100}$/);
+    expect(second).toBe(first);
+  });
+
+  it("does not ask for card details or claim a payment", () => {
+    renderPayment({ setCart });
+    expect(screen.getByText("You will not be charged now.")).toBeInTheDocument();
+    expect(screen.queryByLabelText(/card number/i)).not.toBeInTheDocument();
+  });
+
   it("offers the shop instead of payment methods when the cart is empty", () => {
     renderPayment({ cart: [], setCart });
     expect(screen.getByRole("button", { name: "Browse Products" })).toBeInTheDocument();
-    expect(screen.queryByText("Payment Method")).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /Pay LKR/i })).not.toBeInTheDocument();
+    expect(screen.queryByText("Online payment is not available yet.")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Place Order" })).not.toBeInTheDocument();
   });
 
   it("shows the order id the server returned", async () => {
@@ -89,7 +109,7 @@ describe("PaymentPage checkout", () => {
     )));
 
     renderPayment({ setCart });
-    fireEvent.click(screen.getByRole("button", { name: /Pay LKR/i }));
+    fireEvent.click(screen.getByRole("button", { name: "Place Order" }));
 
     await waitFor(() => {
       expect(screen.getByText(/aaaaaaaa-1111-4111-8111-111111111111 placed/)).toBeInTheDocument();
@@ -108,7 +128,7 @@ describe("PaymentPage checkout", () => {
     )));
 
     renderPayment({ setCart });
-    fireEvent.click(screen.getByRole("button", { name: /Pay LKR/i }));
+    fireEvent.click(screen.getByRole("button", { name: "Place Order" }));
 
     await waitFor(() => {
       expect(screen.getByText(/bbbbbbbb-2222-4222-8222-222222222222 placed/)).toBeInTheDocument();
@@ -123,7 +143,7 @@ describe("PaymentPage checkout", () => {
     )));
 
     renderPayment({ setCart });
-    fireEvent.click(screen.getByRole("button", { name: /Pay LKR/i }));
+    fireEvent.click(screen.getByRole("button", { name: "Place Order" }));
 
     await waitFor(() => {
       expect(screen.getByRole("alert")).toHaveTextContent("Something went wrong on our side");
@@ -152,7 +172,7 @@ describe("PaymentPage checkout", () => {
     )));
 
     renderPayment({ setCart });
-    fireEvent.click(screen.getByRole("button", { name: /Pay LKR/i }));
+    fireEvent.click(screen.getByRole("button", { name: "Place Order" }));
 
     await waitFor(() => expect(setCart).toHaveBeenCalledWith([]));
   });
@@ -169,7 +189,7 @@ describe("PaymentPage checkout", () => {
     )));
 
     renderPayment({ setCart });
-    fireEvent.click(screen.getByRole("button", { name: /Pay LKR/i }));
+    fireEvent.click(screen.getByRole("button", { name: "Place Order" }));
 
     await waitFor(() => expect(setCart).toHaveBeenCalled());
     // The vendor order list is loaded from GET /api/orders now, not from this key.

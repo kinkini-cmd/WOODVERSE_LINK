@@ -188,8 +188,9 @@ export function getDirectoryInitials(name) {
 export function parseDirectoryValue(value) {
   const text = String(value).toUpperCase();
   const amount = Number.parseFloat(text.replace(/[^0-9.]/g, "")) || 0;
-  if (text.includes("M")) return amount * 1000000;
-  if (text.includes("K")) return amount * 1000;
+  if (/\dM\b/.test(text)) return amount * 1000000;
+  // "LKR" has a K in it too, so the letter must follow the number.
+  if (/\dK\b/.test(text)) return amount * 1000;
   return amount;
 }
 
