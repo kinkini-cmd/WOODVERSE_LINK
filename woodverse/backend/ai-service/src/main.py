@@ -5,10 +5,11 @@ FastAPI application that powers the customer chatbot.
 
 Security model
 --------------
-1. Every endpoint (except /health with key guard) requires the internal
+1. Every endpoint except /health requires the internal
    AI_SERVICE_API_KEY in the x-api-key header.  The Node API proxy is the
    only authorised caller — browsers never reach this service directly.
-2. /health now requires the same API key (FIX: was open, leaked config).
+2. /health is open so hosting platforms can probe it, and says only that the
+   process is up. /health/details describes the service and requires the key.
 3. actorId / actorRole are injected by the Node API from its JWT and
    validated here as UUIDs before touching any DB query.
 4. The context dict is validated against a strict allowlist of safe string
@@ -309,13 +310,15 @@ def _fallback_reply(message: str) -> tuple[str, list[str]]:
 # Endpoints
 # ---------------------------------------------------------------------------
 
-@app.get("/health", dependencies=[Depends(verify_api_key)])
-def health() -> dict[str, Any]:
-    """
-    FIX: Health endpoint now requires the API key.
-    Previously it was open and leaked whether the DB, LLM and API key were
-    configured — useful info for an attacker probing the service.
-    """
+@app.get("/health")
+def health() -> dict[str, bool]:
+    """Liveness probe for the hosting platform, which cannot send the API key."""
+    return {"ok": True}
+
+
+@app.get("/health/details", dependencies=[Depends(verify_api_key)])
+def health_details() -> dict[str, Any]:
+    """What this service is and does. Used by the admin system health panel."""
     return {
         "ok": True,
         "service": "woodverse-ai-service",

@@ -34,6 +34,8 @@ Note: The direct connection (`db.xxx.supabase.co:5432`) is often IPv6-only and m
    - `JWT_SECRET` = random 32+ character string
    - `AI_SERVICE_URL` = your AI service URL (set after step 3)
    - `WEB_ORIGIN` = your frontend URL
+   - `NODE_ENV` = `production`
+   - `COOKIE_SAMESITE` = `none` (the frontend and API are on different sites)
    - `DB_SSL` = `true`
    - `AI_SERVICE_API_KEY` = random string
 6. Railway gives you a public URL like `https://woodverse-api.up.railway.app`
@@ -42,8 +44,9 @@ Note: The direct connection (`db.xxx.supabase.co:5432`) is often IPv6-only and m
 
 1. New Project → Deploy from GitHub (same repo)
 2. Root dir: `woodverse/backend/ai-service`
-3. Add environment variable:
+3. Add environment variables:
    - `AI_SERVICE_API_KEY` = same value as API service
+   - `DATABASE_URL` and `DB_SSL` = same values as API service
 4. Railway gives you a public URL like `https://woodverse-ai.up.railway.app`
 5. Go back to API service settings and update `AI_SERVICE_URL` to this URL
 
@@ -70,7 +73,7 @@ Note: The direct connection (`db.xxx.supabase.co:5432`) is often IPv6-only and m
 ```bash
 cd woodverse/backend/api
 fly launch --name woodverse-api --no-deploy
-fly secrets set DATABASE_URL="postgresql://..." JWT_SECRET="..." AI_SERVICE_URL="..." WEB_ORIGIN="..." DB_SSL=true AI_SERVICE_API_KEY="..."
+fly secrets set DATABASE_URL="postgresql://..." JWT_SECRET="..." AI_SERVICE_URL="..." WEB_ORIGIN="..." NODE_ENV=production COOKIE_SAMESITE=none DB_SSL=true AI_SERVICE_API_KEY="..."
 fly deploy
 ```
 
@@ -79,7 +82,7 @@ fly deploy
 ```bash
 cd woodverse/backend/ai-service
 fly launch --name woodverse-ai --no-deploy
-fly secrets set AI_SERVICE_API_KEY="..."
+fly secrets set AI_SERVICE_API_KEY="..." DATABASE_URL="postgresql://..." DB_SSL=true
 fly deploy
 ```
 
@@ -92,12 +95,14 @@ fly deploy
 
 | Variable | Where | Description |
 |----------|-------|-------------|
-| `DATABASE_URL` | API | PostgreSQL connection string |
+| `DATABASE_URL` | API + AI | PostgreSQL connection string |
 | `JWT_SECRET` | API | Random secret for JWT signing |
 | `AI_SERVICE_API_KEY` | API + AI | Shared secret for AI service auth |
 | `AI_SERVICE_URL` | API | Public URL of AI service |
 | `WEB_ORIGIN` | API | Frontend URL (comma-separated if multiple) |
-| `DB_SSL` | API | `true` for managed DBs (Supabase, Render, etc) |
+| `COOKIE_SAMESITE` | API | `none` when the frontend and API are on different sites |
+| `DB_SSL_CA_FILE` / `DB_SSL_CA` | API | Database CA certificate, so the server's identity is checked |
+| `DB_SSL` | API + AI | `true` for managed DBs (Supabase, Render, etc) |
 | `VITE_API_URL` | Frontend | Public URL of API service |
 
 ---
@@ -121,9 +126,12 @@ curl -X POST https://your-api-url/api/auth/login \
 
 ## Database Notes
 
-- The API auto-runs `database/schema.sql` on first connection
+- The API applies new migrations when it starts, and stops in production if one fails
+- Create your admin account with `npm run create-admin` (see `database/README.md`)
+- Uploaded files are stored on the server's own disk, which most hosts clear on every deploy
+- Some browsers block cookies between different sites even with `COOKIE_SAMESITE=none`. Putting both on one domain, such as `www.example.com` and `api.example.com`, avoids this
 - For Supabase, the connection string from Settings → Database includes SSL by default
-- Never use `rejectUnauthorized: false` with managed databases
+- Set `DB_SSL_CA_FILE` or `DB_SSL_CA` so the database certificate is checked
 
 ---
 

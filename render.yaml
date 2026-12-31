@@ -7,8 +7,14 @@ services:
     startCommand: npm start
     healthCheckPath: /api/health
     envVars:
+      - key: NODE_ENV
+        value: production
+      # The frontend address, for example https://your-project.vercel.app
       - key: WEB_ORIGIN
         sync: false
+      # Login cookies must be "none" while the frontend is on a different site.
+      - key: COOKIE_SAMESITE
+        value: none
       - key: AI_SERVICE_URL
         sync: false
       - key: DATABASE_URL
@@ -28,5 +34,10 @@ services:
     startCommand: uvicorn src.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /health
     envVars:
+      # Same database as the API. Without it the assistant cannot look up orders or products.
+      - key: DATABASE_URL
+        sync: false
+      - key: DB_SSL
+        value: "true"
       - key: AI_SERVICE_API_KEY
         sync: false
