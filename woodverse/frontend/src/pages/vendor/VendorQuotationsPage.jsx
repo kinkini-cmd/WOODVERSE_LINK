@@ -118,19 +118,19 @@ export function VendorQuotationsPage() {
           <div className="mx-auto grid w-full max-w-[1480px] gap-4 px-5 py-6 sm:px-8 lg:px-10">
             <section className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-end">
               <div>
-                <p className="text-sm font-extrabold uppercase tracking-[0.18em] text-[#115745]">Vendor Portal</p>
-                <h1 className="mt-2 text-3xl font-semibold leading-tight text-[#202621]">Quotations</h1>
-                <p className="mt-2 max-w-3xl text-sm leading-relaxed text-[#66716b]">
+                <p className="text-sm font-extrabold uppercase tracking-[0.18em] text-forest">Vendor Portal</p>
+                <h1 className="mt-2 text-3xl font-semibold leading-tight text-ink">Quotations</h1>
+                <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted">
                   Prepare custom furniture estimates, send quotes to customers, and convert approved quotes into customer orders.
                 </p>
               </div>
-              <button onClick={openNewQuote} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#115745] px-4 text-sm font-extrabold text-white shadow-sm transition hover:bg-[#0d4638]">
+              <button onClick={openNewQuote} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-forest px-4 text-sm font-extrabold text-white shadow-sm transition hover:bg-forest-700">
                 <PlusCircle className="h-5 w-5" />
                 Create Quotation
               </button>
             </section>
 
-            <div className="rounded-lg border border-[#cbd7cf] bg-white px-4 py-3 text-sm font-semibold text-[#115745] shadow-sm">{notice}</div>
+            <div className="rounded-lg border border-[#cbd7cf] bg-white px-4 py-3 text-sm font-semibold text-forest shadow-sm">{notice}</div>
 
             <section className="grid gap-4 md:grid-cols-3">
               <ProductStat icon={FileText} label="Total Quotes" value={String(quotations.length).padStart(2, "0")} />
@@ -138,15 +138,15 @@ export function VendorQuotationsPage() {
               <ProductStat icon={CheckCircle2} label="Approved" value={String(approvedQuotes).padStart(2, "0")} />
             </section>
 
-            <section className="overflow-hidden rounded-xl border border-[#c2cac5] bg-white shadow-sm">
+            <section className="overflow-hidden rounded-xl border border-line bg-white shadow-sm">
               <div className="grid gap-3 border-b border-[#d9d5cd] px-5 py-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center sm:px-6">
-                <label className="flex min-h-11 items-center rounded-lg border border-[#c4cbc7] bg-white px-3 text-[#747a76]">
+                <label className="flex min-h-11 items-center rounded-lg border border-line bg-white px-3 text-[#747a76]">
                   <Search className="h-4 w-4 shrink-0" />
                   <input value={query} onChange={(event) => setQuery(event.target.value)} className="min-w-0 flex-1 bg-transparent px-3 text-sm font-semibold outline-none" placeholder="Search quotation, customer, product..." />
                 </label>
                 <div className="flex flex-wrap gap-2">
                   {["All", "Draft", "Sent", "Approved", "Converted", "Expired"].map((item) => (
-                    <button key={item} onClick={() => setStatus(item)} className={`min-h-9 rounded-lg px-3 text-sm font-extrabold ${status === item ? "bg-[#115745] text-white" : "bg-[#f3eee6] text-[#3d4541]"}`}>
+                    <button key={item} onClick={() => setStatus(item)} className={`min-h-9 rounded-lg px-3 text-sm font-extrabold ${status === item ? "bg-forest text-white" : "bg-[#f3eee6] text-slate-700"}`}>
                       {item}
                     </button>
                   ))}
@@ -159,26 +159,26 @@ export function VendorQuotationsPage() {
               <div className="divide-y divide-[#d9d5cd]">
                 {filteredQuotes.map((quote) => (
                   <article key={quote.id} className="grid grid-cols-[0.9fr_1.3fr_1.4fr_1fr_1fr_1fr_1.4fr] items-center gap-4 px-5 py-3 text-sm max-xl:grid-cols-1 sm:px-6">
-                    <strong className="text-[#202621]">{quote.id}</strong>
+                    <strong className="text-ink">{quote.id}</strong>
                     <span className="font-semibold">{quote.customer}</span>
-                    <span className="font-semibold text-[#3d4541]">{quote.product}</span>
-                    <span className="text-[#66716b]">{quote.validUntil}</span>
+                    <span className="font-semibold text-slate-700">{quote.product}</span>
+                    <span className="text-muted">{quote.validUntil}</span>
                     <strong>{quote.amount}</strong>
                     <span className={`w-fit rounded-full px-2.5 py-1 text-xs font-extrabold uppercase ${getQuoteTone(quote.status)}`}>{quote.status}</span>
                     <div className="flex flex-wrap gap-2">
-                      <button onClick={() => openEditQuote(quote)} className="min-h-9 rounded-lg border border-[#c4cbc7] bg-white px-3 text-xs font-extrabold text-[#3d4541]">Edit</button>
-                      <button onClick={() => updateQuoteStatus(quote, "Sent")} className="min-h-9 rounded-lg bg-[#eef4ef] px-3 text-xs font-extrabold text-[#115745]">Send</button>
-                      <button onClick={() => convertQuoteToOrder(quote)} disabled={!["Approved", "Sent"].includes(quote.status)} className="min-h-9 rounded-lg bg-[#115745] px-3 text-xs font-extrabold text-white disabled:cursor-not-allowed disabled:bg-[#c9c3b8]">Convert</button>
+                      <button onClick={() => openEditQuote(quote)} className="min-h-9 rounded-lg border border-line bg-white px-3 text-xs font-extrabold text-slate-700">Edit</button>
+                      <button onClick={() => updateQuoteStatus(quote, "Sent")} className="min-h-9 rounded-lg bg-[#eef4ef] px-3 text-xs font-extrabold text-forest">Send</button>
+                      <button onClick={() => convertQuoteToOrder(quote)} disabled={!["Approved", "Sent"].includes(quote.status)} className="min-h-9 rounded-lg bg-forest px-3 text-xs font-extrabold text-white disabled:cursor-not-allowed disabled:bg-[#c9c3b8]">Convert</button>
                     </div>
                   </article>
                 ))}
               </div>
-              {filteredQuotes.length === 0 && <p className="m-5 rounded-lg bg-[#f8f4ec] p-3 text-sm font-semibold text-[#66716b]">No quotations match this filter.</p>}
+              {filteredQuotes.length === 0 && <p className="m-5 rounded-lg bg-[#f8f4ec] p-3 text-sm font-semibold text-muted">No quotations match this filter.</p>}
             </section>
 
-            <div className="rounded-xl border border-[#c2cac5] bg-white p-3 shadow-sm">
-              <span className="text-xs font-extrabold uppercase tracking-wide text-[#66716b]">Filtered Quote Value</span>
-              <strong className="mt-1 block text-2xl text-[#202621]">LKR {totalValue.toLocaleString("en-US")}</strong>
+            <div className="rounded-xl border border-line bg-white p-3 shadow-sm">
+              <span className="text-xs font-extrabold uppercase tracking-wide text-muted">Filtered Quote Value</span>
+              <strong className="mt-1 block text-2xl text-ink">LKR {totalValue.toLocaleString("en-US")}</strong>
             </div>
           </div>
         </section>
@@ -234,14 +234,14 @@ export function QuotationFormModal({ quote, onClose, onSubmit }) {
             <SettingsInput label="Valid Until" value={form.validUntil} onChange={(value) => updateField("validUntil", value)} />
           </div>
           <SettingsSelect label="Status" value={form.status} options={["Draft", "Sent", "Approved", "Converted", "Expired"]} onChange={(value) => updateField("status", value)} />
-          <label className="grid gap-2 text-sm font-bold text-[#3d4541]">
+          <label className="grid gap-2 text-sm font-bold text-slate-700">
             Notes
-            <textarea value={form.notes} onChange={(event) => updateField("notes", event.target.value)} rows={4} className="rounded-lg border border-[#c4cbc7] bg-white px-3 py-2 font-semibold outline-none transition focus:border-[#115745]" />
+            <textarea value={form.notes} onChange={(event) => updateField("notes", event.target.value)} rows={4} className="rounded-lg border border-line bg-white px-3 py-2 font-semibold outline-none transition focus:border-forest" />
           </label>
         </div>
         <div className="sticky bottom-0 flex flex-wrap justify-end gap-3 border-t border-[#d9d5cd] bg-white px-5 py-4 sm:px-6">
-          <button type="button" onClick={onClose} className="min-h-9 rounded-lg border border-[#c4cbc7] bg-white px-4 text-sm font-extrabold text-[#3d4541]">Cancel</button>
-          <button type="submit" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#115745] px-4 text-sm font-extrabold text-white">
+          <button type="button" onClick={onClose} className="min-h-9 rounded-lg border border-line bg-white px-4 text-sm font-extrabold text-slate-700">Cancel</button>
+          <button type="submit" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-forest px-4 text-sm font-extrabold text-white">
             <Save className="h-4 w-4" />
             {quote ? "Save Quotation" : "Create Quotation"}
           </button>

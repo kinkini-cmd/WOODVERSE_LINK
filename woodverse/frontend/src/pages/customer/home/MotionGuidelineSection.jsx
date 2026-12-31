@@ -206,7 +206,7 @@ export function MotionGuidelineSection() {
                   className="rounded-lg border border-white/10 bg-white/5 p-3.5 transition-all duration-500"
                   style={{ transitionDelay: `${idx * 75}ms` }}
                 >
-                  <p className="text-[11px] font-medium uppercase tracking-wider text-brand-300/80">
+                  <p className="text-xs font-medium uppercase tracking-wider text-brand-300/80">
                     {card.label}
                   </p>
                   <p className="mt-1.5 text-sm font-semibold text-white">{card.value}</p>
@@ -217,7 +217,7 @@ export function MotionGuidelineSection() {
 
             {/* Overall pipeline progress */}
             <div className="mt-6">
-              <div className="flex items-center justify-between text-[11px] font-medium text-slate-400">
+              <div className="flex items-center justify-between text-xs font-medium text-slate-400">
                 <span className="inline-flex items-center gap-1"><ShoppingCart className="h-3 w-3" /> Customer</span>
                 <span className="inline-flex items-center gap-1"><Factory className="h-3 w-3" /> Vendor</span>
                 <span className="inline-flex items-center gap-1"><Truck className="h-3 w-3" /> Supplier</span>
@@ -263,7 +263,7 @@ export function MotionGuidelineSection() {
                           <span className="text-xs font-semibold uppercase tracking-wider text-brand-300">
                             {item.role}
                           </span>
-                          <span className="text-[11px] text-slate-400">{item.badge}</span>
+                          <span className="text-xs text-slate-400">{item.badge}</span>
                         </div>
                         <p className="mt-1 text-sm font-semibold text-white">{item.title}</p>
                       </div>

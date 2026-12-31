@@ -1,8 +1,8 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { BrowserRouter } from "react-router-dom";
 import { ProductDetailsPage } from "../pages/customer/index";
-import { getRestockAlerts } from "../lib/wishlist";
+import { storeAuth } from "../utils";
 
 describe("ProductDetailsPage", () => {
   const mockProduct = {
@@ -109,20 +109,36 @@ describe("ProductDetailsPage back-in-stock alert", () => {
   };
 
   beforeEach(() => localStorage.clear());
+  afterEach(() => vi.unstubAllGlobals());
 
-  it("stores a restock alert and reflects it in the button", () => {
+  const renderSoldOut = (mockAdd) => render(
+    <BrowserRouter>
+      <ProductDetailsPage product={soldOut} addToCart={mockAdd} />
+    </BrowserRouter>
+  );
+
+  it("joins the waitlist for a signed in customer and reflects it in the button", async () => {
+    storeAuth({ user: { id: "11111111-1111-4111-8111-111111111111", role: "customer" } });
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ active: false }), { status: 200, headers: { "content-type": "application/json" } }));
+    vi.stubGlobal("fetch", fetchMock);
     const mockAdd = vi.fn();
-    render(
-      <BrowserRouter>
-        <ProductDetailsPage product={soldOut} addToCart={mockAdd} />
-      </BrowserRouter>
-    );
+    renderSoldOut(mockAdd);
 
     fireEvent.click(screen.getByRole("button", { name: "Notify Me" }));
 
-    expect(getRestockAlerts().map((item) => item.id)).toEqual(["cane-lounge-chair"]);
+    expect(await screen.findByRole("button", { name: "Alert Set" })).toBeInTheDocument();
+    const post = fetchMock.mock.calls.find(([, options]) => options?.method === "POST");
+    expect(post[0]).toBe("/api/waitlist");
+    expect(JSON.parse(post[1].body)).toEqual({ productId: "cane-lounge-chair" });
     // A sold-out product must not fall through to the cart.
     expect(mockAdd).not.toHaveBeenCalled();
-    expect(screen.getByRole("button", { name: "Alert Set" })).toBeInTheDocument();
+  });
+
+  it("sends an anonymous visitor to sign in instead", () => {
+    const mockAdd = vi.fn();
+    renderSoldOut(mockAdd);
+    fireEvent.click(screen.getByRole("button", { name: "Notify Me" }));
+    expect(window.location.pathname).toBe("/login");
+    expect(mockAdd).not.toHaveBeenCalled();
   });
 });

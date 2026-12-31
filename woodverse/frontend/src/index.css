@@ -3,6 +3,14 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    --color-muted: 71 85 105;
+  }
+
+  html.dark {
+    --color-muted: 168 180 196;
+  }
+
   html {
     scroll-behavior: smooth;
   }
@@ -29,7 +37,7 @@
   }
 
   :where(a, button, input, select, textarea, [tabindex]):focus-visible {
-    outline: 3px solid #1e3a8a !important;
+    outline: 3px solid #1c614f !important;
     outline-offset: 2px;
   }
 

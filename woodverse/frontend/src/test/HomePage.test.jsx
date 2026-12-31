@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { BrowserRouter } from "react-router-dom";
-import { HomePage } from "../pages/customer/index";
+import { FeaturesPage, HomePage } from "../pages/customer/index";
 
 describe("HomePage", () => {
   it("renders hero section", () => {
@@ -35,7 +35,7 @@ describe("HomePage", () => {
   it("renders traditional Sri Lankan woodworking tools section", () => {
     render(
       <BrowserRouter>
-        <HomePage addToCart={() => {}} />
+        <FeaturesPage />
       </BrowserRouter>
     );
     expect(screen.getByText("Traditional Sri Lankan Woodworking Tools")).toBeInTheDocument();
@@ -43,16 +43,15 @@ describe("HomePage", () => {
     expect(screen.getByText("Wooden mallet")).toBeInTheDocument();
   });
 
-  it("renders stats section", () => {
+  it("does not advertise invented platform statistics", () => {
     render(
       <BrowserRouter>
         <HomePage addToCart={() => {}} />
       </BrowserRouter>
     );
-    expect(screen.getAllByText("2,400").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("184").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("42").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("96.8").length).toBeGreaterThan(0);
+    for (const claim of ["2,400", "184", "96.8", "96.8%"]) {
+      expect(screen.queryByText(claim)).not.toBeInTheDocument();
+    }
   });
 
   it("renders FAQ section", () => {
@@ -67,7 +66,7 @@ describe("HomePage", () => {
   it("renders pricing plans", () => {
     render(
       <BrowserRouter>
-        <HomePage addToCart={() => {}} />
+        <FeaturesPage />
       </BrowserRouter>
     );
     expect(screen.getByText("Free")).toBeInTheDocument();

@@ -71,6 +71,13 @@ describe("PaymentPage checkout", () => {
     expect(body.items[0].price).toBeUndefined();
   });
 
+  it("offers the shop instead of payment methods when the cart is empty", () => {
+    renderPayment({ cart: [], setCart });
+    expect(screen.getByRole("button", { name: "Browse Products" })).toBeInTheDocument();
+    expect(screen.queryByText("Payment Method")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Pay LKR/i })).not.toBeInTheDocument();
+  });
+
   it("shows the order id the server returned", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response(
       JSON.stringify({
@@ -119,7 +126,8 @@ describe("PaymentPage checkout", () => {
     fireEvent.click(screen.getByRole("button", { name: /Pay LKR/i }));
 
     await waitFor(() => {
-      expect(screen.getByRole("alert")).toHaveTextContent("PostgreSQL is not configured");
+      expect(screen.getByRole("alert")).toHaveTextContent("Something went wrong on our side");
+      expect(screen.queryByText(/PostgreSQL/)).not.toBeInTheDocument();
     });
     // No success notice, and the cart is not emptied.
     expect(document.querySelector(".border-emerald-200")).toBeNull();
@@ -129,8 +137,8 @@ describe("PaymentPage checkout", () => {
   it("does not invent a total for an empty cart", () => {
     renderPayment({ setCart, cart: [], catalogItems: [] });
     // The old code showed LKR 357,500 for an empty cart via a `|| 357500` fallback.
-    expect(screen.getAllByText("LKR 0").length).toBeGreaterThan(0);
-    expect(screen.queryByText(/357,500/)).not.toBeInTheDocument();
+    // Now nothing is payable, so no amount is shown at all.
+    expect(screen.queryByText(/LKR/)).not.toBeInTheDocument();
   });
 
   it("clears the cart only after the server confirms the order", async () => {

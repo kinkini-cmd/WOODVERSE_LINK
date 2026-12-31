@@ -64,7 +64,7 @@ export function ProductDetailsPage({ product, catalogItems = [], addToCart }) {
         <section className="page-shell grid min-h-[calc(100svh-56px)] place-items-center py-10 text-center">
           <div className="max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm dark:border-slate-700 dark:bg-slate-900">
             <h1 className="text-2xl font-extrabold text-slate-900 dark:text-slate-100">Product not found</h1>
-            <p className="mt-3 leading-relaxed text-slate-500 dark:text-slate-400">The selected WoodVerse item is no longer available in this catalog.</p>
+            <p className="mt-3 leading-relaxed text-muted">The selected WoodVerse item is no longer available in this catalog.</p>
             <button onClick={() => navigate("/shop")} className="mt-4 min-h-11 rounded-lg bg-forest px-6 py-3 font-bold text-white hover:bg-forest/90 transition-colors dark:hover:bg-forest/80">Back to Shop</button>
           </div>
         </section>
@@ -96,7 +96,7 @@ export function ProductDetailsPage({ product, catalogItems = [], addToCart }) {
         <aside className="min-w-0 self-start rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900">
           <p className="eyebrow">Product Details</p>
           <h1 className="mt-3 break-words text-3xl font-extrabold leading-tight text-slate-900 dark:text-slate-100">{product.name}</h1>
-          <p className="mt-2 break-words text-sm uppercase tracking-wide text-slate-500 dark:text-slate-400">Vendor: {product.vendor}</p>
+          <p className="mt-2 break-words text-sm uppercase tracking-wide text-muted">Vendor: {product.vendor}</p>
           <p className="mt-4 break-words text-base leading-relaxed text-slate-600 dark:text-slate-300">{product.description}</p>
 
           <div className="mt-4 flex flex-wrap gap-2">
@@ -108,14 +108,14 @@ export function ProductDetailsPage({ product, catalogItems = [], addToCart }) {
           <div className="mt-6 grid grid-cols-2 gap-3 max-sm:grid-cols-1">
             {details.map(([label, value]) => (
               <article key={label} className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/50">
-                <p className="text-xs font-extrabold uppercase text-slate-400 dark:text-slate-500">{label}</p>
+                <p className="text-xs font-extrabold uppercase text-muted">{label}</p>
                 <strong className="mt-1 block break-words text-slate-900 dark:text-slate-100">{value}</strong>
               </article>
             ))}
           </div>
 
-          <div className="mt-6 flex min-w-0 items-center justify-between gap-3 border-t border-slate-200 pt-6 dark:border-slate-700 max-sm:flex-col max-sm:items-stretch">
-            <strong className="break-words text-3xl leading-tight text-forest dark:text-emerald-200">{formatPrice(product.price)}</strong>
+          <div className="mt-6 flex min-w-0 flex-wrap items-center justify-between gap-4 border-t border-slate-200 pt-6 dark:border-slate-700 max-sm:flex-col max-sm:items-stretch">
+            <strong className="whitespace-nowrap text-3xl leading-tight text-forest dark:text-emerald-200">{formatPrice(product.price)}</strong>
             <div className="flex min-w-0 flex-wrap justify-end gap-3 max-sm:grid max-sm:w-full max-sm:grid-cols-1">
               <button
                 onClick={() => {
@@ -126,7 +126,7 @@ export function ProductDetailsPage({ product, catalogItems = [], addToCart }) {
                   addToCart(product);
                   setJustAdded(true);
                 }}
-                className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-lg px-6 font-semibold text-white transition-all duration-200 ${isOut ? "bg-slate-200 text-slate-500 hover:bg-slate-300 dark:bg-slate-700 dark:text-slate-400 dark:hover:bg-slate-600" : justAdded ? "bg-emerald-600 hover:bg-emerald-700 shadow-sm" : "bg-forest hover:bg-forest/90 shadow-sm"}`}
+                className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-lg px-6 font-semibold transition-all duration-200 ${isOut ? "bg-slate-200 text-slate-700 hover:bg-slate-300 dark:bg-slate-700 dark:text-slate-100 dark:hover:bg-slate-600" : justAdded ? "bg-emerald-700 text-white shadow-sm" : "bg-forest text-white hover:bg-forest/90 shadow-sm"}`}
                 aria-pressed={isOut ? alerted : undefined}
                 disabled={isOut && waitlistBusy}
               >

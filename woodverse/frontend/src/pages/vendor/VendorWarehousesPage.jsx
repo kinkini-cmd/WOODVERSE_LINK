@@ -83,14 +83,14 @@ export function VendorWarehousesPage() {
 
           <div className="mx-auto grid w-full max-w-[1480px] gap-4 px-5 py-6 sm:px-8 lg:px-10">
             <section className="grid gap-3">
-              <p className="text-sm font-extrabold uppercase tracking-[0.18em] text-[#115745]">Vendor Portal</p>
-              <h1 className="text-3xl font-semibold leading-tight text-[#202621]">Warehouses</h1>
-              <p className="max-w-3xl text-sm leading-relaxed text-[#66716b]">
+              <p className="text-sm font-extrabold uppercase tracking-[0.18em] text-forest">Vendor Portal</p>
+              <h1 className="text-3xl font-semibold leading-tight text-ink">Warehouses</h1>
+              <p className="max-w-3xl text-sm leading-relaxed text-muted">
                 Manage storage locations, capacity pressure, warehouse zones, and movement of product/material stock.
               </p>
             </section>
 
-            <div className="rounded-lg border border-[#cbd7cf] bg-white px-4 py-3 text-sm font-semibold text-[#115745] shadow-sm">{notice}</div>
+            <div className="rounded-lg border border-[#cbd7cf] bg-white px-4 py-3 text-sm font-semibold text-forest shadow-sm">{notice}</div>
 
             <section className="grid gap-4 md:grid-cols-4">
               <ProductStat icon={Warehouse} label="Warehouses" value={String(warehouses.length).padStart(2, "0")} />
@@ -106,22 +106,22 @@ export function VendorWarehousesPage() {
                     const usage = getWarehouseUsage(warehouse);
                     const active = warehouse.id === activeWarehouseId;
                     return (
-                      <button key={warehouse.id} onClick={() => { setActiveWarehouseId(warehouse.id); setNotice(`${warehouse.name} opened.`); }} className={`rounded-xl border p-3 text-left shadow-sm ${active ? "border-[#115745] bg-[#f3faf4]" : "border-[#c2cac5] bg-white"}`}>
+                      <button key={warehouse.id} onClick={() => { setActiveWarehouseId(warehouse.id); setNotice(`${warehouse.name} opened.`); }} className={`rounded-xl border p-3 text-left shadow-sm ${active ? "border-forest bg-[#f3faf4]" : "border-line bg-white"}`}>
                         <div className="flex items-start justify-between gap-3">
-                          <span className="grid h-11 w-11 place-items-center rounded-lg bg-[#eef4ef] text-[#115745]">
+                          <span className="grid h-11 w-11 place-items-center rounded-lg bg-[#eef4ef] text-forest">
                             <Warehouse className="h-5 w-5" />
                           </span>
                           <span className={`rounded-full px-2.5 py-1 text-xs font-extrabold uppercase ${getWarehouseTone(warehouse.status)}`}>{warehouse.status}</span>
                         </div>
-                        <h2 className="mt-4 text-lg font-semibold text-[#202621]">{warehouse.name}</h2>
-                        <p className="mt-1 text-sm text-[#66716b]">{warehouse.location}</p>
+                        <h2 className="mt-4 text-lg font-semibold text-ink">{warehouse.name}</h2>
+                        <p className="mt-1 text-sm text-muted">{warehouse.location}</p>
                         <div className="mt-4">
-                          <div className="flex justify-between text-xs font-extrabold uppercase text-[#66716b]">
+                          <div className="flex justify-between text-xs font-extrabold uppercase text-muted">
                             <span>Capacity</span>
                             <span>{warehouse.used}/{warehouse.capacity}</span>
                           </div>
                           <div className="mt-2 h-2 rounded-full bg-[#e9e4dc]">
-                            <span className={`block h-full rounded-full ${usage >= 90 ? "bg-[#d24b53]" : usage >= 75 ? "bg-[#d58a1b]" : "bg-[#115745]"}`} style={{ width: `${Math.min(100, usage)}%` }} />
+                            <span className={`block h-full rounded-full ${usage >= 90 ? "bg-[#d24b53]" : usage >= 75 ? "bg-[#d58a1b]" : "bg-forest"}`} style={{ width: `${Math.min(100, usage)}%` }} />
                           </div>
                         </div>
                       </button>
@@ -129,13 +129,13 @@ export function VendorWarehousesPage() {
                   })}
                 </section>
 
-                <section className="rounded-xl border border-[#c2cac5] bg-white p-3 shadow-sm sm:p-4">
+                <section className="rounded-xl border border-line bg-white p-3 shadow-sm sm:p-4">
                   <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start">
                     <div>
-                      <h2 className="text-xl font-semibold text-[#202621]">{activeWarehouse.name}</h2>
-                      <p className="mt-1 text-sm leading-relaxed text-[#66716b]">{activeWarehouse.focus}</p>
+                      <h2 className="text-xl font-semibold text-ink">{activeWarehouse.name}</h2>
+                      <p className="mt-1 text-sm leading-relaxed text-muted">{activeWarehouse.focus}</p>
                     </div>
-                    <select value={activeWarehouse.status} onChange={(event) => updateWarehouseStatus(activeWarehouse, event.target.value)} className={`min-h-9 rounded-lg border border-[#c4cbc7] bg-white px-3 text-xs font-extrabold uppercase outline-none ${getWarehouseTone(activeWarehouse.status)}`}>
+                    <select aria-label="Warehouse status" value={activeWarehouse.status} onChange={(event) => updateWarehouseStatus(activeWarehouse, event.target.value)} className={`min-h-9 rounded-lg border border-line bg-white px-3 text-xs font-extrabold uppercase outline-none ${getWarehouseTone(activeWarehouse.status)}`}>
                       <option>Operational</option>
                       <option>Near Capacity</option>
                       <option>Maintenance</option>
@@ -156,7 +156,7 @@ export function VendorWarehousesPage() {
                     <div className="divide-y divide-[#d9d5cd]">
                       {(warehouseItems.length ? warehouseItems : inventory.slice(0, 4)).map((item) => (
                         <article key={`${activeWarehouse.id}-${item.id}`} className="grid grid-cols-[1.2fr_.8fr_.8fr_1fr] items-center gap-3 px-4 py-4 text-sm max-lg:grid-cols-1">
-                          <strong className="text-[#202621]">{item.name}</strong>
+                          <strong className="text-ink">{item.name}</strong>
                           <span>{item.type}</span>
                           <span>{item.quantity} {item.unit}</span>
                           <span className={`w-fit rounded-full px-2.5 py-1 text-xs font-extrabold uppercase ${getInventoryTone(item.status)}`}>{item.status}</span>
@@ -168,13 +168,13 @@ export function VendorWarehousesPage() {
               </div>
 
               <aside className="grid content-start gap-4">
-                <section className="rounded-xl border border-[#c2cac5] bg-white p-3 shadow-sm sm:p-4">
-                  <h2 className="text-xl font-semibold text-[#202621]">Schedule Stock Transfer</h2>
-                  <p className="mt-1 text-sm text-[#66716b]">Move stock between warehouse locations when capacity or production needs change.</p>
+                <section className="rounded-xl border border-line bg-white p-3 shadow-sm sm:p-4">
+                  <h2 className="text-xl font-semibold text-ink">Schedule Stock Transfer</h2>
+                  <p className="mt-1 text-sm text-muted">Move stock between warehouse locations when capacity or production needs change.</p>
                   <form onSubmit={createTransfer} className="mt-3 grid gap-4">
-                    <label className="grid gap-2 text-sm font-bold text-[#3d4541]">
+                    <label className="grid gap-2 text-sm font-bold text-slate-700">
                       Item
-                      <select value={transferItemId} onChange={(event) => setTransferItemId(event.target.value)} className="min-h-9 rounded-lg border border-[#c4cbc7] bg-white px-3 font-semibold outline-none transition focus:border-[#115745]">
+                      <select value={transferItemId} onChange={(event) => setTransferItemId(event.target.value)} className="min-h-9 rounded-lg border border-line bg-white px-3 font-semibold outline-none transition focus:border-forest">
                         {inventory.map((item) => (
                           <option key={item.id} value={item.id}>{item.name}</option>
                         ))}
@@ -182,25 +182,25 @@ export function VendorWarehousesPage() {
                     </label>
                     <SettingsSelect label="Destination" value={transferTo} options={warehouses.map((warehouse) => warehouse.id)} onChange={setTransferTo} />
                     <SettingsInput label="Quantity" type="number" value={transferQty} onChange={setTransferQty} />
-                    <button type="submit" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#115745] px-4 text-sm font-extrabold text-white">
+                    <button type="submit" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-forest px-4 text-sm font-extrabold text-white">
                       <Truck className="h-4 w-4" />
                       Schedule Transfer
                     </button>
                   </form>
                 </section>
 
-                <section className="rounded-xl border border-[#c2cac5] bg-white p-3 shadow-sm sm:p-4">
-                  <h2 className="text-xl font-semibold text-[#202621]">Capacity Guidance</h2>
+                <section className="rounded-xl border border-line bg-white p-3 shadow-sm sm:p-4">
+                  <h2 className="text-xl font-semibold text-ink">Capacity Guidance</h2>
                   <div className="mt-4 grid gap-3">
                     {warehouses.map((warehouse) => {
                       const usage = getWarehouseUsage(warehouse);
                       return (
                         <article key={`guide-${warehouse.id}`} className="rounded-lg bg-[#f8f4ec] p-4 text-sm">
                           <div className="flex justify-between gap-3">
-                            <strong className="text-[#202621]">{warehouse.name}</strong>
-                            <span className="font-extrabold text-[#115745]">{usage}%</span>
+                            <strong className="text-ink">{warehouse.name}</strong>
+                            <span className="font-extrabold text-forest">{usage}%</span>
                           </div>
-                          <p className="mt-2 leading-relaxed text-[#66716b]">{getWarehouseGuidance(warehouse)}</p>
+                          <p className="mt-2 leading-relaxed text-muted">{getWarehouseGuidance(warehouse)}</p>
                         </article>
                       );
                     })}
@@ -218,8 +218,8 @@ export function VendorWarehousesPage() {
 export function WarehouseInfo({ label, value }) {
   return (
     <div className="rounded-lg bg-[#f8f4ec] px-4 py-3">
-      <span className="block text-xs font-extrabold uppercase text-[#66716b]">{label}</span>
-      <strong className="mt-1 block text-[#202621]">{value}</strong>
+      <span className="block text-xs font-extrabold uppercase text-muted">{label}</span>
+      <strong className="mt-1 block text-ink">{value}</strong>
     </div>
   );
 }

@@ -5,7 +5,7 @@ import { ProductCard } from "../../../components/ProductCard";
 import { CroppedImage } from "../../../components/CroppedImage";
 import { categories, products } from "../../../data/catalog";
 
-const featuredProducts = products.filter((product) => product.stockType !== "out").slice(0, 6);
+const featuredProducts = products.filter((product) => product.stockType !== "out").slice(0, 8);
 
 export function CategoriesSection() {
   return (
@@ -29,7 +29,7 @@ export function CategoriesSection() {
             <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-transparent to-transparent" />
             <div className="absolute inset-x-0 bottom-0 p-4 text-left text-brand-50">
               <h3 className="text-base font-medium">{title}</h3>
-              <p className="text-sm text-brand-300/80">{subtitle}</p>
+              <p className="text-sm text-brand-100">{subtitle}</p>
             </div>
           </button>
         ))}

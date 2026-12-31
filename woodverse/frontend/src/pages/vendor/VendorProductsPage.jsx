@@ -149,19 +149,19 @@ export function VendorProductsPage() {
           <div className="mx-auto grid w-full max-w-[1480px] gap-4 px-5 py-6 sm:px-8 lg:px-10">
             <section className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-end">
               <div>
-                <p className="text-sm font-extrabold uppercase tracking-[0.18em] text-[#115745]">Vendor Portal</p>
-                <h1 className="mt-2 text-3xl font-semibold leading-tight text-[#202621]">Products</h1>
-                <p className="mt-2 max-w-3xl text-sm leading-relaxed text-[#66716b]">
+                <p className="text-sm font-extrabold uppercase tracking-[0.18em] text-forest">Vendor Portal</p>
+                <h1 className="mt-2 text-3xl font-semibold leading-tight text-ink">Products</h1>
+                <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted">
                   Manage vendor catalog items, stock, pricing, and publish status for customer-facing products.
                 </p>
               </div>
-              <button onClick={openAddProduct} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#115745] px-4 text-sm font-extrabold text-white shadow-sm transition hover:bg-[#0d4638]">
+              <button onClick={openAddProduct} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-forest px-4 text-sm font-extrabold text-white shadow-sm transition hover:bg-forest-700">
                 <PlusCircle className="h-5 w-5" />
                 Add Product
               </button>
             </section>
 
-            <div className="rounded-lg border border-[#cbd7cf] bg-white px-4 py-3 text-sm font-semibold text-[#115745] shadow-sm">
+            <div className="rounded-lg border border-[#cbd7cf] bg-white px-4 py-3 text-sm font-semibold text-forest shadow-sm">
               {notice}
             </div>
 
@@ -171,9 +171,9 @@ export function VendorProductsPage() {
               <ProductStat icon={AlertTriangle} label="Low Stock" value={String(lowStockCount).padStart(2, "0")} warning />
             </section>
 
-            <section className="rounded-xl border border-[#c2cac5] bg-white p-3 shadow-sm sm:p-4">
+            <section className="rounded-xl border border-line bg-white p-3 shadow-sm sm:p-4">
               <div className="mb-5 grid gap-3 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
-                <label className="flex min-h-11 items-center rounded-lg border border-[#c4cbc7] bg-white px-3 text-[#747a76]">
+                <label className="flex min-h-11 items-center rounded-lg border border-line bg-white px-3 text-[#747a76]">
                   <Search className="h-4 w-4 shrink-0" />
                   <input value={query} onChange={(event) => setQuery(event.target.value)} className="min-w-0 flex-1 bg-transparent px-3 text-sm font-semibold outline-none" placeholder="Search products, category, material..." />
                 </label>
@@ -199,7 +199,7 @@ export function VendorProductsPage() {
                   <ProductCard key={product.id} product={product} onEdit={() => openEditProduct(product)} onRestock={() => restockProduct(product)} onStatus={updateStatus} />
                 ))}
               </div>
-              {filteredProducts.length === 0 && <p className="rounded-lg bg-[#f8f4ec] p-3 text-sm font-semibold text-[#66716b]">No products match this filter.</p>}
+              {filteredProducts.length === 0 && <p className="rounded-lg bg-[#f8f4ec] p-3 text-sm font-semibold text-muted">No products match this filter.</p>}
             </section>
           </div>
         </section>
@@ -213,7 +213,7 @@ export function VendorProductsPage() {
 export function ProductCard({ product, onEdit, onRestock, onStatus }) {
   const isArchived = product.status === "Archived";
   return (
-    <article className="w-full overflow-hidden rounded-xl border border-[#c2cac5] bg-white shadow-sm">
+    <article className="w-full overflow-hidden rounded-xl border border-line bg-white shadow-sm">
       <div className="aspect-[5/4] overflow-hidden bg-[#f3eee6]">
         <img src={product.image} alt={product.name} className="h-full w-full object-cover" />
       </div>
@@ -221,31 +221,31 @@ export function ProductCard({ product, onEdit, onRestock, onStatus }) {
         <div>
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0 flex-1">
-              <h2 className="text-base font-semibold leading-tight text-[#202621]">{product.name}</h2>
-              <p className="mt-1 text-xs text-[#66716b]">{product.category} - {product.material}</p>
+              <h2 className="text-base font-semibold leading-tight text-ink">{product.name}</h2>
+              <p className="mt-1 text-xs text-muted">{product.category} - {product.material}</p>
             </div>
-            <span className={`shrink-0 rounded-full px-2 py-1 text-[10px] font-extrabold uppercase ${product.status === "Published" ? "bg-[#d9ecd8] text-[#115745]" : product.status === "Draft" ? "bg-[#fff0cd] text-[#8b5633]" : "bg-[#e9e4dc] text-[#66716b]"}`}>
+            <span className={`shrink-0 rounded-full px-2 py-1 text-xs font-extrabold uppercase ${product.status === "Published" ? "bg-[#d9ecd8] text-forest" : product.status === "Draft" ? "bg-[#fff0cd] text-brand-700" : "bg-[#e9e4dc] text-muted"}`}>
               {product.status}
             </span>
           </div>
           <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
             <div className="rounded-lg bg-[#f8f4ec] px-2.5 py-2">
-              <span className="block text-[10px] font-extrabold uppercase text-[#66716b]">Price</span>
+              <span className="block text-xs font-extrabold uppercase text-muted">Price</span>
               <strong className="mt-1 block text-[13px]">{product.price}</strong>
             </div>
             <div className="rounded-lg bg-[#f8f4ec] px-2.5 py-2">
-              <span className="block text-[10px] font-extrabold uppercase text-[#66716b]">Stock</span>
-              <strong className={`mt-1 block text-[13px] ${product.stock <= 10 ? "text-[#d24b53]" : "text-[#202621]"}`}>{product.stock} units</strong>
+              <span className="block text-xs font-extrabold uppercase text-muted">Stock</span>
+              <strong className={`mt-1 block text-[13px] ${product.stock <= 10 ? "text-red-700" : "text-ink"}`}>{product.stock} units</strong>
             </div>
           </div>
         </div>
 
         <div className="grid gap-2">
           <div className="grid grid-cols-2 gap-2">
-            <button onClick={onEdit} className="min-h-9 rounded-lg border border-[#c4cbc7] bg-white px-2 text-xs font-extrabold text-[#3d4541]">Edit</button>
-            <button onClick={onRestock} className="min-h-9 rounded-lg bg-[#eef4ef] px-2 text-xs font-extrabold text-[#115745]">Restock</button>
+            <button onClick={onEdit} className="min-h-9 rounded-lg border border-line bg-white px-2 text-xs font-extrabold text-slate-700">Edit</button>
+            <button onClick={onRestock} className="min-h-9 rounded-lg bg-[#eef4ef] px-2 text-xs font-extrabold text-forest">Restock</button>
           </div>
-          <button onClick={() => onStatus(product.id, isArchived ? "Published" : "Archived")} className="min-h-9 rounded-lg bg-[#e9e4dc] px-2 text-xs font-extrabold text-[#3d4541]">
+          <button onClick={() => onStatus(product.id, isArchived ? "Published" : "Archived")} className="min-h-9 rounded-lg bg-[#e9e4dc] px-2 text-xs font-extrabold text-slate-700">
             {isArchived ? "Publish Product" : "Archive Product"}
           </button>
         </div>
@@ -313,8 +313,8 @@ export function ProductFormModal({ product, onClose, onSubmit }) {
           <SettingsSelect label="Status" value={form.status} options={["Draft", "Published", "Archived"]} onChange={(value) => updateField("status", value)} />
         </div>
         <div className="sticky bottom-0 flex flex-wrap justify-end gap-3 border-t border-[#d9d5cd] bg-white px-5 py-4 sm:px-6">
-          <button type="button" onClick={onClose} className="min-h-9 rounded-lg border border-[#c4cbc7] bg-white px-4 text-sm font-extrabold text-[#3d4541]">Cancel</button>
-          <button type="submit" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#115745] px-4 text-sm font-extrabold text-white">
+          <button type="button" onClick={onClose} className="min-h-9 rounded-lg border border-line bg-white px-4 text-sm font-extrabold text-slate-700">Cancel</button>
+          <button type="submit" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-forest px-4 text-sm font-extrabold text-white">
             <Save className="h-4 w-4" />
             {product ? "Save Product" : "Add Product"}
           </button>

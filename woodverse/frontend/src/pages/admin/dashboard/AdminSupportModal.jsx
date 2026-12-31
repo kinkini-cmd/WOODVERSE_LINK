@@ -3,11 +3,11 @@ import { X } from "lucide-react";
 export function AdminSupportModal({ onClose, onCreateTicket }) {
   return (
     <div className="fixed inset-0 z-30 grid place-items-center bg-black/35 px-4">
-      <section className="w-full max-w-md rounded-xl border border-[#E2E8F0] bg-white p-4 shadow-2xl">
+      <section className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-4 shadow-2xl">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h3 className="text-xl font-bold text-[#0F172A]">Admin Support Ticket</h3>
-            <p className="mt-1 text-sm text-[#475569]">Create a platform support request for the ERP team.</p>
+            <h3 className="text-xl font-bold text-slate-900">Admin Support Ticket</h3>
+            <p className="mt-1 text-sm text-slate-600">Create a platform support request for the ERP team.</p>
           </div>
           <button
             onClick={onClose}
@@ -28,7 +28,7 @@ export function AdminSupportModal({ onClose, onCreateTicket }) {
           </label>
           <button
             onClick={onCreateTicket}
-            className="min-h-11 rounded-md bg-[#1E3A8A] text-sm font-medium text-white transition-colors hover:bg-[#172554]"
+            className="min-h-11 rounded-md bg-forest text-sm font-medium text-white transition-colors hover:bg-forest-800"
           >
             Create Ticket
           </button>

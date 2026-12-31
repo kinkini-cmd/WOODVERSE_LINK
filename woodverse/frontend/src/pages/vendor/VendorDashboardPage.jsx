@@ -4,6 +4,8 @@ import {
   PlusCircle,
 } from "lucide-react";
 import { io } from "socket.io-client";
+import { SampleDataNotice } from "../../components/SampleDataNotice";
+import { apiRequest, formatPrice, navigate } from "../../utils";
 import { VendorHeader } from "./VendorHeader";
 import { VendorSidebar } from "./VendorSidebar";
 import { DonutChart, SalesChart } from "./charts";
@@ -27,6 +29,28 @@ export function VendorDashboardPage() {
   const [readNotificationIds, setReadNotificationIds] = useState([]);
   const [notificationSocket, setNotificationSocket] = useState(null);
   const [notificationStatus, setNotificationStatus] = useState("Connecting");
+
+  const [liveStats, setLiveStats] = useState({});
+
+  useEffect(() => {
+    let cancelled = false;
+    const merge = (values) => { if (!cancelled) setLiveStats((current) => ({ ...current, ...values })); };
+
+    apiRequest("/api/orders?limit=1000").then(({ data = [] }) => merge({
+      sales: formatPrice(data.filter((row) => row.status !== "cancelled").reduce((sum, row) => sum + Number(row.total_amount || 0), 0)),
+      newOrders: data.filter((row) => ["vendor_approval", "processing"].includes(row.status)).length,
+      works: data.filter((row) => row.status === "manufacturing").length,
+    })).catch(() => {});
+    apiRequest("/api/vendor/products").then(({ products = [] }) => merge({
+      products: products.filter((row) => row.status === "published").length,
+      lowStock: products.filter((row) => Number(row.stock_quantity) <= 4).length,
+    })).catch(() => {});
+    apiRequest("/api/quotations?limit=100").then(({ data = [] }) => merge({
+      quotes: data.filter((row) => ["draft", "sent"].includes(row.status)).length,
+    })).catch(() => {});
+
+    return () => { cancelled = true; };
+  }, []);
 
   useEffect(() => {
     const socketUrl = import.meta.env.VITE_SOCKET_URL || "/";
@@ -179,7 +203,7 @@ export function VendorDashboardPage() {
       title: audience === "Supplier" ? "Supplier delivery confirmation" : "Customer order update",
       message: audience === "Supplier" ? "Supplier confirmed raw material dispatch for tomorrow morning." : "Customer confirmed preferred delivery window for the active order.",
     });
-    setNotice(`${audience} notification sent through Socket.IO.`);
+    setNotice(`${audience} notification sent.`);
   };
 
   const unreadNotifications = notifications.filter((item) => !readNotificationIds.includes(item.id)).length;
@@ -201,7 +225,7 @@ export function VendorDashboardPage() {
                 </h1>
               </div>
               <div className="flex flex-wrap gap-3">
-                <button onClick={() => setNotice("Add product form opened.")} className="inline-flex h-11 items-center justify-center gap-2 rounded-md border border-line bg-paper px-4 text-sm font-medium text-forest dark:text-brand-300 hover:bg-line/50 transition-colors">
+                <button onClick={() => navigate("/vendor/products")} className="inline-flex h-11 items-center justify-center gap-2 rounded-md border border-line bg-paper px-4 text-sm font-medium text-forest dark:text-brand-300 hover:bg-line/50 transition-colors">
                   <PlusCircle className="h-5 w-5" />
                   Add New Product
                 </button>
@@ -218,9 +242,11 @@ export function VendorDashboardPage() {
 
             <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
               {stats.map((stat) => (
-                <StatCard key={stat.label} stat={stat} />
+                <StatCard key={stat.label} stat={{ ...stat, value: liveStats[stat.key] ?? "—", danger: stat.danger && liveStats[stat.key] > 0 }} />
               ))}
             </section>
+
+            <SampleDataNotice>The totals above are live. The charts, recent orders, and alerts below are sample data. Open Customer Orders to see your real orders.</SampleDataNotice>
 
             <section className="grid gap-4 xl:grid-cols-12">
               <article className="rounded-xl border border-line/30 bg-paper p-4 shadow-sm xl:col-span-8 dark:bg-slate-900/50 dark:border-line/20">
@@ -229,7 +255,7 @@ export function VendorDashboardPage() {
                     <h2 className="text-xl font-bold text-ink dark:text-brand-50">Monthly Sales Performance</h2>
                     <p className="mt-1 text-sm text-muted">Revenue tracking for teak and mahogany collections.</p>
                   </div>
-                  <select value={range} onChange={(event) => { setRange(event.target.value); setNotice(`Sales range changed to ${event.target.value}.`); }} className="min-h-9 rounded-md border border-line bg-paper px-3 text-sm font-medium outline-none focus:border-brand-400 focus:ring-1 focus:ring-brand-400 dark:bg-slate-900/50 dark:border-line/20 dark:text-brand-50">
+                  <select aria-label="Sales period" value={range} onChange={(event) => { setRange(event.target.value); setNotice(`Sales range changed to ${event.target.value}.`); }} className="min-h-9 rounded-md border border-line bg-paper px-3 text-sm font-medium outline-none focus:border-brand-400 focus:ring-1 focus:ring-brand-400 dark:bg-slate-900/50 dark:border-line/20 dark:text-brand-50">
                     <option>Last 6 Months</option>
                     <option>Last 3 Months</option>
                     <option>This Year</option>
@@ -244,7 +270,7 @@ export function VendorDashboardPage() {
                     <h2 className="text-xl font-bold text-ink dark:text-brand-50">Production Stages</h2>
                     <p className="mt-1 text-sm leading-relaxed text-muted">Workload distribution across artisan workshops.</p>
                   </div>
-                  <span className="text-xs font-medium text-forest dark:text-brand-300">Live</span>
+                  <span className="text-xs font-medium text-muted">Sample</span>
                 </div>
                 <div className="mt-7 grid place-items-center">
                   <DonutChart />

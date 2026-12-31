@@ -89,14 +89,14 @@ export function VendorShipmentsPage() {
 
           <div className="mx-auto grid w-full max-w-[1480px] gap-4 px-5 py-6 sm:px-8 lg:px-10">
             <section className="grid gap-3">
-              <p className="text-sm font-extrabold uppercase tracking-[0.18em] text-[#115745]">Vendor Portal</p>
-              <h1 className="text-3xl font-semibold leading-tight text-[#202621]">Shipments</h1>
-              <p className="max-w-3xl text-sm leading-relaxed text-[#66716b]">
+              <p className="text-sm font-extrabold uppercase tracking-[0.18em] text-forest">Vendor Portal</p>
+              <h1 className="text-3xl font-semibold leading-tight text-ink">Shipments</h1>
+              <p className="max-w-3xl text-sm leading-relaxed text-muted">
                 Schedule customer deliveries, track inbound supplier material shipments, and update delivery status.
               </p>
             </section>
 
-            <div className="rounded-lg border border-[#cbd7cf] bg-white px-4 py-3 text-sm font-semibold text-[#115745] shadow-sm">{notice}</div>
+            <div className="rounded-lg border border-[#cbd7cf] bg-white px-4 py-3 text-sm font-semibold text-forest shadow-sm">{notice}</div>
 
             <section className="grid gap-4 md:grid-cols-4">
               <ProductStat icon={Truck} label="Active" value={String(activeCount).padStart(2, "0")} />
@@ -106,10 +106,10 @@ export function VendorShipmentsPage() {
             </section>
 
             <section className="grid gap-4 xl:grid-cols-[420px_minmax(0,1fr)]">
-              <form onSubmit={createShipment} className="grid content-start gap-4 rounded-xl border border-[#c2cac5] bg-white p-3 shadow-sm sm:p-4">
+              <form onSubmit={createShipment} className="grid content-start gap-4 rounded-xl border border-line bg-white p-3 shadow-sm sm:p-4">
                 <div>
-                  <h2 className="text-xl font-semibold text-[#202621]">Create Shipment</h2>
-                  <p className="mt-1 text-sm text-[#66716b]">Use outbound for customers and inbound for supplier materials.</p>
+                  <h2 className="text-xl font-semibold text-ink">Create Shipment</h2>
+                  <p className="mt-1 text-sm text-muted">Use outbound for customers and inbound for supplier materials.</p>
                 </div>
                 <SettingsSelect label="Shipment Type" value={draft.type} options={["Customer Delivery", "Inbound Material"]} onChange={(value) => updateDraft("type", value)} />
                 <SettingsInput label="Reference Order / PO" value={draft.reference} onChange={(value) => updateDraft("reference", value)} />
@@ -121,21 +121,21 @@ export function VendorShipmentsPage() {
                 </div>
                 <SettingsInput label="Items" value={draft.items} onChange={(value) => updateDraft("items", value)} />
                 <SettingsSelect label="Priority" value={draft.priority} options={["High", "Normal", "Low"]} onChange={(value) => updateDraft("priority", value)} />
-                <button type="submit" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#115745] px-4 text-sm font-extrabold text-white">
+                <button type="submit" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-forest px-4 text-sm font-extrabold text-white">
                   <Truck className="h-4 w-4" />
                   Schedule Shipment
                 </button>
               </form>
 
-              <section className="overflow-hidden rounded-xl border border-[#c2cac5] bg-white shadow-sm">
+              <section className="overflow-hidden rounded-xl border border-line bg-white shadow-sm">
                 <div className="grid gap-3 border-b border-[#d9d5cd] px-5 py-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center sm:px-6">
-                  <label className="flex min-h-11 items-center rounded-lg border border-[#c4cbc7] bg-white px-3 text-[#747a76]">
+                  <label className="flex min-h-11 items-center rounded-lg border border-line bg-white px-3 text-[#747a76]">
                     <Search className="h-4 w-4 shrink-0" />
                     <input value={query} onChange={(event) => setQuery(event.target.value)} className="min-w-0 flex-1 bg-transparent px-3 text-sm font-semibold outline-none" placeholder="Search shipment, reference, contact, destination..." />
                   </label>
                   <div className="flex flex-wrap gap-2">
                     {["All", "Customer Delivery", "Inbound Material", "Scheduled", "Ready for Dispatch", "In Transit", "Delivered", "Delayed", "Cancelled"].map((item) => (
-                      <button key={item} onClick={() => setStatus(item)} className={`min-h-9 rounded-lg px-3 text-sm font-extrabold ${status === item ? "bg-[#115745] text-white" : "bg-[#f3eee6] text-[#3d4541]"}`}>
+                      <button key={item} onClick={() => setStatus(item)} className={`min-h-9 rounded-lg px-3 text-sm font-extrabold ${status === item ? "bg-forest text-white" : "bg-[#f3eee6] text-slate-700"}`}>
                         {item}
                       </button>
                     ))}
@@ -149,15 +149,15 @@ export function VendorShipmentsPage() {
                   {filteredShipments.map((shipment) => (
                     <article key={shipment.id} className="grid grid-cols-[.9fr_1fr_1.1fr_1fr_1fr_.9fr_auto] items-center gap-4 px-5 py-3 text-sm max-xl:grid-cols-1 sm:px-6">
                       <div>
-                        <strong className="text-[#202621]">{shipment.id}</strong>
-                        <p className="mt-1 text-xs font-bold uppercase text-[#66716b]">{shipment.carrier}</p>
+                        <strong className="text-ink">{shipment.id}</strong>
+                        <p className="mt-1 text-xs font-bold uppercase text-muted">{shipment.carrier}</p>
                       </div>
                       <span className="font-semibold">{shipment.type}</span>
                       <span>{shipment.reference}</span>
                       <span>{shipment.contact}</span>
                       <span>{shipment.destination}</span>
-                      <span className="text-[#66716b]">{shipment.date}</span>
-                      <select value={shipment.status} onChange={(event) => updateShipmentStatus(shipment, event.target.value)} className={`min-h-9 w-fit rounded-lg border border-[#c4cbc7] bg-white px-3 text-xs font-extrabold uppercase outline-none ${getShipmentTone(shipment.status)}`}>
+                      <span className="text-muted">{shipment.date}</span>
+                      <select aria-label="Shipment status" value={shipment.status} onChange={(event) => updateShipmentStatus(shipment, event.target.value)} className={`min-h-9 w-fit rounded-lg border border-line bg-white px-3 text-xs font-extrabold uppercase outline-none ${getShipmentTone(shipment.status)}`}>
                         <option>Scheduled</option>
                         <option>Ready for Dispatch</option>
                         <option>In Transit</option>
@@ -168,7 +168,7 @@ export function VendorShipmentsPage() {
                     </article>
                   ))}
                 </div>
-                {filteredShipments.length === 0 && <p className="m-5 rounded-lg bg-[#f8f4ec] p-3 text-sm font-semibold text-[#66716b]">No shipments match this filter.</p>}
+                {filteredShipments.length === 0 && <p className="m-5 rounded-lg bg-[#f8f4ec] p-3 text-sm font-semibold text-muted">No shipments match this filter.</p>}
               </section>
             </section>
           </div>

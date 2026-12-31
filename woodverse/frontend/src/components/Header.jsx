@@ -17,6 +17,7 @@ export function Header({ path, theme, onToggleTheme, cartCount, isLoggedIn, role
   const [unreadNotifications, setUnreadNotifications] = useState(0);
   const [notifications, setNotifications] = useState([]);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
 
   useEffect(() => {
     if (!isLoggedIn || role !== "customer") {
@@ -50,7 +51,7 @@ export function Header({ path, theme, onToggleTheme, cartCount, isLoggedIn, role
   };
 
   return (
-    <header className="sticky top-0 z-30 grid min-h-14 grid-cols-[auto_minmax(0,1fr)_minmax(180px,420px)_auto] items-center gap-3 border-b border-line bg-paper/90 px-4 backdrop-blur dark:border-white/10 dark:bg-forest-950/95 sm:px-6 lg:gap-4 lg:px-10 xl:px-12 max-lg:grid-cols-[minmax(0,1fr)_auto] max-lg:gap-x-5">
+    <header className="sticky top-0 z-30 grid min-h-14 grid-cols-[auto_auto_minmax(0,1fr)_auto] items-center gap-3 border-b border-line bg-paper/90 px-4 backdrop-blur dark:border-white/10 dark:bg-forest-950/95 sm:px-6 lg:gap-5 lg:px-8 xl:gap-8 xl:px-12 max-lg:grid-cols-[minmax(0,1fr)_auto] max-lg:gap-x-5">
       <a href="/" onClick={(event) => { if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) { event.preventDefault(); navigate("/"); } }} className="min-w-0 text-left text-action dark:text-brand-100">
         <BrandLogo imageClassName="h-8 w-8" textClassName="text-\[15px\] text-action dark:text-brand-100" />
       </a>
@@ -71,7 +72,7 @@ export function Header({ path, theme, onToggleTheme, cartCount, isLoggedIn, role
         )}
       </nav>
 
-      <form onSubmit={handleSearch} className="flex h-9 w-full max-w-md min-w-0 items-center justify-self-end rounded-full border border-line bg-paper px-3 text-muted focus-within:border-action focus-within:ring-2 focus-within:ring-action/25 dark:border-slate-700 dark:bg-forest-950 max-lg:order-4 max-lg:col-span-2 max-lg:max-w-none">
+      <form id="header-search" onSubmit={handleSearch} className={`${searchOpen ? "max-lg:mb-3" : "max-lg:hidden"} flex h-9 w-full max-w-md min-w-0 items-center justify-self-end rounded-full border border-line bg-paper px-3 text-muted focus-within:border-action focus-within:ring-2 focus-within:ring-action/25 dark:border-slate-700 dark:bg-forest-950 max-lg:order-4 max-lg:col-span-2 max-lg:max-w-none`}>
         <button type="submit" aria-label="Search" className="grid place-items-center text-muted hover:text-action dark:hover:text-brand-100">
           <Search className="h-5 w-5 shrink-0" />
         </button>
@@ -80,23 +81,26 @@ export function Header({ path, theme, onToggleTheme, cartCount, isLoggedIn, role
           aria-label="Search timber, furniture, or vendors"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="min-w-0 flex-1 bg-transparent px-3 text-ink outline-none dark:text-brand-100 placeholder:text-muted/70"
+          className="min-w-0 flex-1 bg-transparent px-3 text-ink outline-none dark:text-brand-100 placeholder:text-muted"
           placeholder="Search timber, furniture, or vendors..."
         />
       </form>
 
-      <div className="flex items-center gap-4 max-sm:gap-2">
+      <div className="flex items-center gap-3 max-sm:gap-1.5">
+        <button type="button" onClick={() => setSearchOpen((open) => !open)} className="grid h-9 w-9 place-items-center rounded-full text-muted hover:bg-brand-100 hover:text-action dark:text-stone-300 dark:hover:bg-white/5 dark:hover:text-brand-100 lg:hidden" aria-label={searchOpen ? "Close search" : "Open search"} aria-expanded={searchOpen} aria-controls="header-search">
+          <Search className="h-5 w-5" />
+        </button>
         {isLoggedIn && (
-          <Button variant="ghost" size="sm" onClick={onLogout} className="px-2 max-sm:size-9 max-sm:px-2" aria-label="Log out">
-            <LogOut className="hidden h-4 w-4 max-sm:block" />
-            <span className="max-sm:hidden">Log out</span>
+          <Button variant="ghost" size="sm" onClick={onLogout} className="px-2 max-sm:hidden" aria-label="Log out" title="Log out">
+            <LogOut className="h-4 w-4 2xl:hidden" />
+            <span className="hidden 2xl:inline">Log out</span>
           </Button>
         )}
         {isLoggedIn && role === "customer" && (
           <div className="relative">
             <button onClick={() => setNotificationsOpen((open) => !open)} className="relative grid h-9 w-9 place-items-center rounded-full text-muted hover:bg-brand-100 hover:text-action dark:text-stone-300 dark:hover:bg-white/5 dark:hover:text-brand-100" aria-label={unreadNotifications ? `Restock notifications, ${unreadNotifications} unread` : "Restock notifications"} aria-expanded={notificationsOpen}>
               <Bell className="h-5 w-5" />
-              {unreadNotifications > 0 && <span className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-rose-600 px-1 text-[10px] font-bold text-white">{unreadNotifications > 9 ? "9+" : unreadNotifications}</span>}
+              {unreadNotifications > 0 && <span className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-rose-600 px-1 text-xs font-bold text-white">{unreadNotifications > 9 ? "9+" : unreadNotifications}</span>}
             </button>
             {notificationsOpen && (
               <div className="absolute right-0 top-full z-50 mt-2 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-xl border border-slate-200 bg-white p-2 text-slate-900 shadow-xl dark:border-slate-700 dark:bg-slate-900 dark:text-stone-100">
@@ -123,12 +127,12 @@ export function Header({ path, theme, onToggleTheme, cartCount, isLoggedIn, role
             )}
           </div>
         )}
-        <a href={isLoggedIn ? "/profile" : "/login"} onClick={(event) => { if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) { event.preventDefault(); navigate(isLoggedIn ? "/profile" : "/login"); } }} className="text-muted hover:text-action dark:text-stone-300 dark:hover:text-brand-100" aria-label="Wishlist">
+        <a href={isLoggedIn ? "/profile" : "/login"} onClick={(event) => { if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) { event.preventDefault(); navigate(isLoggedIn ? "/profile" : "/login"); } }} className="grid h-9 w-9 place-items-center text-muted hover:text-action dark:text-stone-300 dark:hover:text-brand-100 max-sm:hidden" aria-label="Wishlist">
           <Heart className="h-5 w-5" />
         </a>
-        <a href="/cart" onClick={(event) => { if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) { event.preventDefault(); navigate("/cart"); } }} className="relative text-muted hover:text-action dark:text-stone-300 dark:hover:text-brand-100" aria-label="Cart">
-          <ShoppingCart className="h-4 w-4" />
-          <span className="absolute -right-2 -top-2 grid h-4 min-w-4 place-items-center rounded-full bg-wood px-1 text-[10px] font-extrabold text-white">
+        <a href="/cart" onClick={(event) => { if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) { event.preventDefault(); navigate("/cart"); } }} className="relative grid h-9 w-9 place-items-center text-muted hover:text-action dark:text-stone-300 dark:hover:text-brand-100" aria-label={`Cart, ${cartCount} item${cartCount === 1 ? "" : "s"}`}>
+          <ShoppingCart className="h-5 w-5" />
+          <span className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-wood px-1 text-xs font-extrabold leading-none text-slate-900">
             {cartCount}
           </span>
         </a>
@@ -137,20 +141,20 @@ export function Header({ path, theme, onToggleTheme, cartCount, isLoggedIn, role
           size="sm"
           onClick={onToggleTheme}
           aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-          className="min-w-20 rounded-full text-action dark:text-brand-100 max-sm:min-w-9 max-sm:px-2"
+          className="min-w-9 rounded-full px-2 text-action dark:text-brand-100 2xl:min-w-20"
         >
           {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-          <span className="max-sm:hidden">{theme === "dark" ? "Light" : "Dark"}</span>
+          <span className="hidden 2xl:inline">{theme === "dark" ? "Light" : "Dark"}</span>
         </Button>
         <Button
           variant="secondary"
           size="sm"
           onClick={() => navigate(isLoggedIn ? "/profile" : "/login")}
           aria-label={isLoggedIn ? "Open profile" : "Sign in"}
-          className="min-w-9 rounded-full px-2.5 sm:min-w-24 sm:px-3"
+          className="min-w-9 rounded-full px-2 xl:min-w-24 xl:px-3"
         >
           <UserRound className="h-5 w-5 shrink-0" />
-          <span className="max-sm:hidden">{isLoggedIn ? "Account" : "Sign in"}</span>
+          <span className="hidden xl:inline">{isLoggedIn ? "Account" : "Sign in"}</span>
         </Button>
       </div>
     </header>

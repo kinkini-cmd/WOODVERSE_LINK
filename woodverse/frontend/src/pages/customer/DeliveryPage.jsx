@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Phone, MapPin, Clock, ChevronRight } from "lucide-react";
-import { CheckoutHero, OrderSummary, Panel } from "./CartPage";
+import { CheckoutHero, EmptyCart, OrderSummary, Panel } from "./CartPage";
 import { Footer } from "../../components/LayoutParts";
 import { navigate } from "../../utils";
 
@@ -45,12 +45,14 @@ export function DeliveryPage({ cart = [] }) {
   return (
     <>
       <CheckoutHero title="Delivery Details" subtitle="Confirm receiving address, delivery window, and handling instructions." active="Delivery" back="/cart" />
+      {cart.length === 0 ? <EmptyCart /> : (
       <section className="page-shell grid grid-cols-[minmax(0,1fr)_minmax(320px,380px)] gap-8 pb-16 max-lg:grid-cols-1">
         <Panel title="Shipping Address" subtitle="Large furniture needs an accessible delivery entrance.">
           <DeliveryForm address={address} onChange={updateField} />
         </Panel>
         <OrderSummary subtotal={subtotal} cta="Continue to Payment" onAction={handleContinue} />
       </section>
+      )}
       <Footer />
     </>
   );
@@ -111,7 +113,7 @@ function DeliveryForm({ address = DEFAULT_ADDRESS, onChange }) {
       </div>
 
       <fieldset className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/50">
-        <legend className="mb-3 text-sm font-extrabold uppercase tracking-wide text-slate-500 dark:text-slate-400">Delivery Options</legend>
+        <legend className="mb-3 text-sm font-extrabold uppercase tracking-wide text-muted">Delivery Options</legend>
         <div className="grid gap-3">
           {["Standard (3–5 business days)", "Express (1–2 business days, +LKR 2,500)", "Scheduled (pick a date)"].map((opt) => (
             <label key={opt} className="flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium text-slate-700 hover:bg-white hover:border-slate-200 border border-transparent cursor-pointer transition-colors dark:text-slate-300 dark:hover:bg-slate-800/50 dark:hover:border-slate-700">

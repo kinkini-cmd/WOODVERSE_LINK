@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { CreditCard, Banknote, Truck, CheckCircle2, ChevronRight } from "lucide-react";
+import { CreditCard, Banknote, Truck, CheckCircle2 } from "lucide-react";
 import { apiRequest, formatPrice, navigate, DELIVERY_FEE, ASSURANCE_FEE } from "../../utils";
 import { Footer } from "../../components/LayoutParts";
-import { CheckoutHero, OrderSummary, Panel } from "./CartPage";
+import { CheckoutHero, EmptyCart, OrderSummary, Panel } from "./CartPage";
 
 export function PaymentPage({ cart = [], setCart }) {
   const [notice, setNotice] = useState("");
@@ -58,18 +58,41 @@ export function PaymentPage({ cart = [], setCart }) {
     { id: "cod", label: "Cash on delivery deposit", icon: <Truck className="h-5 w-5" />, desc: "20% deposit now, balance on delivery" },
   ];
 
+  if (confirmed) {
+    return (
+      <>
+        <CheckoutHero title="Order placed" subtitle="Thank you. You can follow this order from your account." active="Payment" back="/shop" />
+        <section className="page-shell pb-16">
+          <div className="mx-auto max-w-xl rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm dark:border-slate-700 dark:bg-slate-900">
+            <CheckCircle2 className="mx-auto h-12 w-12 text-forest dark:text-emerald-200" />
+            <p role="status" className="mt-4 break-words font-semibold">{notice}</p>
+            {confirmed.pricing && <p className="mt-3 text-muted">Order total: {formatPrice(confirmed.pricing.total)}</p>}
+            <div className="mt-6 flex flex-wrap justify-center gap-3">
+              <button onClick={() => navigate("/profile")} className="min-h-11 rounded-lg bg-forest px-6 font-extrabold text-white transition-colors hover:bg-forest/90">View my orders</button>
+              <button onClick={() => navigate("/shop")} className="min-h-11 rounded-lg border border-forest px-6 font-extrabold text-forest transition-colors hover:bg-forest/5 dark:border-emerald-300 dark:text-emerald-200">Continue shopping</button>
+            </div>
+          </div>
+        </section>
+        <Footer />
+      </>
+    );
+  }
+
+  if (orderItems.length === 0) {
+    return (
+      <>
+        <CheckoutHero title="Payment" subtitle="There is nothing to pay for yet." active="Payment" back="/shop" />
+        <EmptyCart />
+        <Footer />
+      </>
+    );
+  }
+
   return (
     <>
       <CheckoutHero title="Payment" subtitle="Choose a payment method. WoodVerse holds payment until vendors confirm readiness." active="Payment" back="/delivery" />
       <section className="page-shell grid grid-cols-[minmax(0,1fr)_minmax(320px,380px)] gap-8 pb-16 max-lg:grid-cols-1">
         <div className="grid gap-6">
-          {orderItems.length === 0 && !confirmed && (
-            <Panel title="Your cart is empty" subtitle="Add products from the marketplace before checking out.">
-              <button onClick={() => navigate("/shop")} className="min-h-11 rounded-lg bg-forest px-6 font-extrabold text-white hover:bg-forest/90 transition-colors dark:hover:bg-forest/80">
-                Browse Products
-              </button>
-            </Panel>
-          )}
           <Panel title="Payment Method" subtitle="Select how you want to complete this order.">
             <div className="grid gap-3">
               {paymentMethods.map((method) => (
@@ -87,7 +110,7 @@ export function PaymentPage({ cart = [], setCart }) {
                   <span className="grid h-10 w-10 place-items-center rounded-lg bg-forest/10 text-forest dark:bg-forest/20 dark:text-emerald-200">{method.icon}</span>
                   <div className="min-w-0 flex-1">
                     <p className="font-semibold text-slate-900 dark:text-slate-100">{method.label}</p>
-                    <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">{method.desc}</p>
+                    <p className="mt-0.5 text-sm text-muted">{method.desc}</p>
                   </div>
                   {paymentMethod === method.id && <CheckCircle2 className="h-5 w-5 shrink-0 text-forest" />}
                 </label>
@@ -129,7 +152,7 @@ export function PaymentPage({ cart = [], setCart }) {
                   <div className="flex justify-between"><span className="text-slate-500">Reference</span><strong className="text-slate-900 dark:text-slate-100 font-mono">WV-{Date.now().toString(36).toUpperCase()}</strong></div>
                   <div className="flex justify-between"><span className="text-slate-500">Amount</span><strong className="text-forest text-lg">{formatPrice(total)}</strong></div>
                 </div>
-                <p className="mt-4 text-sm text-slate-500 dark:text-slate-400">Include the reference in your transfer. Orders are confirmed within 1 business day of receipt.</p>
+                <p className="mt-4 text-sm text-muted">Include the reference in your transfer. Orders are confirmed within 1 business day of receipt.</p>
               </div>
             </Panel>
           )}
@@ -142,7 +165,7 @@ export function PaymentPage({ cart = [], setCart }) {
                   <div className="flex justify-between"><span className="text-slate-500">Balance on delivery</span><strong className="text-slate-900 dark:text-slate-100">{formatPrice(Math.round(total * 0.8))}</strong></div>
                   <div className="flex justify-between border-t border-slate-200 pt-3 dark:border-slate-700"><span className="text-slate-500">Total</span><strong className="text-forest text-lg">{formatPrice(total)}</strong></div>
                 </div>
-                <p className="mt-4 text-sm text-slate-500 dark:text-slate-400">Deposit is paid online now. Remaining balance is collected by the delivery driver. Cash and card accepted on delivery.</p>
+                <p className="mt-4 text-sm text-muted">Deposit is paid online now. Remaining balance is collected by the delivery driver. Cash and card accepted on delivery.</p>
               </div>
             </Panel>
           )}
@@ -150,17 +173,11 @@ export function PaymentPage({ cart = [], setCart }) {
 
         <OrderSummary
           subtotal={subtotal}
-          cta={isPlacing ? "Placing order..." : confirmed ? "Order placed" : `Pay ${formatPrice(total)}`}
+          cta={isPlacing ? "Placing order..." : `Pay ${formatPrice(total)}`}
           onAction={placeOrder}
-          notice={notice}
           error={error}
-          disabled={isPlacing || Boolean(confirmed)}
+          disabled={isPlacing}
         />
-        {confirmed?.pricing && (
-          <p className="mt-4 text-center text-sm text-slate-500 dark:text-slate-400">
-            Charged amount confirmed by the server: {formatPrice(confirmed.pricing.total)}
-          </p>
-        )}
       </section>
     </>
   );

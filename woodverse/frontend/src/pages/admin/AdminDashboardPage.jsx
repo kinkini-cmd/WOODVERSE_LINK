@@ -41,7 +41,6 @@ import {
   approvalSeed,
   categorySeed,
   customerSeed,
-  metricCards,
   orderSeed,
   paymentSeed,
   productSeed,
@@ -116,7 +115,7 @@ export function AdminDashboardPage() {
   const [liveMetrics, setLiveMetrics] = useState(null);
   const [systemHealth, setSystemHealth] = useState(null);
   const [showAllActivities, setShowAllActivities] = useState(false);
-  const [dateLabel, setDateLabel] = useState("Oct 24, 2023 - Today");
+  const dateLabel = new Date().toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
   const [supportOpen, setSupportOpen] = useState(false);
   const [notificationOpen, setNotificationOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
@@ -266,7 +265,7 @@ export function AdminDashboardPage() {
           title: `Vendor Status Updated: ${entity.name}`,
           detail: `${entity.email} marked ${status}.`,
           time: "Just now",
-          tone: status === "Suspended" ? "text-red-500" : "text-green-600",
+          tone: status === "Suspended" ? "text-red-700" : "text-green-600",
         }, ...items]);
         setNotice(`${entity.name} status saved as ${status}.`);
       } catch (error) {
@@ -293,7 +292,7 @@ export function AdminDashboardPage() {
       title: `${section.slice(0, -1)} Status Updated: ${entity.name}`,
       detail: `${entity.email} marked ${status}.`,
       time: "Just now",
-      tone: status === "Suspended" ? "text-red-500" : "text-green-600",
+      tone: status === "Suspended" ? "text-red-700" : "text-green-600",
     }, ...items]);
     setNotice(`${entity.name} marked ${status} and notified.`);
   };
@@ -329,7 +328,7 @@ export function AdminDashboardPage() {
       title: `Product ${status}: ${product.name}`,
       detail: `${product.vendor} was notified by admin.`,
       time: "Just now",
-      tone: status === "Published" ? "text-green-600" : "text-amber-600",
+      tone: status === "Published" ? "text-green-600" : "text-amber-800",
     }, ...items]);
     setNotice(`${product.name} marked ${status}.`);
   };
@@ -409,7 +408,7 @@ export function AdminDashboardPage() {
       title: `Order Updated: ${order.id}`,
       detail: `${field} changed to ${value}.`,
       time: "Just now",
-      tone: value === "Completed" ? "text-green-600" : "text-amber-600",
+      tone: value === "Completed" ? "text-green-600" : "text-amber-800",
     }, ...items]);
     setNotice(`${order.id} ${field} updated to ${value}.`);
   };
@@ -452,7 +451,7 @@ export function AdminDashboardPage() {
       title: `Category Updated: ${category.name}`,
       detail: `${field} changed to ${value}.`,
       time: "Just now",
-      tone: value === "Hidden" ? "text-amber-600" : "text-green-600",
+      tone: value === "Hidden" ? "text-amber-800" : "text-green-600",
     }, ...items]);
     setNotice(`${category.name} ${field} updated to ${value}.`);
   };
@@ -503,7 +502,7 @@ export function AdminDashboardPage() {
       title: `Payment Updated: ${payment.id}`,
       detail: `${field} changed to ${value}.`,
       time: "Just now",
-      tone: value === "Settled" || value === "Released" ? "text-green-600" : "text-amber-600",
+      tone: value === "Settled" || value === "Released" ? "text-green-600" : "text-amber-800",
     }, ...items]);
     setNotice(`${payment.id} ${field} updated to ${value}.`);
   };
@@ -725,7 +724,7 @@ export function AdminDashboardPage() {
       title: `Review Requested: ${activeReview.name}`,
       detail: review.note,
       time: "Just now",
-      tone: "text-amber-600",
+      tone: "text-amber-800",
     }, ...items]);
     setNotice(`Review request sent to ${activeReview.name}.`);
     setActiveReview(null);
@@ -739,19 +738,14 @@ export function AdminDashboardPage() {
       title: "Admin activity refreshed",
       detail: `${sharedEvents.length} customer, vendor, and supplier events are now visible.`,
       time: "Just now",
-      tone: "text-blue-600",
+      tone: "text-forest",
     }, ...items]);
     setNotice("Recent activity refreshed.");
   };
 
   const exportReport = () => {
-    const ok = downloadJsonFile("woodverse-admin-platform-report.json", { exportedAt: new Date().toISOString(), dateRange: dateLabel, metrics: metricCards, approvals, activities });
+    const ok = downloadJsonFile("woodverse-admin-platform-report.json", { exportedAt: new Date().toISOString(), date: dateLabel, metrics: liveMetrics, approvals, activities });
     setNotice(ok ? "Admin platform report exported." : "Admin report export is not available in this browser.");
-  };
-
-  const changeDateRange = () => {
-    setDateLabel((current) => (current === "Oct 24, 2023 - Today" ? "Last 30 Days" : "Oct 24, 2023 - Today"));
-    setNotice("Dashboard date range changed.");
   };
 
   const createSupportTicket = () => {
@@ -812,7 +806,7 @@ export function AdminDashboardPage() {
   };
 
   return (
-    <main className="min-h-screen bg-[#F8FAFC] text-[#0F172A]">
+    <main className="min-h-screen bg-slate-50 text-slate-900">
       <AdminHeader
         query={query}
         onQueryChange={setQuery}
@@ -841,26 +835,23 @@ export function AdminDashboardPage() {
           <div className="mx-auto grid max-w-[1280px] gap-4">
             <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-end">
               <div>
-                <h2 className="text-3xl font-bold tracking-normal text-[#0F172A]">
+                <h2 className="text-3xl font-bold tracking-normal text-slate-900">
                   {activeNav === "Dashboard" ? "Overview Dashboard" : activeNav}
                 </h2>
-                <p className="mt-1 text-base text-[#475569]">
+                <p className="mt-1 text-base text-slate-600">
                   {activeNav === "Dashboard"
                     ? "Real-time enterprise intelligence and operational status."
                     : adminSectionBlurbs[activeNav] || "Manage this area of the WoodVerse platform."}
                 </p>
               </div>
               <div className="flex flex-wrap gap-3">
-                <button
-                  onClick={changeDateRange}
-                  className="inline-flex min-h-9 items-center gap-2 rounded-md border border-[#CBD5E1] bg-white px-4 text-sm font-medium text-[#1E293B] transition-colors hover:bg-[#F1F5F9]"
-                >
+                <span className="inline-flex min-h-9 items-center gap-2 text-sm font-medium text-slate-600">
                   <Calendar className="h-4 w-4" />
                   {dateLabel}
-                </button>
+                </span>
                 <button
                   onClick={exportReport}
-                  className="inline-flex min-h-9 items-center gap-2 rounded-md border border-[#CBD5E1] bg-white px-4 text-sm font-medium text-[#1E293B] transition-colors hover:bg-[#F1F5F9]"
+                  className="inline-flex min-h-9 items-center gap-2 rounded-md border border-slate-300 bg-white px-4 text-sm font-medium text-slate-800 transition-colors hover:bg-slate-100"
                 >
                   <Download className="h-4 w-4" />
                   Export Report
@@ -868,7 +859,7 @@ export function AdminDashboardPage() {
               </div>
             </div>
 
-            <div className="rounded-md border border-[#BFDBFE] bg-[#EFF6FF] px-4 py-3 text-sm font-medium text-[#1E40AF]">
+            <div className="rounded-md border border-forest-200 bg-forest-50 px-4 py-3 text-sm font-medium text-forest-700">
               {notice}
             </div>
 
@@ -944,7 +935,7 @@ export function AdminDashboardPage() {
 
       <button
         onClick={() => setSupportOpen(true)}
-        className="fixed bottom-8 right-8 grid h-16 w-16 place-items-center rounded-full bg-[#1E3A8A] text-white shadow-xl transition-colors hover:bg-[#172554]"
+        className="fixed bottom-8 right-8 grid h-16 w-16 place-items-center rounded-full bg-forest text-white shadow-xl transition-colors hover:bg-forest-800"
         aria-label="Create admin item"
       >
         <Plus className="h-8 w-8 text-white" />

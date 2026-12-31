@@ -75,7 +75,7 @@ export function ForgotPasswordPage() {
           <span className="h-px bg-[#ecece8]" />
         </div>
 
-        <button type="button" onClick={() => navigate("/login")} className="min-h-[70px] rounded-md border border-[#8b5633] bg-white px-4 font-bold text-[#8b5633]">
+        <button type="button" onClick={() => navigate("/login")} className="min-h-[70px] rounded-md border border-brand-700 bg-white px-4 font-bold text-brand-700">
           Back to Sign In
         </button>
 

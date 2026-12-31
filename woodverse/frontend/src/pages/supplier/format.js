@@ -30,5 +30,5 @@ export function materialPercentNumber(percent) {
 }
 
 export function materialTone(status) {
-  return status === "Low Stock" ? "bg-[#e7a12a] text-[#202621]" : "bg-[#3f835d] text-white";
+  return status === "Low Stock" ? "bg-[#e7a12a] text-ink" : "bg-[#3f835d] text-white";
 }

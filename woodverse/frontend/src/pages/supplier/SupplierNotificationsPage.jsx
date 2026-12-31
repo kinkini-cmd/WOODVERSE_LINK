@@ -29,7 +29,7 @@ export function SupplierNotificationsPage({ theme, onToggleTheme }) {
     icon: ClipboardList,
     tone: item.priority === "High"
       ? "bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-200"
-      : "bg-emerald-100 text-[#115745] dark:bg-emerald-950/40 dark:text-emerald-200",
+      : "bg-emerald-100 text-forest dark:bg-emerald-950/40 dark:text-emerald-200",
   }));
   const incomingRequests = getStoredSupplierIncomingRequests();
   const notifications = [
@@ -41,7 +41,7 @@ export function SupplierNotificationsPage({ theme, onToggleTheme }) {
       detail: "Review requested quantity, delivery date, and pricing before 5:00 PM.",
       time: "2 minutes ago",
       icon: ShoppingCart,
-      tone: "bg-emerald-100 text-[#115745] dark:bg-emerald-950/40 dark:text-emerald-200",
+      tone: "bg-emerald-100 text-forest dark:bg-emerald-950/40 dark:text-emerald-200",
       priority: "High",
     },
     {
@@ -71,7 +71,7 @@ export function SupplierNotificationsPage({ theme, onToggleTheme }) {
       detail: "Funds are available in the supplier wallet after delivery confirmation.",
       time: "Yesterday",
       icon: Wallet,
-      tone: "bg-emerald-100 text-[#115745] dark:bg-emerald-950/40 dark:text-emerald-200",
+      tone: "bg-emerald-100 text-forest dark:bg-emerald-950/40 dark:text-emerald-200",
       priority: "Normal",
     },
     {
@@ -107,29 +107,29 @@ export function SupplierNotificationsPage({ theme, onToggleTheme }) {
   };
 
   return (
-    <main className="min-h-screen bg-[#f7f2e9] text-[#39433f] dark:bg-[#111816] dark:text-stone-100">
+    <main className="min-h-screen bg-[#f7f2e9] text-slate-700 dark:bg-[#111816] dark:text-stone-100">
       <div className="grid min-h-screen lg:grid-cols-[256px_minmax(0,1fr)]">
         <SupplierSidebar active="Notifications" onUnavailable={(label) => setNotice(`${label} section will be available soon.`)} />
 
         <section className="min-w-0">
-          <header className="flex min-h-16 items-center justify-between gap-3 border-b border-[#cfd4cf] bg-[#fbf8f1]/90 px-6 backdrop-blur dark:border-white/10 dark:bg-[#151d1b]/90 xl:px-10">
+          <header className="flex min-h-16 items-center justify-between gap-3 border-b border-[#cfd4cf] bg-paper/90 px-6 backdrop-blur dark:border-white/10 dark:bg-[#151d1b]/90 xl:px-10">
             <label className="flex h-11 w-full max-w-[450px] min-w-0 items-center rounded-md border border-[#c8d0ca] bg-[#f7f3ec] px-3 text-[#7a8480] dark:border-white/10 dark:bg-[#202b28] dark:text-stone-400">
               <Search className="h-5 w-5 shrink-0" />
               <input className="min-w-0 flex-1 bg-transparent px-3 outline-none dark:text-stone-100" placeholder="Search notifications..." />
             </label>
             <div className="flex shrink-0 items-center gap-3">
-              <button onClick={() => setNotice("Language selector opened.")} className="grid h-9 w-9 place-items-center rounded-full text-[#39433f] transition hover:bg-[#eee9df] dark:text-stone-300 dark:hover:bg-[#202b28]" aria-label="Language">
+              <button onClick={() => setNotice("Language selector opened.")} className="grid h-9 w-9 place-items-center rounded-full text-slate-700 transition hover:bg-[#eee9df] dark:text-stone-300 dark:hover:bg-[#202b28]" aria-label="Language">
                 <Globe2 className="h-5 w-5" />
               </button>
               <button
                 onClick={onToggleTheme}
-                className="grid h-9 w-9 place-items-center rounded-full text-[#39433f] transition hover:bg-[#eee9df] dark:text-stone-300 dark:hover:bg-[#202b28]"
+                className="grid h-9 w-9 place-items-center rounded-full text-slate-700 transition hover:bg-[#eee9df] dark:text-stone-300 dark:hover:bg-[#202b28]"
                 aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
                 title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
               >
                 {theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
               </button>
-              <button onClick={() => setNotice("Unread notifications panel opened.")} className="relative grid h-9 w-9 place-items-center rounded-full text-[#39433f] transition hover:bg-[#eee9df] dark:text-stone-300 dark:hover:bg-[#202b28]" aria-label="Unread notifications">
+              <button onClick={() => setNotice("Unread notifications panel opened.")} className="relative grid h-9 w-9 place-items-center rounded-full text-slate-700 transition hover:bg-[#eee9df] dark:text-stone-300 dark:hover:bg-[#202b28]" aria-label="Unread notifications">
                 <Bell className="h-5 w-5" />
                 {unreadCount > 0 && <span className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full bg-[#d94d58]" />}
               </button>
@@ -139,22 +139,22 @@ export function SupplierNotificationsPage({ theme, onToggleTheme }) {
           <div className="mx-auto grid max-w-[1040px] gap-4 px-6 py-9 xl:px-10">
             <section className="flex min-w-0 items-start justify-between gap-3 max-md:grid">
               <div className="min-w-0">
-                <h1 className="break-words text-4xl font-extrabold leading-tight text-[#115745] dark:text-emerald-200">Notifications</h1>
-                <p className="mt-2 max-w-2xl text-lg leading-relaxed text-[#4d5651] dark:text-stone-300">Monitor purchase orders, shipment exceptions, compliance approvals, payment updates, and stock alerts.</p>
+                <h1 className="break-words text-4xl font-extrabold leading-tight text-forest dark:text-emerald-200">Notifications</h1>
+                <p className="mt-2 max-w-2xl text-lg leading-relaxed text-muted dark:text-stone-300">Monitor purchase orders, shipment exceptions, compliance approvals, payment updates, and stock alerts.</p>
               </div>
               <div className="flex flex-wrap gap-3">
-                <button onClick={() => { setReadIds(notifications.map((item) => item.id)); setNotice("All notifications marked as read."); }} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-[#8b5633] bg-[#fbf8f1] px-4 font-bold text-[#8b5633] dark:border-amber-500/60 dark:bg-[#202b28] dark:text-amber-200">
+                <button onClick={() => { setReadIds(notifications.map((item) => item.id)); setNotice("All notifications marked as read."); }} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-brand-700 bg-paper px-4 font-bold text-brand-700 dark:border-amber-500/60 dark:bg-[#202b28] dark:text-amber-200">
                   <CheckCircle2 className="h-4 w-4" />
                   Mark All Read
                 </button>
-                <button onClick={() => setNotice("Notification preferences opened.")} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-[#115745] px-5 font-bold text-white shadow-sm">
+                <button onClick={() => setNotice("Notification preferences opened.")} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-forest px-5 font-bold text-white shadow-sm">
                   <Settings className="h-5 w-5" />
                   Preferences
                 </button>
               </div>
             </section>
 
-            <div className="rounded-md border border-[#cbd7cf] bg-white/65 px-4 py-3 text-sm font-semibold text-[#115745] shadow-sm dark:border-emerald-300/20 dark:bg-[#202b28] dark:text-emerald-200">
+            <div className="rounded-md border border-[#cbd7cf] bg-white/65 px-4 py-3 text-sm font-semibold text-forest shadow-sm dark:border-emerald-300/20 dark:bg-[#202b28] dark:text-emerald-200">
               {notice}
             </div>
 
@@ -167,9 +167,9 @@ export function SupplierNotificationsPage({ theme, onToggleTheme }) {
 
             <section className="grid grid-cols-[minmax(0,1fr)_300px] gap-4 max-xl:grid-cols-1">
               <div className="grid gap-3">
-                <div className="flex flex-wrap gap-3 rounded-lg border border-[#cbd2cd] bg-[#fbf8f1] p-4 shadow-sm dark:border-white/10 dark:bg-[#18211f]">
+                <div className="flex flex-wrap gap-3 rounded-lg border border-line bg-paper p-4 shadow-sm dark:border-white/10 dark:bg-[#18211f]">
                   {["All", "Critical", "Material Request", "Purchase Order", "Shipment", "Materials", "Payment"].map((filter) => (
-                    <button key={filter} onClick={() => setActiveFilter(filter)} className={`min-h-9 rounded-full border px-4 text-sm font-semibold ${activeFilter === filter ? "border-[#115745] bg-white text-[#115745] dark:border-emerald-200 dark:bg-[#202b28] dark:text-emerald-200" : "border-[#cbd2cd] bg-[#e9e5dc] text-[#4d5651] dark:border-white/10 dark:bg-[#202b28] dark:text-stone-300"}`}>
+                    <button key={filter} onClick={() => setActiveFilter(filter)} className={`min-h-9 rounded-full border px-4 text-sm font-semibold ${activeFilter === filter ? "border-forest bg-white text-forest dark:border-emerald-200 dark:bg-[#202b28] dark:text-emerald-200" : "border-line bg-[#e9e5dc] text-muted dark:border-white/10 dark:bg-[#202b28] dark:text-stone-300"}`}>
                       {filter}
                     </button>
                   ))}
@@ -180,25 +180,25 @@ export function SupplierNotificationsPage({ theme, onToggleTheme }) {
                     const Icon = item.icon;
                     const read = readIds.includes(item.id);
                     return (
-                      <article key={item.id} className={`grid grid-cols-[52px_minmax(0,1fr)_auto] gap-4 rounded-lg border p-3 shadow-sm max-sm:grid-cols-1 ${read ? "border-[#d8d6cf] bg-white/70 opacity-75 dark:border-white/10 dark:bg-[#18211f]/70" : "border-[#cbd2cd] bg-white dark:border-white/10 dark:bg-[#18211f]"}`}>
+                      <article key={item.id} className={`grid grid-cols-[52px_minmax(0,1fr)_auto] gap-4 rounded-lg border p-3 shadow-sm max-sm:grid-cols-1 ${read ? "border-[#d8d6cf] bg-white/70 opacity-75 dark:border-white/10 dark:bg-[#18211f]/70" : "border-line bg-white dark:border-white/10 dark:bg-[#18211f]"}`}>
                         <span className={`grid h-12 w-12 place-items-center rounded-full ${item.tone}`}>
                           <Icon className="h-6 w-6" />
                         </span>
                         <div className="min-w-0">
                           <div className="flex min-w-0 flex-wrap items-center gap-2">
-                            <span className="rounded-full bg-[#f4f0e8] px-2 py-1 text-xs font-extrabold uppercase text-[#68716c] dark:bg-[#202b28] dark:text-stone-400">{item.type}</span>
-                            <span className={`rounded-full px-2 py-1 text-xs font-extrabold uppercase ${item.priority === "Critical" ? "bg-rose-100 text-rose-700 dark:bg-rose-950/40 dark:text-rose-200" : item.priority === "High" ? "bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-200" : "bg-emerald-100 text-[#115745] dark:bg-emerald-950/40 dark:text-emerald-200"}`}>{item.priority}</span>
-                            {read && <span className="text-xs font-bold text-[#68716c] dark:text-stone-400">Read</span>}
+                            <span className="rounded-full bg-[#f4f0e8] px-2 py-1 text-xs font-extrabold uppercase text-muted dark:bg-[#202b28] dark:text-stone-400">{item.type}</span>
+                            <span className={`rounded-full px-2 py-1 text-xs font-extrabold uppercase ${item.priority === "Critical" ? "bg-rose-100 text-rose-700 dark:bg-rose-950/40 dark:text-rose-200" : item.priority === "High" ? "bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-200" : "bg-emerald-100 text-forest dark:bg-emerald-950/40 dark:text-emerald-200"}`}>{item.priority}</span>
+                            {read && <span className="text-xs font-bold text-muted dark:text-stone-400">Read</span>}
                           </div>
-                          <h2 className="mt-3 break-words text-xl font-extrabold leading-tight text-[#202621] dark:text-stone-100">{item.title}</h2>
-                          <p className="mt-2 break-words leading-relaxed text-[#4d5651] dark:text-stone-300">{item.detail}</p>
-                          <p className="mt-3 text-sm font-semibold text-[#68716c] dark:text-stone-400">{item.time}</p>
+                          <h2 className="mt-3 break-words text-xl font-extrabold leading-tight text-ink dark:text-stone-100">{item.title}</h2>
+                          <p className="mt-2 break-words leading-relaxed text-muted dark:text-stone-300">{item.detail}</p>
+                          <p className="mt-3 text-sm font-semibold text-muted dark:text-stone-400">{item.time}</p>
                         </div>
                         <div className="flex items-start gap-2">
-                          <button onClick={() => markRead(item.id)} disabled={read} className="min-h-9 rounded-md border border-[#cbd2cd] bg-white px-3 text-sm font-bold text-[#115745] disabled:text-[#9aa39e] dark:border-white/10 dark:bg-[#202b28] dark:text-emerald-200 dark:disabled:text-stone-500">
+                          <button onClick={() => markRead(item.id)} disabled={read} className="min-h-9 rounded-md border border-line bg-white px-3 text-sm font-bold text-forest disabled:text-[#9aa39e] dark:border-white/10 dark:bg-[#202b28] dark:text-emerald-200 dark:disabled:text-stone-500">
                             {read ? "Read" : "Mark Read"}
                           </button>
-                          <button onClick={() => openNotification(item)} className="grid h-9 w-9 place-items-center rounded-md bg-[#115745] text-white" aria-label={`Open ${item.type}`}>
+                          <button onClick={() => openNotification(item)} className="grid h-9 w-9 place-items-center rounded-md bg-forest text-white" aria-label={`Open ${item.type}`}>
                             <ArrowRight className="h-4 w-4" />
                           </button>
                         </div>
@@ -209,8 +209,8 @@ export function SupplierNotificationsPage({ theme, onToggleTheme }) {
               </div>
 
               <aside className="grid h-fit gap-4">
-                <article className="rounded-lg border border-[#cbd2cd] bg-white p-4 shadow-sm dark:border-white/10 dark:bg-[#18211f]">
-                  <h2 className="text-xl font-extrabold text-[#115745] dark:text-emerald-200">Alert Channels</h2>
+                <article className="rounded-lg border border-line bg-white p-4 shadow-sm dark:border-white/10 dark:bg-[#18211f]">
+                  <h2 className="text-xl font-extrabold text-forest dark:text-emerald-200">Alert Channels</h2>
                   <div className="mt-3 grid gap-3">
                     {[
                       ["Email digest", "Enabled"],
@@ -219,15 +219,15 @@ export function SupplierNotificationsPage({ theme, onToggleTheme }) {
                       ["Payment updates", "Daily"],
                     ].map(([label, value]) => (
                       <div key={label} className="flex justify-between gap-4 rounded-md bg-[#f4f0e8] p-3 dark:bg-[#202b28]">
-                        <span className="font-semibold text-[#4d5651] dark:text-stone-300">{label}</span>
-                        <strong className="text-[#115745] dark:text-emerald-200">{value}</strong>
+                        <span className="font-semibold text-muted dark:text-stone-300">{label}</span>
+                        <strong className="text-forest dark:text-emerald-200">{value}</strong>
                       </div>
                     ))}
                   </div>
                 </article>
 
-                <article className="rounded-lg border border-[#cbd2cd] bg-[#e9e5dc] p-4 shadow-sm dark:border-white/10 dark:bg-[#202b28]">
-                  <h2 className="mb-5 font-extrabold uppercase text-[#39433f] dark:text-stone-100">Response SLA</h2>
+                <article className="rounded-lg border border-line bg-[#e9e5dc] p-4 shadow-sm dark:border-white/10 dark:bg-[#202b28]">
+                  <h2 className="mb-5 font-extrabold uppercase text-slate-700 dark:text-stone-100">Response SLA</h2>
                   <SupplierProgress label="Critical alerts" value="18 min avg" percent="72%" />
                   <SupplierProgress label="PO reviews" value="2.4 hrs avg" percent="54%" />
                   <SupplierProgress label="Compliance tasks" value="1 day avg" percent="42%" />
@@ -243,14 +243,14 @@ export function SupplierNotificationsPage({ theme, onToggleTheme }) {
 
 export function NotificationStat({ icon: Icon, label, value, warning = false }) {
   return (
-    <article className="rounded-lg border border-[#cbd2cd] bg-white p-4 shadow-sm dark:border-white/10 dark:bg-[#18211f]">
+    <article className="rounded-lg border border-line bg-white p-4 shadow-sm dark:border-white/10 dark:bg-[#18211f]">
       <div className="flex items-center gap-4">
-        <span className={`grid h-12 w-12 place-items-center rounded-full ${warning ? "bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-200" : "bg-emerald-100 text-[#115745] dark:bg-emerald-950/40 dark:text-emerald-200"}`}>
+        <span className={`grid h-12 w-12 place-items-center rounded-full ${warning ? "bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-200" : "bg-emerald-100 text-forest dark:bg-emerald-950/40 dark:text-emerald-200"}`}>
           <Icon className="h-6 w-6" />
         </span>
         <span>
-          <span className="block text-sm font-semibold text-[#68716c] dark:text-stone-400">{label}</span>
-          <strong className="text-3xl leading-tight text-[#202621] dark:text-stone-100">{value}</strong>
+          <span className="block text-sm font-semibold text-muted dark:text-stone-400">{label}</span>
+          <strong className="text-3xl leading-tight text-ink dark:text-stone-100">{value}</strong>
         </span>
       </div>
     </article>

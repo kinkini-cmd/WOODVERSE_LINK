@@ -291,7 +291,7 @@ export function LoginPage({ onAuthSuccess }) {
           {/* Registration / Error Alert Message */}
           {registrationMessage && (
             <div id="auth-form-message" role="alert" className="mt-4 flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50/90 p-3 text-xs text-amber-900 shadow-sm dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-200">
-              <Info className="h-4 w-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
+              <Info className="h-4 w-4 shrink-0 mt-0.5 text-amber-800 dark:text-amber-400" />
               <p className="font-semibold leading-relaxed">{registrationMessage}</p>
             </div>
           )}
@@ -526,7 +526,7 @@ export function LoginPage({ onAuthSuccess }) {
           {/* Discrete Demo Quick-Fill Bar */}
           {!isRegister && (
             <div className="mt-6 rounded-xl border border-slate-200/80 bg-slate-50/80 p-3 dark:border-stone-800 dark:bg-stone-900/40">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-stone-500">
+              <p className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-stone-500">
                 Quick Demo Fill
               </p>
               <div className="mt-2 flex flex-wrap gap-1.5">
@@ -579,7 +579,7 @@ export function AuthShell({ children }) {
               </p>
             </div>
             <div className="rounded-xl bg-[#164f40] px-3.5 py-2.5 text-center font-extrabold text-white shadow-sm dark:bg-[#206f5c]">
-              <span className="block text-[10px] uppercase tracking-wider text-emerald-200">LKR</span>
+              <span className="block text-xs uppercase tracking-wider text-emerald-200">LKR</span>
               <strong className="text-xl leading-none">185k</strong>
             </div>
           </article>

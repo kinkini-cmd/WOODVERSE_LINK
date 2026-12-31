@@ -126,15 +126,15 @@ export function VendorSuppliersPage() {
           <div className="mx-auto grid w-full max-w-[1480px] gap-4 px-5 py-6 sm:px-8 lg:px-10">
             <section className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-end">
               <div>
-                <p className="text-sm font-extrabold uppercase tracking-[0.18em] text-[#115745]">Vendor Portal</p>
-                <h1 className="mt-2 text-3xl font-semibold leading-tight text-[#202621]">Suppliers</h1>
-                <p className="mt-2 max-w-3xl text-sm leading-relaxed text-[#66716b]">
+                <p className="text-sm font-extrabold uppercase tracking-[0.18em] text-forest">Vendor Portal</p>
+                <h1 className="mt-2 text-3xl font-semibold leading-tight text-ink">Suppliers</h1>
+                <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted">
                   Review supplier stock, create material requests, and connect manufacturing work orders with raw material supply.
                 </p>
               </div>
             </section>
 
-            <div className="rounded-lg border border-[#cbd7cf] bg-white px-4 py-3 text-sm font-semibold text-[#115745] shadow-sm">{notice}</div>
+            <div className="rounded-lg border border-[#cbd7cf] bg-white px-4 py-3 text-sm font-semibold text-forest shadow-sm">{notice}</div>
 
             <section className="grid gap-4 md:grid-cols-3">
               <ProductStat icon={Building2} label="Connected Suppliers" value={String(vendorSupplierDirectory.length).padStart(2, "0")} />
@@ -144,26 +144,26 @@ export function VendorSuppliersPage() {
 
             <section className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_420px]">
               <div className="grid gap-4">
-                <section className="rounded-xl border border-[#c2cac5] bg-white p-3 shadow-sm sm:p-4">
+                <section className="rounded-xl border border-line bg-white p-3 shadow-sm sm:p-4">
                   <div className="mb-5">
-                    <h2 className="text-xl font-semibold text-[#202621]">Supplier Directory</h2>
-                    <p className="mt-1 text-sm text-[#66716b]">Approved material partners available to vendor production teams.</p>
+                    <h2 className="text-xl font-semibold text-ink">Supplier Directory</h2>
+                    <p className="mt-1 text-sm text-muted">Approved material partners available to vendor production teams.</p>
                   </div>
                   <div className="grid gap-4">
                     {vendorSupplierDirectory.map((supplier) => {
                       const selected = supplier.id === supplierId;
                       return (
-                      <article key={supplier.id} className={`grid gap-4 rounded-lg border p-4 lg:grid-cols-[1fr_auto] lg:items-center ${selected ? "border-[#115745] bg-[#f3faf4] shadow-sm" : "border-[#d9d5cd] bg-[#fbfaf6]"}`}>
+                      <article key={supplier.id} className={`grid gap-4 rounded-lg border p-4 lg:grid-cols-[1fr_auto] lg:items-center ${selected ? "border-forest bg-[#f3faf4] shadow-sm" : "border-[#d9d5cd] bg-[#fbfaf6]"}`}>
                         <div>
                           <div className="flex flex-wrap items-center gap-3">
-                            <strong className="text-[#202621]">{supplier.name}</strong>
-                            <span className="rounded-full bg-[#eef4ef] px-2.5 py-1 text-xs font-extrabold uppercase text-[#115745]">{supplier.status}</span>
-                            {selected && <span className="rounded-full bg-[#115745] px-2.5 py-1 text-xs font-extrabold uppercase text-white">Selected</span>}
+                            <strong className="text-ink">{supplier.name}</strong>
+                            <span className="rounded-full bg-[#eef4ef] px-2.5 py-1 text-xs font-extrabold uppercase text-forest">{supplier.status}</span>
+                            {selected && <span className="rounded-full bg-forest px-2.5 py-1 text-xs font-extrabold uppercase text-white">Selected</span>}
                           </div>
-                          <p className="mt-2 text-sm leading-relaxed text-[#66716b]">{supplier.material} - {supplier.location} - lead time {supplier.leadTime}</p>
-                          <p className="mt-2 text-xs font-bold uppercase text-[#66716b]">Rating {supplier.rating} / Contact {supplier.contact}</p>
+                          <p className="mt-2 text-sm leading-relaxed text-muted">{supplier.material} - {supplier.location} - lead time {supplier.leadTime}</p>
+                          <p className="mt-2 text-xs font-bold uppercase text-muted">Rating {supplier.rating} / Contact {supplier.contact}</p>
                         </div>
-                        <button onClick={() => selectSupplier(supplier)} className={`min-h-9 rounded-lg px-4 text-sm font-extrabold ${selected ? "bg-[#d9ecd8] text-[#115745]" : "bg-[#115745] text-white"}`}>
+                        <button onClick={() => selectSupplier(supplier)} className={`min-h-9 rounded-lg px-4 text-sm font-extrabold ${selected ? "bg-[#d9ecd8] text-forest" : "bg-forest text-white"}`}>
                           {selected ? "Selected" : "Select"}
                         </button>
                       </article>
@@ -172,23 +172,23 @@ export function VendorSuppliersPage() {
                   </div>
                 </section>
 
-                <section className="rounded-xl border border-[#c2cac5] bg-white p-3 shadow-sm sm:p-4">
+                <section className="rounded-xl border border-line bg-white p-3 shadow-sm sm:p-4">
                   <div className="mb-5">
-                    <h2 className="text-xl font-semibold text-[#202621]">Material Requests</h2>
-                    <p className="mt-1 text-sm text-[#66716b]">Track requests sent from vendor manufacturing needs to suppliers.</p>
+                    <h2 className="text-xl font-semibold text-ink">Material Requests</h2>
+                    <p className="mt-1 text-sm text-muted">Track requests sent from vendor manufacturing needs to suppliers.</p>
                   </div>
                   <div className="grid gap-3">
                     {requests.map((request) => (
                       <article key={request.id} className="grid gap-3 rounded-lg border border-[#d9d5cd] bg-[#fbfaf6] p-4 md:grid-cols-[1fr_1fr_auto] md:items-center">
                         <div>
-                          <strong className="text-[#202621]">{request.id} - {request.material}</strong>
-                          <p className="mt-1 text-sm text-[#66716b]">{request.quantity} from {request.supplier}</p>
+                          <strong className="text-ink">{request.id} - {request.material}</strong>
+                          <p className="mt-1 text-sm text-muted">{request.quantity} from {request.supplier}</p>
                         </div>
                         <div className="text-sm">
-                          <span className="block font-bold text-[#202621]">{request.linkedWork}</span>
-                          <span className="text-[#66716b]">Due {request.dueDate}</span>
+                          <span className="block font-bold text-ink">{request.linkedWork}</span>
+                          <span className="text-muted">Due {request.dueDate}</span>
                         </div>
-                        <select value={request.status} onChange={(event) => updateRequestStatus(request, event.target.value)} className="min-h-9 rounded-lg border border-[#c4cbc7] bg-white px-3 text-sm font-extrabold outline-none">
+                        <select aria-label="Request status" value={request.status} onChange={(event) => updateRequestStatus(request, event.target.value)} className="min-h-9 rounded-lg border border-line bg-white px-3 text-sm font-extrabold outline-none">
                           <option>Requested</option>
                           <option>Supplier Confirmed</option>
                           <option>In Transit</option>
@@ -201,11 +201,11 @@ export function VendorSuppliersPage() {
               </div>
 
               <aside className="grid content-start gap-4">
-                <section ref={requestFormRef} className="rounded-xl border border-[#c2cac5] bg-white p-3 shadow-sm sm:p-4">
-                  <h2 className="text-xl font-semibold text-[#202621]">Create Material Request</h2>
-                  <p className="mt-1 text-sm text-[#66716b]">Selected supplier: <strong className="text-[#115745]">{preferredSupplier.name}</strong></p>
+                <section ref={requestFormRef} className="rounded-xl border border-line bg-white p-3 shadow-sm sm:p-4">
+                  <h2 className="text-xl font-semibold text-ink">Create Material Request</h2>
+                  <p className="mt-1 text-sm text-muted">Selected supplier: <strong className="text-forest">{preferredSupplier.name}</strong></p>
                   <form onSubmit={createMaterialRequest} className="mt-3 grid gap-4">
-                    <label className="grid gap-2 text-sm font-bold text-[#3d4541]">
+                    <label className="grid gap-2 text-sm font-bold text-slate-700">
                       Supplier
                       <select
                         value={supplierId}
@@ -213,7 +213,7 @@ export function VendorSuppliersPage() {
                           const supplier = vendorSupplierDirectory.find((item) => item.id === event.target.value);
                           if (supplier) selectSupplier(supplier);
                         }}
-                        className="min-h-9 rounded-lg border border-[#c4cbc7] bg-white px-3 font-semibold outline-none transition focus:border-[#115745]"
+                        className="min-h-9 rounded-lg border border-line bg-white px-3 font-semibold outline-none transition focus:border-forest"
                       >
                         {vendorSupplierDirectory.map((supplier) => (
                           <option key={supplier.id} value={supplier.id}>{supplier.name}</option>
@@ -223,16 +223,16 @@ export function VendorSuppliersPage() {
                     <SettingsSelect label="Material" value={material} options={supplierMaterialStock.map((item) => item.material)} onChange={setMaterial} />
                     <SettingsInput label="Quantity" value={quantity} onChange={setQuantity} />
                     <SettingsInput label="Linked Work Order" value={linkedWork} onChange={setLinkedWork} />
-                    <button type="submit" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#115745] px-4 text-sm font-extrabold text-white">
+                    <button type="submit" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-forest px-4 text-sm font-extrabold text-white">
                       <Send className="h-4 w-4" />
                       Send Request
                     </button>
                   </form>
                 </section>
 
-                <section className="rounded-xl border border-[#c2cac5] bg-white p-3 shadow-sm sm:p-4">
-                  <h2 className="text-xl font-semibold text-[#202621]">Material Stock Watch</h2>
-                  <p className="mt-1 text-sm leading-relaxed text-[#66716b]">Use this to decide whether production can start or a supplier request is needed.</p>
+                <section className="rounded-xl border border-line bg-white p-3 shadow-sm sm:p-4">
+                  <h2 className="text-xl font-semibold text-ink">Material Stock Watch</h2>
+                  <p className="mt-1 text-sm leading-relaxed text-muted">Use this to decide whether production can start or a supplier request is needed.</p>
                   <div className="mt-4 grid gap-3">
                     {supplierMaterialStock.map((item) => {
                       const decision = getMaterialStockDecision(item);
@@ -240,25 +240,25 @@ export function VendorSuppliersPage() {
                         <article key={item.material} className="rounded-lg border border-[#d9d5cd] bg-[#f8f4ec] p-4 text-sm">
                           <div className="flex flex-wrap items-start justify-between gap-3">
                             <div>
-                              <strong className="block text-base text-[#202621]">{item.material}</strong>
-                              <span className="mt-1 block text-[#66716b]">Current stock: {item.available} {item.unit}</span>
+                              <strong className="block text-base text-ink">{item.material}</strong>
+                              <span className="mt-1 block text-muted">Current stock: {item.available} {item.unit}</span>
                             </div>
                             <span className={`rounded-full px-2.5 py-1 text-xs font-extrabold uppercase ${decision.tone}`}>{decision.label}</span>
                           </div>
                           <div className="mt-3 grid grid-cols-2 gap-2">
                             <div className="rounded-md bg-white px-3 py-2">
-                              <span className="block text-xs font-extrabold uppercase text-[#66716b]">Reorder Point</span>
-                              <strong className="text-[#202621]">{decision.reorderPoint} {item.unit}</strong>
+                              <span className="block text-xs font-extrabold uppercase text-muted">Reorder Point</span>
+                              <strong className="text-ink">{decision.reorderPoint} {item.unit}</strong>
                             </div>
                             <div className="rounded-md bg-white px-3 py-2">
-                              <span className="block text-xs font-extrabold uppercase text-[#66716b]">Covers</span>
-                              <strong className="text-[#202621]">{decision.coverage}</strong>
+                              <span className="block text-xs font-extrabold uppercase text-muted">Covers</span>
+                              <strong className="text-ink">{decision.coverage}</strong>
                             </div>
                           </div>
-                          <p className="mt-3 leading-relaxed text-[#4d5651]">{decision.message}</p>
+                          <p className="mt-3 leading-relaxed text-muted">{decision.message}</p>
                           <button
                             onClick={() => prepareMaterialRequest(item)}
-                            className={`mt-3 inline-flex min-h-9 w-full items-center justify-center gap-2 rounded-lg px-3 text-sm font-extrabold ${decision.actionNeeded ? "bg-[#115745] text-white" : "border border-[#115745] bg-white text-[#115745]"}`}
+                            className={`mt-3 inline-flex min-h-9 w-full items-center justify-center gap-2 rounded-lg px-3 text-sm font-extrabold ${decision.actionNeeded ? "bg-forest text-white" : "border border-forest bg-white text-forest"}`}
                           >
                             <Send className="h-4 w-4" />
                             {decision.actionLabel} {decision.requestQuantity}

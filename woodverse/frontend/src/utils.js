@@ -119,6 +119,8 @@ function decodeJwt(token) {
   }
 }
 
+export const SERVER_ERROR_MESSAGE = "Something went wrong on our side. Please try again in a moment.";
+
 export async function apiRequest(path, options = {}) {
   const baseUrl = import.meta.env.VITE_API_URL || "";
   const isFormData = options.body instanceof FormData;
@@ -144,6 +146,11 @@ export async function apiRequest(path, options = {}) {
     if (response.status === 401) {
       clearAuth();
       window.dispatchEvent(new CustomEvent("woodverse:unauthorized"));
+    }
+    // Server faults describe our infrastructure, not anything the visitor can act on.
+    if (response.status >= 500) {
+      console.error(`[api] ${path} failed with ${response.status}: ${message}`);
+      message = SERVER_ERROR_MESSAGE;
     }
     throw new Error(message);
   }

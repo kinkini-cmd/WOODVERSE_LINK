@@ -84,7 +84,7 @@ export function getMaterialStockDecision(item) {
   if (item.available <= reorderPoint) {
     return {
       label: "Low Stock",
-      tone: "bg-[#fff0cd] text-[#8b5633]",
+      tone: "bg-[#fff0cd] text-brand-700",
       reorderPoint,
       coverage: `${Math.floor(item.available / 2)} small jobs`,
       requestQuantity,
@@ -97,7 +97,7 @@ export function getMaterialStockDecision(item) {
   const topUpQuantity = `${reorderPoint} ${item.unit}`;
   return {
     label: "Ready",
-    tone: "bg-[#d9ecd8] text-[#115745]",
+    tone: "bg-[#d9ecd8] text-forest",
     reorderPoint,
     coverage: `${Math.floor(item.available / 2)} small jobs`,
     requestQuantity: topUpQuantity,

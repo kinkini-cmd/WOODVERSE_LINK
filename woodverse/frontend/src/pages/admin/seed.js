@@ -12,6 +12,7 @@ import {
   Users,
   WalletCards,
 } from "lucide-react";
+import { sampleDate } from "../../lib/sampleDates.js";
 
 // The third entry is the URL slug for the section, so every admin page is a real
 // address that can be linked to, bookmarked, and reached with the back button.
@@ -34,19 +35,20 @@ export const adminHeaderSections = [
   ["Admin Profile", "/admin/profile"],
 ];
 
+// Each card reads its value from the /api/admin/metrics response by key.
 export const metricCards = [
-  { icon: Users, label: "Total Customers", value: "2,450", trend: "+12%", color: "border-l-[#104d3f] bg-[#e9f2ed] text-[#104d3f]" },
-  { icon: Store, label: "Total Vendors", value: "184", trend: "+5%", color: "border-l-[#9b653d] bg-[#f3e8dc] text-[#8b5633]" },
-  { icon: Truck, label: "Total Suppliers", value: "42", trend: "Steady", color: "border-l-[#51644d] bg-[#e8ede4] text-[#51644d]" },
-  { icon: Boxes, label: "Total Products", value: "1,240", trend: "+42", color: "border-l-[#3c72a0] bg-[#e8f0f8] text-[#3c72a0]" },
-  { icon: ShoppingCart, label: "Total Orders", value: "5,670", trend: "-2%", color: "border-l-[#f0a12f] bg-[#fff0d6] text-[#d07613]" },
-  { icon: WalletCards, label: "Total Sales", value: "LKR 12.4M", trend: "+18%", color: "border-l-[#2f7d56] bg-[#e5f2e8] text-[#2f7d56]" },
+  { icon: Users, key: "customers", label: "Total Customers" },
+  { icon: Store, key: "activeVendors", label: "Active Vendors" },
+  { icon: Truck, key: "suppliers", label: "Total Suppliers" },
+  { icon: Boxes, key: "totalProducts", label: "Total Products" },
+  { icon: ShoppingCart, key: "totalOrders", label: "Total Orders" },
+  { icon: WalletCards, key: "totalRevenue", label: "Total Sales", currency: true },
 ];
 
 export const approvalSeed = [
-  { id: "APR-1048", initials: "DW", name: "Demo Woodworks", email: "vendor1@woodverse.example", type: "Vendor", requested: "Oct 24, 10:45 AM", status: "Pending" },
-  { id: "APR-1047", initials: "DL", name: "Demo Loggers Ltd", email: "supplier1@woodverse.example", type: "Supplier", requested: "Oct 23, 04:20 PM", status: "Review" },
-  { id: "APR-1046", initials: "DF", name: "Demo Furnishings", email: "vendor2@woodverse.example", type: "Vendor", requested: "Oct 23, 11:10 AM", status: "Pending" },
+  { id: "APR-1048", initials: "DW", name: "Demo Woodworks", email: "vendor1@woodverse.example", type: "Vendor", requested: sampleDate(-1, { time: "10:45 AM" }), status: "Pending" },
+  { id: "APR-1047", initials: "DL", name: "Demo Loggers Ltd", email: "supplier1@woodverse.example", type: "Supplier", requested: sampleDate(-2, { time: "04:20 PM" }), status: "Review" },
+  { id: "APR-1046", initials: "DF", name: "Demo Furnishings", email: "vendor2@woodverse.example", type: "Vendor", requested: sampleDate(-2, { time: "11:10 AM" }), status: "Pending" },
 ];
 
 export const customerSeed = [
@@ -134,16 +136,8 @@ export const adminProfileSeed = {
 };
 
 export const activitySeed = [
-  { icon: Users, title: "New Vendor Registration: Demo Woodworks 2", detail: "Verification pending documents.", time: "12 mins ago", tone: "text-[#104d3f]" },
+  { icon: Users, title: "New Vendor Registration: Demo Woodworks 2", detail: "Verification pending documents.", time: "12 mins ago", tone: "text-forest" },
   { icon: CheckCircle2, title: "Product Approved: Teak Dining Table", detail: "Published to Marketplace by Vendor #1092.", time: "45 mins ago", tone: "text-[#2f7d56]" },
-  { icon: ShoppingCart, title: "Order #ORD-5524 Completed", detail: "LKR 45,000 processed for delivery.", time: "2 hours ago", tone: "text-[#8b5633]" },
-  { icon: AlertTriangle, title: "High Refund Request", detail: "Vendor 'Luxury Lofts' flagged for quality issues.", time: "5 hours ago", tone: "text-[#d24b53]" },
-];
-
-export const provinceSales = [
-  ["Western", 72],
-  ["Central", 48],
-  ["Southern", 88],
-  ["Northern", 18],
-  ["Eastern", 54],
+  { icon: ShoppingCart, title: "Order #ORD-5524 Completed", detail: "LKR 45,000 processed for delivery.", time: "2 hours ago", tone: "text-brand-700" },
+  { icon: AlertTriangle, title: "High Refund Request", detail: "Vendor 'Luxury Lofts' flagged for quality issues.", time: "5 hours ago", tone: "text-red-700" },
 ];

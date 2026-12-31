@@ -136,14 +136,14 @@ export function VendorHelpCenterPage() {
 
           <div className="mx-auto grid w-full max-w-[1280px] gap-4 px-5 py-6 sm:px-8 lg:px-10">
             <section className="grid gap-3">
-              <p className="text-sm font-extrabold uppercase tracking-[0.18em] text-[#115745]">Vendor Portal</p>
-              <h1 className="text-3xl font-semibold leading-tight text-[#202621]">Help Center</h1>
-              <p className="max-w-3xl text-sm leading-relaxed text-[#66716b]">
+              <p className="text-sm font-extrabold uppercase tracking-[0.18em] text-forest">Vendor Portal</p>
+              <h1 className="text-3xl font-semibold leading-tight text-ink">Help Center</h1>
+              <p className="max-w-3xl text-sm leading-relaxed text-muted">
                 Find vendor guidance, contact support, and send support tickets to the WoodVerse admin team.
               </p>
             </section>
 
-            <div className="rounded-lg border border-[#cbd7cf] bg-white px-4 py-3 text-sm font-semibold text-[#115745] shadow-sm">
+            <div className="rounded-lg border border-[#cbd7cf] bg-white px-4 py-3 text-sm font-semibold text-forest shadow-sm">
               {notice}
             </div>
 
@@ -159,10 +159,10 @@ export function VendorHelpCenterPage() {
                   <div className="grid gap-4 md:grid-cols-2">
                     {helpTopics.map((topic) => (
                       <article key={topic.title} className="rounded-lg border border-[#d9d5cd] bg-[#fbfaf6] p-4">
-                        <topic.icon className="h-5 w-5 text-[#115745]" />
-                        <h3 className="mt-3 font-semibold text-[#202621]">{topic.title}</h3>
-                        <p className="mt-2 text-sm leading-relaxed text-[#66716b]">{topic.detail}</p>
-                        <button type="button" onClick={() => selectHelpTopic(topic)} className="mt-4 min-h-9 rounded-lg bg-[#eef4ef] px-4 text-sm font-extrabold text-[#115745]">
+                        <topic.icon className="h-5 w-5 text-forest" />
+                        <h3 className="mt-3 font-semibold text-ink">{topic.title}</h3>
+                        <p className="mt-2 text-sm leading-relaxed text-muted">{topic.detail}</p>
+                        <button type="button" onClick={() => selectHelpTopic(topic)} className="mt-4 min-h-9 rounded-lg bg-[#eef4ef] px-4 text-sm font-extrabold text-forest">
                           Select Topic
                         </button>
                       </article>
@@ -171,18 +171,18 @@ export function VendorHelpCenterPage() {
                 </SettingsPanel>
 
                 <SettingsPanel icon={HelpCircle} title="FAQ" detail="Search quick answers before creating a support ticket.">
-                  <label className="mb-4 flex min-h-11 items-center rounded-lg border border-[#c4cbc7] bg-white px-3 text-[#747a76]">
+                  <label className="mb-4 flex min-h-11 items-center rounded-lg border border-line bg-white px-3 text-[#747a76]">
                     <Search className="h-4 w-4 shrink-0" />
                     <input value={query} onChange={(event) => setQuery(event.target.value)} className="min-w-0 flex-1 bg-transparent px-3 text-sm font-semibold outline-none" placeholder="Search help..." />
                   </label>
                   <div className="grid gap-3">
                     {filteredFaqs.map((faq) => (
                       <article key={faq.question} className="rounded-lg border border-[#d9d5cd] bg-[#fbfaf6] p-4">
-                        <h3 className="font-semibold text-[#202621]">{faq.question}</h3>
-                        <p className="mt-2 text-sm leading-relaxed text-[#66716b]">{faq.answer}</p>
+                        <h3 className="font-semibold text-ink">{faq.question}</h3>
+                        <p className="mt-2 text-sm leading-relaxed text-muted">{faq.answer}</p>
                       </article>
                     ))}
-                    {filteredFaqs.length === 0 && <p className="rounded-lg bg-[#f8f4ec] p-4 text-sm font-semibold text-[#66716b]">No FAQ results found.</p>}
+                    {filteredFaqs.length === 0 && <p className="rounded-lg bg-[#f8f4ec] p-4 text-sm font-semibold text-muted">No FAQ results found.</p>}
                   </div>
                 </SettingsPanel>
               </div>
@@ -195,11 +195,11 @@ export function VendorHelpCenterPage() {
                       <SettingsSelect label="Type" value={ticketForm.type} options={["Technical", "Orders", "Suppliers", "Payments", "Account"]} onChange={(value) => updateTicket("type", value)} />
                       <SettingsSelect label="Priority" value={ticketForm.priority} options={["Low", "Medium", "High", "Urgent"]} onChange={(value) => updateTicket("priority", value)} />
                     </div>
-                    <label className="grid gap-2 text-sm font-bold text-[#3d4541]">
+                    <label className="grid gap-2 text-sm font-bold text-slate-700">
                       Message
-                      <textarea value={ticketForm.message} onChange={(event) => updateTicket("message", event.target.value)} rows={5} className="rounded-lg border border-[#c4cbc7] bg-white px-3 py-2 font-semibold outline-none transition focus:border-[#115745]" />
+                      <textarea value={ticketForm.message} onChange={(event) => updateTicket("message", event.target.value)} rows={5} className="rounded-lg border border-line bg-white px-3 py-2 font-semibold outline-none transition focus:border-forest" />
                     </label>
-                    <button type="submit" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#115745] px-4 text-sm font-extrabold text-white">
+                    <button type="submit" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-forest px-4 text-sm font-extrabold text-white">
                       <Send className="h-4 w-4" />
                       Send To Admin
                     </button>
@@ -211,16 +211,16 @@ export function VendorHelpCenterPage() {
                     {tickets.map((ticket) => (
                       <article key={ticket.id} className="rounded-lg border border-[#d9d5cd] bg-[#fbfaf6] p-4">
                         <div className="flex items-center justify-between gap-3">
-                          <strong className="text-[#202621]">{ticket.id}</strong>
-                          <span className="rounded-full bg-[#eef4ef] px-2.5 py-1 text-xs font-extrabold uppercase text-[#115745]">{ticket.status}</span>
+                          <strong className="text-ink">{ticket.id}</strong>
+                          <span className="rounded-full bg-[#eef4ef] px-2.5 py-1 text-xs font-extrabold uppercase text-forest">{ticket.status}</span>
                         </div>
-                        <p className="mt-2 text-sm font-semibold text-[#3d4541]">{ticket.subject}</p>
-                        <p className="mt-2 text-xs font-bold uppercase text-[#66716b]">{ticket.type} - {ticket.priority || "Medium"} - {ticket.time}</p>
-                        {ticket.message && <p className="mt-2 text-sm leading-relaxed text-[#66716b]">{ticket.message}</p>}
+                        <p className="mt-2 text-sm font-semibold text-slate-700">{ticket.subject}</p>
+                        <p className="mt-2 text-xs font-bold uppercase text-muted">{ticket.type} - {ticket.priority || "Medium"} - {ticket.time}</p>
+                        {ticket.message && <p className="mt-2 text-sm leading-relaxed text-muted">{ticket.message}</p>}
                         <div className="mt-3 flex flex-wrap gap-2">
-                          <button type="button" onClick={() => updateTicketStatus(ticket.id, "In Review")} className="min-h-9 rounded-lg border border-[#c4cbc7] bg-white px-3 text-xs font-extrabold text-[#3d4541]">Review</button>
-                          <button type="button" onClick={() => updateTicketStatus(ticket.id, "Resolved")} className="min-h-9 rounded-lg bg-[#d9ecd8] px-3 text-xs font-extrabold text-[#115745]">Resolve</button>
-                          <button type="button" onClick={() => updateTicketStatus(ticket.id, "Open")} className="min-h-9 rounded-lg bg-[#e9e4dc] px-3 text-xs font-extrabold text-[#3d4541]">Reopen</button>
+                          <button type="button" onClick={() => updateTicketStatus(ticket.id, "In Review")} className="min-h-9 rounded-lg border border-line bg-white px-3 text-xs font-extrabold text-slate-700">Review</button>
+                          <button type="button" onClick={() => updateTicketStatus(ticket.id, "Resolved")} className="min-h-9 rounded-lg bg-[#d9ecd8] px-3 text-xs font-extrabold text-forest">Resolve</button>
+                          <button type="button" onClick={() => updateTicketStatus(ticket.id, "Open")} className="min-h-9 rounded-lg bg-[#e9e4dc] px-3 text-xs font-extrabold text-slate-700">Reopen</button>
                         </div>
                       </article>
                     ))}
@@ -241,13 +241,13 @@ export function VendorHelpCenterPage() {
 
 export function HelpContactCard({ icon: Icon, title, detail, action, onClick }) {
   return (
-    <article className="rounded-xl border border-[#c2cac5] bg-white p-3 shadow-sm">
-      <span className="grid h-11 w-11 place-items-center rounded-lg bg-[#eef4ef] text-[#115745]">
+    <article className="rounded-xl border border-line bg-white p-3 shadow-sm">
+      <span className="grid h-11 w-11 place-items-center rounded-lg bg-[#eef4ef] text-forest">
         <Icon className="h-5 w-5" />
       </span>
-      <h2 className="mt-4 text-lg font-semibold text-[#202621]">{title}</h2>
-      <p className="mt-2 min-h-[44px] text-sm leading-relaxed text-[#66716b]">{detail}</p>
-      <button onClick={onClick} className="mt-4 min-h-9 rounded-lg bg-[#115745] px-4 text-sm font-extrabold text-white">
+      <h2 className="mt-4 text-lg font-semibold text-ink">{title}</h2>
+      <p className="mt-2 min-h-[44px] text-sm leading-relaxed text-muted">{detail}</p>
+      <button onClick={onClick} className="mt-4 min-h-9 rounded-lg bg-forest px-4 text-sm font-extrabold text-white">
         {action}
       </button>
     </article>
@@ -277,19 +277,19 @@ export function SupportChatModal({ onClose, onCreateTicket }) {
       <div className="grid max-h-[calc(90vh-86px)] gap-4 overflow-y-auto px-5 py-5 sm:px-6">
         <div className="grid gap-3 rounded-lg border border-[#d9d5cd] bg-[#fbfaf6] p-4">
           {messages.map((item, index) => (
-            <div key={`${item.sender}-${index}`} className={`max-w-[85%] rounded-lg px-4 py-3 text-sm ${item.sender === "You" ? "ml-auto bg-[#115745] text-white" : "bg-white text-[#3d4541]"}`}>
+            <div key={`${item.sender}-${index}`} className={`max-w-[85%] rounded-lg px-4 py-3 text-sm ${item.sender === "You" ? "ml-auto bg-forest text-white" : "bg-white text-slate-700"}`}>
               <strong className="block text-xs uppercase opacity-75">{item.sender}</strong>
               <span className="mt-1 block leading-relaxed">{item.text}</span>
             </div>
           ))}
         </div>
         <form onSubmit={sendMessage} className="grid gap-3">
-          <textarea value={message} onChange={(event) => setMessage(event.target.value)} rows={3} className="rounded-lg border border-[#c4cbc7] bg-white px-3 py-2 text-sm font-semibold outline-none transition focus:border-[#115745]" />
+          <textarea value={message} onChange={(event) => setMessage(event.target.value)} rows={3} className="rounded-lg border border-line bg-white px-3 py-2 text-sm font-semibold outline-none transition focus:border-forest" />
           <div className="flex flex-wrap justify-end gap-3">
-            <button type="button" onClick={() => onCreateTicket("Live chat transcript with admin support")} className="min-h-9 rounded-lg border border-[#c4cbc7] bg-white px-4 text-sm font-extrabold text-[#3d4541]">
+            <button type="button" onClick={() => onCreateTicket("Live chat transcript with admin support")} className="min-h-9 rounded-lg border border-line bg-white px-4 text-sm font-extrabold text-slate-700">
               Save As Ticket
             </button>
-            <button type="submit" className="inline-flex min-h-9 items-center justify-center gap-2 rounded-lg bg-[#115745] px-4 text-sm font-extrabold text-white">
+            <button type="submit" className="inline-flex min-h-9 items-center justify-center gap-2 rounded-lg bg-forest px-4 text-sm font-extrabold text-white">
               <Send className="h-4 w-4" />
               Send Message
             </button>
@@ -318,13 +318,13 @@ export function EmailAdminModal({ onClose, onSubmit }) {
       <form onSubmit={submitEmail} className="grid gap-4 px-5 py-5 sm:px-6">
         <SettingsInput label="Subject" value={form.subject} onChange={(value) => updateField("subject", value)} />
         <SettingsSelect label="Category" value={form.category} options={["Technical", "Orders", "Suppliers", "Payments", "Account"]} onChange={(value) => updateField("category", value)} />
-        <label className="grid gap-2 text-sm font-bold text-[#3d4541]">
+        <label className="grid gap-2 text-sm font-bold text-slate-700">
           Message
-          <textarea value={form.message} onChange={(event) => updateField("message", event.target.value)} rows={5} className="rounded-lg border border-[#c4cbc7] bg-white px-3 py-2 font-semibold outline-none transition focus:border-[#115745]" />
+          <textarea value={form.message} onChange={(event) => updateField("message", event.target.value)} rows={5} className="rounded-lg border border-line bg-white px-3 py-2 font-semibold outline-none transition focus:border-forest" />
         </label>
         <div className="flex flex-wrap justify-end gap-3 border-t border-[#d9d5cd] pt-4">
-          <button type="button" onClick={onClose} className="min-h-9 rounded-lg border border-[#c4cbc7] bg-white px-4 text-sm font-extrabold text-[#3d4541]">Cancel</button>
-          <button type="submit" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#115745] px-4 text-sm font-extrabold text-white">
+          <button type="button" onClick={onClose} className="min-h-9 rounded-lg border border-line bg-white px-4 text-sm font-extrabold text-slate-700">Cancel</button>
+          <button type="submit" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-forest px-4 text-sm font-extrabold text-white">
             <Mail className="h-4 w-4" />
             Send Email
           </button>
@@ -354,8 +354,8 @@ export function RequestCallModal({ onClose, onSubmit }) {
         <SettingsSelect label="Topic" value={form.topic} options={["Notification setup", "Order support", "Supplier issue", "Payment issue", "Account access"]} onChange={(value) => updateField("topic", value)} />
         <SettingsSelect label="Preferred Time" value={form.preferredTime} options={["Today 3:00 PM - 5:00 PM", "Tomorrow 9:00 AM - 11:00 AM", "Tomorrow 2:00 PM - 4:00 PM"]} onChange={(value) => updateField("preferredTime", value)} />
         <div className="flex flex-wrap justify-end gap-3 border-t border-[#d9d5cd] pt-4">
-          <button type="button" onClick={onClose} className="min-h-9 rounded-lg border border-[#c4cbc7] bg-white px-4 text-sm font-extrabold text-[#3d4541]">Cancel</button>
-          <button type="submit" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#115745] px-4 text-sm font-extrabold text-white">
+          <button type="button" onClick={onClose} className="min-h-9 rounded-lg border border-line bg-white px-4 text-sm font-extrabold text-slate-700">Cancel</button>
+          <button type="submit" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-forest px-4 text-sm font-extrabold text-white">
             <PhoneCall className="h-4 w-4" />
             Schedule Call
           </button>

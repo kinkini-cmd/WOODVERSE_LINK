@@ -83,7 +83,7 @@ export function PricingSection() {
             }`}
           >
             {featured && (
-              <span className="absolute -top-2 left-4 rounded-full bg-brand-400 px-2 py-0.5 text-[10px] font-medium text-slate-900">
+              <span className="absolute -top-2 left-4 rounded-full bg-brand-400 px-2 py-0.5 text-xs font-medium text-slate-900">
                 Recommended
               </span>
             )}
