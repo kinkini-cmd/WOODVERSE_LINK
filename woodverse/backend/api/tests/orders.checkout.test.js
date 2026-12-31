@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, afterAll } from "vitest";
+import { describe, it, expect, beforeAll, beforeEach, afterAll } from "vitest";
 import jwt from "jsonwebtoken";
 import pg from "pg";
 import request from "node:http";
@@ -121,6 +121,11 @@ beforeAll(async () => {
   await startServer();
 });
 
+// Placing an order takes stock, so every test starts from the same shelf.
+beforeEach(async () => {
+  await pool.query("UPDATE products SET stock_quantity = 6 WHERE id = $1", [IN_STOCK_PRODUCT]);
+});
+
 afterAll(async () => {
   if (server) await new Promise((resolve) => server.close(resolve));
   await pool.end();
@@ -235,7 +240,7 @@ describe("POST /api/orders", () => {
       body: { items: [{ id: "00000000-0000-4000-8000-000000009999", quantity: 1 }] },
       token: customerToken(),
     });
-    expect(res.status).toBe(400);
+    expect(res.status).toBe(404);
   });
 
   it("merges duplicate lines instead of double counting them", async () => {
@@ -313,7 +318,7 @@ describe("GET /api/orders", () => {
   describe("PATCH /api/orders/:id/status", () => {
     it("allows the owning vendor to persist a status change", async () => {
       const order = await pool.query(
-        "INSERT INTO orders (customer_id, vendor_id, status, total_amount, requires_manufacturing, fulfillment_plan, shipping_address) VALUES ($1, $2, 'processing', 245000, false, '[]'::jsonb, '{}'::jsonb) RETURNING id",
+        "INSERT INTO orders (customer_id, vendor_id, status, total_amount, requires_manufacturing, fulfillment_plan, shipping_address) VALUES ($1, $2, 'shipped', 245000, false, '[]'::jsonb, '{}'::jsonb) RETURNING id",
         [CUSTOMER_A, VENDOR_ID]
       );
 

@@ -1,38 +1,73 @@
 import { Router } from "express";
-import { databaseConfigured, getPool, query } from "../db.js";
-import { authenticateToken, authorizeRoles } from "../middleware/auth.js";
+import { databaseConfigured, query, withTransaction } from "../db.js";
+import { authenticateToken, authorizeRoles, optionalAuth } from "../middleware/auth.js";
 import { asyncHandler } from "../utils/helpers.js";
-import { createUploadMiddleware } from "../middleware/upload.js";
+import { createRestockNotifications, emitRestockNotifications } from "../modules/restock.js";
+import { recordAudit } from "../utils/audit.js";
 import ProductDAO from "../dao/ProductDAO.js";
 
 export const productsRouter = Router();
 
+const PRODUCT_STATUSES = ["draft", "pending_review", "published", "archived"];
+
+/**
+ * Checks a requested status change. Vendors submit products for review; only an admin
+ * can publish. Returns an error message, or null when the change is allowed.
+ */
+function statusError(user, status, currentStatus) {
+  if (!PRODUCT_STATUSES.includes(status)) return `Status must be one of: ${PRODUCT_STATUSES.join(", ")}.`;
+  if (status === "published" && currentStatus !== "published" && user.role !== "admin") {
+    return "Only an admin can publish a product. Submit it for review instead.";
+  }
+  return null;
+}
+
+function amountError({ price, stockQuantity }) {
+  if (price !== undefined && (price === null || price === "" || !Number.isFinite(Number(price)) || Number(price) < 0)) {
+    return "Price must be zero or more.";
+  }
+  if (stockQuantity !== undefined && (!Number.isInteger(Number(stockQuantity)) || Number(stockQuantity) < 0)) {
+    return "Stock quantity must be a non-negative whole number.";
+  }
+  return null;
+}
+
 productsRouter.post("/api/products", authenticateToken, authorizeRoles("vendor", "admin"), asyncHandler(async (request, response) => {
   if (!databaseConfigured) return response.status(503).json({ error: "PostgreSQL is not configured." });
-  const { vendorId, name, description, category, material, price = 0, stockQuantity = 0, imageUrl } = request.body;
-  if (!vendorId || !name) return response.status(400).json({ error: "vendorId and name are required." });
+  const { name, description, category, material, price = 0, stockQuantity = 0, imageUrl, status = "draft" } = request.body;
+  let { vendorId } = request.body;
 
   if (request.user.role !== "admin") {
-    const vendorResult = await query("SELECT id, user_id FROM vendors WHERE id = $1", [vendorId]);
-    const vendor = vendorResult.rows[0];
-    if (!vendor || vendor.user_id !== request.user.id) {
+    const vendorResult = await query("SELECT id FROM vendors WHERE user_id = $1", [request.user.id]);
+    const ownVendorId = vendorResult.rows[0]?.id;
+    if (!ownVendorId || (vendorId && String(vendorId) !== String(ownVendorId))) {
       return response.status(403).json({ error: "You can only create products for your own vendor account." });
     }
+    vendorId = ownVendorId;
   }
+  if (!vendorId || !String(name || "").trim()) return response.status(400).json({ error: "vendorId and name are required." });
+  const invalid = amountError({ price, stockQuantity }) || (PRODUCT_STATUSES.includes(status) ? null : statusError(request.user, status));
+  if (invalid) return response.status(400).json({ error: invalid });
+  const notAllowed = statusError(request.user, status);
+  if (notAllowed) return response.status(403).json({ error: notAllowed });
 
-  const product = await ProductDAO.create({ vendorId, name, description, category, material, price, stockQuantity, imageUrl });
+  const product = await ProductDAO.create({ vendorId, name: String(name).trim(), description, category, material, price, stockQuantity, imageUrl, status });
+  await recordAudit(request.user, { action: "product.create", targetType: "product", targetId: product.id, detail: `Created product ${product.name}.` });
   response.status(201).json({ product });
 }));
 
-productsRouter.get("/api/products", asyncHandler(async (request, response) => {
+// Shoppers see published products only. Admins see every status so they can review them.
+// Vendors use /api/vendor/products for their own drafts.
+productsRouter.get("/api/products", optionalAuth, asyncHandler(async (request, response) => {
   if (!databaseConfigured) return response.status(503).json({ error: "PostgreSQL is not configured." });
   const page = Math.max(1, parseInt(request.query.page) || 1);
   const limit = Math.min(100, Math.max(1, parseInt(request.query.limit) || 20));
   const offset = (page - 1) * limit;
-  const countResult = await query("SELECT COUNT(*) FROM products p JOIN vendors v ON v.id = p.vendor_id");
+  const where = request.user?.role === "admin" ? "" : "WHERE p.status = 'published'";
+  const countResult = await query(`SELECT COUNT(*) FROM products p ${where}`);
   const total = parseInt(countResult.rows[0].count, 10);
   const result = await query(
-    "SELECT p.*, v.business_name AS vendor_name FROM products p JOIN vendors v ON v.id = p.vendor_id ORDER BY p.created_at DESC LIMIT $1 OFFSET $2",
+    `SELECT p.*, v.business_name AS vendor_name FROM products p JOIN vendors v ON v.id = p.vendor_id ${where} ORDER BY p.created_at DESC LIMIT $1 OFFSET $2`,
     [limit, offset]
   );
   response.json({ data: result.rows, meta: { total, page, limit, pages: Math.ceil(total / limit) } });
@@ -66,74 +101,47 @@ productsRouter.patch("/api/products/:id", authenticateToken, authorizeRoles("ven
       return res.status(403).json({ error: "You can only update your own products." });
     }
   }
-  const { name, description, price, stockQuantity, images } = req.body;
-  if (stockQuantity !== undefined && (!Number.isInteger(Number(stockQuantity)) || Number(stockQuantity) < 0)) {
-    return res.status(400).json({ error: "Stock quantity must be a non-negative whole number." });
+  const { status } = req.body;
+  const invalid = amountError(req.body);
+  if (invalid) return res.status(400).json({ error: invalid });
+  if (req.body.name !== undefined && !String(req.body.name).trim()) return res.status(400).json({ error: "Name cannot be empty." });
+  if (status !== undefined) {
+    const problem = statusError(req.user, status, product.status);
+    if (problem) return res.status(PRODUCT_STATUSES.includes(status) ? 403 : 400).json({ error: problem });
   }
+
+  // Column names come from this fixed list, never from the request.
+  const columns = {
+    name: "name", description: "description", category: "category", material: "material",
+    price: "price", stockQuantity: "stock_quantity", imageUrl: "image_url", status: "status",
+  };
   const fields = [];
   const values = [];
-  if (name !== undefined) { fields.push("name = $" + (values.length + 1)); values.push(name); }
-  if (description !== undefined) { fields.push("description = $" + (values.length + 1)); values.push(description); }
-  if (price !== undefined) { fields.push("price = $" + (values.length + 1)); values.push(price); }
-  if (stockQuantity !== undefined) { fields.push("stock_quantity = $" + (values.length + 1)); values.push(stockQuantity); }
+  for (const [key, column] of Object.entries(columns)) {
+    if (req.body[key] === undefined) continue;
+    values.push(req.body[key]);
+    fields.push(`${column} = $${values.length}`);
+  }
   if (!fields.length) return res.status(400).json({ error: "No fields to update." });
   fields.push("updated_at = NOW()");
-  const pool = getPool();
-  const client = await pool.connect();
-  let restockNotifications = [];
-  let updatedProduct;
-  try {
-    await client.query("BEGIN");
-    const currentResult = await client.query("SELECT id, name, stock_quantity FROM products WHERE id = $1 FOR UPDATE", [req.params.id]);
-    const currentProduct = currentResult.rows[0];
-    if (!currentProduct) {
-      await client.query("ROLLBACK");
-      return res.status(404).json({ error: "Product not found." });
-    }
-    values.push(req.params.id);
-    const result = await client.query("UPDATE products SET " + fields.join(", ") + " WHERE id = $" + values.length + " RETURNING *", values);
-    updatedProduct = result.rows[0];
+  values.push(req.params.id);
 
-    const becameAvailable = stockQuantity !== undefined && Number(currentProduct.stock_quantity) === 0 && Number(stockQuantity) > 0;
-    if (becameAvailable) {
-      const notifications = await client.query(
-        `WITH recipients AS (
-           UPDATE product_waitlist
-              SET notified_at = NOW()
-            WHERE product_id = $1 AND notified_at IS NULL
-          RETURNING customer_id
-         )
-         INSERT INTO user_notifications (user_id, category, title, message, href)
-         SELECT customer_id,
-                'product_restock',
-                'Back in stock',
-                $2 || ' is available again. Visit the product page to order it.',
-                '/products/' || $1::text
-           FROM recipients
-         RETURNING user_id, id, title, message, href, created_at`,
-        [req.params.id, currentProduct.name]
-      );
-      restockNotifications = notifications.rows;
-    }
-    await client.query("COMMIT");
-  } catch (error) {
-    await client.query("ROLLBACK").catch(() => {});
-    throw error;
-  } finally {
-    client.release();
-  }
+  const { updated, notifications } = await withTransaction(async (client) => {
+    const current = (await client.query("SELECT name, stock_quantity FROM products WHERE id = $1 FOR UPDATE", [req.params.id])).rows[0];
+    if (!current) return { updated: null, notifications: [] };
+    const result = await client.query(`UPDATE products SET ${fields.join(", ")} WHERE id = $${values.length} RETURNING *`, values);
+    const row = result.rows[0];
+    const becameAvailable = Number(current.stock_quantity) === 0 && Number(row.stock_quantity) > 0;
+    return { updated: row, notifications: becameAvailable ? await createRestockNotifications(client, row.id, row.name) : [] };
+  });
+  if (!updated) return res.status(404).json({ error: "Product not found." });
 
-  for (const notification of restockNotifications) {
-    req.io?.to(`customer:${notification.user_id}:notifications`).emit("notification:event", {
-      id: notification.id,
-      category: "product_restock",
-      title: notification.title,
-      message: notification.message,
-      href: notification.href,
-      created_at: notification.created_at,
-    });
-  }
-  return res.json({ product: updatedProduct, restockNotificationsSent: restockNotifications.length });
+  emitRestockNotifications(req.io, notifications);
+  const detail = status !== undefined && status !== product.status
+    ? `Changed ${updated.name} from ${product.status} to ${updated.status}.`
+    : `Updated product ${updated.name}.`;
+  await recordAudit(req.user, { action: "product.update", targetType: "product", targetId: updated.id, detail });
+  return res.json({ product: updated, restockNotificationsSent: notifications.length });
 }));
 
 productsRouter.delete("/api/products/:id", authenticateToken, authorizeRoles("vendor", "admin"), asyncHandler(async (req, res) => {

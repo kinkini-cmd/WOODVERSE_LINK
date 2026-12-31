@@ -2,6 +2,8 @@ import { Router } from "express";
 import { databaseConfigured, query } from "../db.js";
 import { authenticateToken, isAdmin } from "../middleware/auth.js";
 import { asyncHandler } from "../utils/helpers.js";
+import { recordAudit } from "../utils/audit.js";
+import { emitToAudience } from "../socket.js";
 
 export const adminRouter = Router();
 
@@ -12,7 +14,7 @@ adminRouter.get("/api/admin/metrics", asyncHandler(async (request, response) => 
   if (!databaseConfigured) return response.status(503).json({ error: "PostgreSQL is not configured." });
 
   const [ordersRes, usersRes, vendorsRes, productsRes] = await Promise.all([
-    query("SELECT COUNT(*)::int AS total_orders, COALESCE(SUM(total_amount), 0)::numeric AS total_revenue FROM orders"),
+    query("SELECT COUNT(*)::int AS total_orders, COALESCE(SUM(total_amount) FILTER (WHERE status <> 'cancelled'), 0)::numeric AS total_revenue FROM orders"),
     query("SELECT role, COUNT(*)::int AS count FROM users GROUP BY role"),
     query("SELECT verification_status, COUNT(*)::int AS count FROM vendors GROUP BY verification_status"),
     query("SELECT COUNT(*)::int AS total_products FROM products"),
@@ -52,7 +54,7 @@ adminRouter.get("/api/admin/system-health", asyncHandler(async (request, respons
   let aiHealth = { label: "AI NLU Service", status: "Unreachable", value: 0, latencyMs: null };
   const aiStart = Date.now();
   try {
-    const res = await fetch(`${aiServiceUrl}/health`, {
+    const res = await fetch(`${aiServiceUrl}/health/details`, {
       headers: aiApiKey ? { "x-api-key": aiApiKey } : {},
       signal: AbortSignal.timeout(3000),
     });
@@ -75,24 +77,13 @@ adminRouter.get("/api/admin/system-health", asyncHandler(async (request, respons
   });
 }));
 
-// #4 Persistent Audit Logs
+// #4 Persistent Audit Logs. Entries are written by the server; see utils/audit.js.
 adminRouter.get("/api/admin/audit-logs", asyncHandler(async (request, response) => {
   if (!databaseConfigured) return response.status(503).json({ error: "PostgreSQL is not configured." });
   const result = await query(
     "SELECT id, actor_name, action, target_type, target_id, detail, created_at FROM admin_audit_logs ORDER BY created_at DESC LIMIT 50"
   );
   response.json({ data: result.rows });
-}));
-
-adminRouter.post("/api/admin/audit-logs", asyncHandler(async (request, response) => {
-  if (!databaseConfigured) return response.status(503).json({ error: "PostgreSQL is not configured." });
-  const { action = "admin.action", targetType = null, targetId = null, detail } = request.body;
-  if (!detail) return response.status(400).json({ error: "detail is required." });
-  const result = await query(
-    "INSERT INTO admin_audit_logs (actor_id, actor_name, action, target_type, target_id, detail) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id, actor_name, action, target_type, target_id, detail, created_at",
-    [request.user.id, request.user.full_name || "Admin", action, targetType, targetId, detail]
-  );
-  response.status(201).json({ entry: result.rows[0] });
 }));
 
 // #4 Persistent Admin Notifications (+ Socket.IO broadcast)
@@ -114,9 +105,8 @@ adminRouter.post("/api/admin/notifications", asyncHandler(async (request, respon
     [audience, priority, title, message, request.user.id]
   );
   const notification = result.rows[0];
-  if (request.io) {
-    request.io.to("woodverse-notifications").emit("notification:event", notification);
-  }
+  emitToAudience(request.io, audience, notification);
+  await recordAudit(request.user, { action: "notification.send", targetType: "notification", targetId: notification.id, detail: `Sent "${title}" to ${audience}.` });
   response.status(201).json({ notification });
 }));
 
@@ -157,5 +147,6 @@ adminRouter.put("/api/admin/settings", asyncHandler(async (request, response) =>
      RETURNING value_json, updated_at`,
     [JSON.stringify(settings), request.user.id]
   );
+  await recordAudit(request.user, { action: "settings.update", targetType: "settings", targetId: "global", detail: "Updated platform settings." });
   response.json({ settings: result.rows[0].value_json, updatedAt: result.rows[0].updated_at });
 }));

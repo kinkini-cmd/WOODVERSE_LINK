@@ -3,6 +3,8 @@ import bcrypt from "bcryptjs";
 import { databaseConfigured, getPool, query } from "../db.js";
 import { authenticateToken, authorizeRoles } from "../middleware/auth.js";
 import { asyncHandler } from "../utils/helpers.js";
+import { recordAudit } from "../utils/audit.js";
+import { disconnectUser } from "../socket.js";
 
 export const vendorsRouter = Router();
 
@@ -19,7 +21,6 @@ vendorsRouter.post("/api/admin/vendors", authenticateToken, authorizeRoles("admi
   }
 
   const passwordHash = await bcrypt.hash(password, 12);
-  await query("SELECT 1"); // Ensure the lazy database pool has connected before borrowing a client.
   const client = await getPool().connect();
   try {
     await client.query("BEGIN");
@@ -33,6 +34,7 @@ vendorsRouter.post("/api/admin/vendors", authenticateToken, authorizeRoles("admi
       [user.id, businessName]
     );
     await client.query("COMMIT");
+    await recordAudit(request.user, { action: "vendor.create", targetType: "vendor", targetId: vendorResult.rows[0].id, detail: `Created vendor ${businessName}.` });
     return response.status(201).json({ vendor: { ...vendorResult.rows[0], email: user.email, full_name: user.full_name, account_status: user.status } });
   } catch (error) {
     await client.query("ROLLBACK").catch(() => {});
@@ -51,7 +53,6 @@ vendorsRouter.patch("/api/admin/vendors/:id/status", authenticateToken, authoriz
     return response.status(400).json({ error: "Status must be Verified, Pending, Review, or Suspended." });
   }
 
-  await query("SELECT 1");
   const client = await getPool().connect();
   try {
     await client.query("BEGIN");
@@ -69,6 +70,8 @@ vendorsRouter.patch("/api/admin/vendors/:id/status", authenticateToken, authoriz
     );
     const user = await client.query("UPDATE users SET status = $1, updated_at = NOW() WHERE id = $2 RETURNING email, full_name, status", [accountStatus, vendor.user_id]);
     await client.query("COMMIT");
+    if (accountStatus !== "active") disconnectUser(request.io, vendor.user_id);
+    await recordAudit(request.user, { action: "vendor.status", targetType: "vendor", targetId: request.params.id, detail: `Set vendor ${updated.rows[0].business_name} to ${status}.` });
     return response.json({ vendor: { ...updated.rows[0], ...user.rows[0], account_status: user.rows[0]?.status } });
   } catch (error) {
     await client.query("ROLLBACK").catch(() => {});
@@ -111,7 +114,8 @@ vendorsRouter.post("/api/vendors", authenticateToken, authorizeRoles("vendor", "
   response.status(201).json({ vendor: result.rows[0] });
 }));
 
-vendorsRouter.get("/api/vendors", authenticateToken, asyncHandler(async (request, response) => {
+// Admin only: rows include emails, registration numbers, account status and sales totals.
+vendorsRouter.get("/api/vendors", authenticateToken, authorizeRoles("admin"), asyncHandler(async (request, response) => {
   if (!databaseConfigured) return response.status(503).json({ error: "PostgreSQL is not configured." });
   const page = Math.max(1, parseInt(request.query.page) || 1);
   const limit = Math.min(100, Math.max(1, parseInt(request.query.limit) || 20));
@@ -132,6 +136,24 @@ vendorsRouter.get("/api/vendors", authenticateToken, asyncHandler(async (request
     [limit, offset]
   );
   response.json({ data: result.rows, meta: { total, page, limit, pages: Math.ceil(total / limit) } });
+}));
+
+// Totals for the vendor dashboard, counted in the database rather than from a page of rows.
+vendorsRouter.get("/api/vendor/summary", authenticateToken, authorizeRoles("vendor"), asyncHandler(async (request, response) => {
+  if (!databaseConfigured) return response.status(503).json({ error: "PostgreSQL is not configured." });
+  const result = await query(
+    `SELECT
+       (SELECT COALESCE(SUM(total_amount), 0)::float8 FROM orders WHERE vendor_id = v.id AND status <> 'cancelled') AS sales,
+       (SELECT COUNT(*)::int FROM orders WHERE vendor_id = v.id AND status IN ('vendor_approval', 'processing')) AS "newOrders",
+       (SELECT COUNT(*)::int FROM orders WHERE vendor_id = v.id AND status = 'manufacturing') AS "activeWorks",
+       (SELECT COUNT(*)::int FROM products WHERE vendor_id = v.id AND status = 'published') AS "publishedProducts",
+       (SELECT COUNT(*)::int FROM products WHERE vendor_id = v.id AND status <> 'archived' AND stock_quantity <= 10) AS "lowStock",
+       (SELECT COUNT(*)::int FROM quotations WHERE vendor_id = v.id AND status IN ('draft', 'sent')) AS "openQuotations"
+     FROM vendors v WHERE v.user_id = $1`,
+    [request.user.id]
+  );
+  if (!result.rows[0]) return response.status(404).json({ error: "Vendor profile not found." });
+  response.json({ summary: result.rows[0] });
 }));
 
 vendorsRouter.get("/api/vendors/me/documents", authenticateToken, authorizeRoles("vendor", "admin"), asyncHandler(async (request, response) => {

@@ -128,7 +128,14 @@ quotationsRouter.patch("/api/quotations/:id", authenticateToken, authorizeRoles(
   if (request.user.role === "customer") {
     if (String(quot.customer_id) !== String(request.user.id)) return response.status(403).json({ error: "Not your quotation." });
     if (!["accepted", "declined"].includes(status)) return response.status(400).json({ error: "Customer can only accept or decline." });
-    const result = await query("UPDATE quotations SET status = $1, updated_at = NOW() WHERE id = $2 RETURNING *", [status, id]);
+    // The conditions are part of the UPDATE, so a quotation cannot be answered twice.
+    const result = await query(
+      `UPDATE quotations SET status = $1, updated_at = NOW()
+        WHERE id = $2 AND status = 'sent' AND (valid_until IS NULL OR valid_until >= CURRENT_DATE)
+        RETURNING *`,
+      [status, id]
+    );
+    if (!result.rows[0]) return response.status(409).json({ error: "This quotation has expired or has already been answered." });
     return response.json({ quotation: result.rows[0] });
   }
   if (request.user.role === "vendor") {

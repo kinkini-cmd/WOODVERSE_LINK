@@ -11,7 +11,7 @@
  */
 export function createSocketIONotificationAdapter(io, query) {
   async function notifyOrderPlaced(event) {
-    const { orderId, customerId, vendorId, requiresManufacturing, items } = event;
+    const { orderId, customerId, vendorId, requiresManufacturing } = event;
 
     const rooms = new Set(['woodverse-notifications']);
 

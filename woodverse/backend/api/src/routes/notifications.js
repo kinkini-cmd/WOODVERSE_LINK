@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { databaseConfigured, query } from "../db.js";
 import { asyncHandler, currentTime } from "../utils/helpers.js";
+import { emitToAudience } from "../socket.js";
 import { authenticateToken, authorizeRoles, isAdmin } from "../middleware/auth.js";
 
 export const notificationsRouter = Router();
@@ -37,9 +38,6 @@ notificationsRouter.post("/api/notifications", authenticateToken, isAdmin, (requ
     message: request.body.message || "A WoodVerse event was created.",
     time: currentTime(),
   };
-  if (request.io) {
-    const room = "woodverse-notifications";
-    request.io.to(room).emit("notification:event", notification);
-  }
+  emitToAudience(request.io, notification.audience, notification);
   response.status(201).json(notification);
 });
