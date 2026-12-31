@@ -4,6 +4,11 @@ import {
 } from "lucide-react";
 import { navigate } from "../../utils";
 import { Footer } from "../../components/LayoutParts";
+import { HomeAboutSection } from "./home/HomeAboutSection";
+import { TraditionalToolsSection } from "./home/TraditionalToolsSection";
+import { MotionGuidelineSection } from "./home/MotionGuidelineSection";
+import { FeaturesSection } from "./home/HomePlatformSections";
+import { PlatformPreviewSection, PricingSection } from "./home/HomePreviewAndPlans";
 
 export function FeaturesPage() {
   const features = [
@@ -15,7 +20,7 @@ export function FeaturesPage() {
 
   return (
     <main className="overflow-hidden bg-[#f7f8f5] text-[#17231f] dark:bg-[#101714] dark:text-stone-100">
-      <section className="page-shell grid gap-10 py-10 lg:grid-cols-[1fr_.85fr] lg:items-end lg:py-28">
+      <section className="page-shell grid gap-10 py-10 lg:grid-cols-[1fr_.85fr] lg:items-end lg:py-16">
         <div>
           <p className="eyebrow">WoodVerse features</p>
           <h1 className="max-w-3xl text-5xl font-extrabold leading-[1.05] sm:text-6xl">Everything woodcraft needs to move forward.</h1>
@@ -34,18 +39,24 @@ export function FeaturesPage() {
           <p className="mt-3 text-2xl font-bold leading-snug">From first idea to front door, every handoff stays visible.</p>
         </div>
       </section>
-      <section className="page-shell grid gap-4 pb-24 sm:grid-cols-2">
+      <section className="page-shell grid gap-4 pb-12 sm:grid-cols-2">
         {features.map(([title, description], index) => (
           <article key={title} className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-[#1b2521] sm:p-9">
             <div className="flex items-start justify-between gap-4">
               <CheckCircle2 className="h-7 w-7 shrink-0 text-[#b77a45]" />
-              <span className="text-sm font-extrabold text-slate-400 dark:text-stone-500">0{index + 1}</span>
+              <span className="text-sm font-extrabold text-muted">0{index + 1}</span>
             </div>
             <h2 className="mt-8 text-2xl font-extrabold">{title}</h2>
             <p className="mt-3 max-w-md leading-relaxed text-slate-600 dark:text-stone-300">{description}</p>
           </article>
         ))}
       </section>
+      <FeaturesSection />
+      <PlatformPreviewSection />
+      <PricingSection />
+      <HomeAboutSection />
+      <TraditionalToolsSection />
+      <MotionGuidelineSection />
       <Footer />
     </main>
   );

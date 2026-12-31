@@ -165,14 +165,14 @@ export function VendorSettingsPage() {
 
           <div className="mx-auto grid w-full max-w-[1280px] gap-4 px-5 py-6 sm:px-8 lg:px-10">
             <section className="grid gap-3">
-              <p className="text-sm font-extrabold uppercase tracking-[0.18em] text-[#115745]">Vendor Portal</p>
-              <h1 className="text-3xl font-semibold leading-tight text-[#202621]">Settings</h1>
-              <p className="max-w-3xl text-sm leading-relaxed text-[#66716b]">
+              <p className="text-sm font-extrabold uppercase tracking-[0.18em] text-forest">Vendor Portal</p>
+              <h1 className="text-3xl font-semibold leading-tight text-ink">Settings</h1>
+              <p className="max-w-3xl text-sm leading-relaxed text-muted">
                 Manage business profile, portal preferences, notification routing, security, and supplier/customer integrations.
               </p>
             </section>
 
-            <div className="rounded-lg border border-[#cbd7cf] bg-white px-4 py-3 text-sm font-semibold text-[#115745] shadow-sm">
+            <div className="rounded-lg border border-[#cbd7cf] bg-white px-4 py-3 text-sm font-semibold text-forest shadow-sm">
               {notice}
             </div>
 
@@ -212,7 +212,7 @@ export function VendorSettingsPage() {
                   <div className="grid gap-3">
                     <SettingsToggle title="Two-factor auth" detail="Require verification for account and payout changes." checked={settings.twoFactor} onChange={() => toggleSetting("twoFactor", "Two-factor auth")} compact />
                     <SettingsToggle title="Login alerts" detail="Notify the owner about new device logins." checked={settings.loginAlerts} onChange={() => toggleSetting("loginAlerts", "Login alerts")} compact />
-                    <button type="button" onClick={requestPasswordReset} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-[#c4cbc7] bg-white px-4 text-sm font-extrabold text-[#3d4541]">
+                    <button type="button" onClick={requestPasswordReset} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-line bg-white px-4 text-sm font-extrabold text-slate-700">
                       <Lock className="h-4 w-4" />
                       Reset Password
                     </button>
@@ -222,61 +222,61 @@ export function VendorSettingsPage() {
                 <SettingsPanel icon={KeyRound} title="Integrations" detail="Supplier, customer, and notification service access.">
                   <div className="grid gap-4">
                     <div className="rounded-lg bg-[#f8f4ec] px-4 py-3">
-                      <span className="text-xs font-extrabold uppercase text-[#66716b]">Socket.IO Status</span>
-                      <strong className="mt-1 block text-[#115745]">{syncStatus}</strong>
+                      <span className="text-xs font-extrabold uppercase text-muted">Live updates</span>
+                      <strong className="mt-1 block text-forest">{syncStatus}</strong>
                     </div>
                     <SettingsToggle title="Auto purchase requests" detail="Create supplier requests when materials run low." checked={settings.autoPurchaseRequests} onChange={() => toggleSetting("autoPurchaseRequests", "Auto purchase requests")} compact />
                     <SettingsInput label="Low Material Threshold (%)" type="number" value={settings.lowMaterialThreshold} onChange={(value) => updateSetting("lowMaterialThreshold", value)} />
                     <div className="rounded-lg border border-[#d9d5cd] bg-[#fbfaf6] p-4">
-                      <span className="text-xs font-extrabold uppercase text-[#66716b]">Vendor API Key</span>
-                      <code className="mt-2 block break-all rounded bg-white px-3 py-2 text-xs font-bold text-[#3d4541]">
+                      <span className="text-xs font-extrabold uppercase text-muted">Vendor API Key</span>
+                      <code className="mt-2 block break-all rounded bg-white px-3 py-2 text-xs font-bold text-slate-700">
                         {apiKeyVisible ? "wv_vendor_live_9x42_hidden_demo_key" : "wv_vendor_live_••••••••••••••••"}
                       </code>
                       <div className="mt-3 flex flex-wrap gap-2">
-                        <button type="button" onClick={toggleApiKeyVisibility} className="rounded-lg bg-[#e9e4dc] px-3 py-2 text-xs font-extrabold text-[#3d4541]">{apiKeyVisible ? "Hide" : "Show"}</button>
-                        <button type="button" onClick={copyApiKey} className="rounded-lg bg-[#e9e4dc] px-3 py-2 text-xs font-extrabold text-[#3d4541]">Copy</button>
+                        <button type="button" onClick={toggleApiKeyVisibility} className="rounded-lg bg-[#e9e4dc] px-3 py-2 text-xs font-extrabold text-slate-700">{apiKeyVisible ? "Hide" : "Show"}</button>
+                        <button type="button" onClick={copyApiKey} className="rounded-lg bg-[#e9e4dc] px-3 py-2 text-xs font-extrabold text-slate-700">Copy</button>
                       </div>
                     </div>
-                    <button type="button" onClick={reconnectIntegrations} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-[#c4cbc7] bg-white px-4 text-sm font-extrabold text-[#3d4541]">
+                    <button type="button" onClick={reconnectIntegrations} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-line bg-white px-4 text-sm font-extrabold text-slate-700">
                       <CheckCircle2 className="h-4 w-4" />
                       Test Connection
                     </button>
                   </div>
                 </SettingsPanel>
 
-                <div className="grid gap-3 rounded-xl border border-[#c2cac5] bg-white p-3 shadow-sm">
-                  <button type="submit" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#115745] px-4 text-sm font-extrabold text-white">
+                <div className="grid gap-3 rounded-xl border border-line bg-white p-3 shadow-sm">
+                  <button type="submit" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-forest px-4 text-sm font-extrabold text-white">
                     <Save className="h-4 w-4" />
                     Save Settings
                   </button>
-                  <button type="button" onClick={exportSettings} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-[#c4cbc7] bg-white px-4 text-sm font-extrabold text-[#3d4541]">
+                  <button type="button" onClick={exportSettings} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-line bg-white px-4 text-sm font-extrabold text-slate-700">
                     <Download className="h-4 w-4" />
                     Export Settings
                   </button>
-                  <button type="button" onClick={resetSettings} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#e9e4dc] px-4 text-sm font-extrabold text-[#3d4541]">
+                  <button type="button" onClick={resetSettings} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#e9e4dc] px-4 text-sm font-extrabold text-slate-700">
                     <RotateCcw className="h-4 w-4" />
                     Reset Defaults
                   </button>
                 </div>
 
-                <div className="grid gap-3 rounded-xl border border-[#c2cac5] bg-white p-3 shadow-sm">
+                <div className="grid gap-3 rounded-xl border border-line bg-white p-3 shadow-sm">
                   <div className="flex items-start gap-3">
-                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#eef4ef] text-[#115745]">
+                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#eef4ef] text-forest">
                       <Clock3 className="h-5 w-5" />
                     </span>
                     <div>
-                      <h3 className="text-base font-extrabold text-[#202621]">Recent Setting Actions</h3>
-                      <p className="text-sm leading-relaxed text-[#66716b]">Button clicks and setting changes are recorded here for vendor follow-up.</p>
+                      <h3 className="text-base font-extrabold text-ink">Recent Setting Actions</h3>
+                      <p className="text-sm leading-relaxed text-muted">Button clicks and setting changes are recorded here for vendor follow-up.</p>
                     </div>
                   </div>
                   <div className="grid gap-2">
                     {settingsActions.length === 0 ? (
-                      <p className="rounded-lg bg-[#f8f4ec] px-3 py-2 text-sm font-semibold text-[#66716b]">No setting actions yet.</p>
+                      <p className="rounded-lg bg-[#f8f4ec] px-3 py-2 text-sm font-semibold text-muted">No setting actions yet.</p>
                     ) : (
                       settingsActions.map((action) => (
                         <div key={action.id} className="rounded-lg bg-[#f8f4ec] px-3 py-2">
-                          <strong className="block text-sm text-[#202621]">{action.message}</strong>
-                          <span className="text-xs font-bold uppercase text-[#68716c]">{action.time}</span>
+                          <strong className="block text-sm text-ink">{action.message}</strong>
+                          <span className="text-xs font-bold uppercase text-muted">{action.time}</span>
                         </div>
                       ))
                     )}
@@ -293,14 +293,14 @@ export function VendorSettingsPage() {
 
 export function SettingsPanel({ icon: Icon, title, detail, children }) {
   return (
-    <section className="rounded-xl border border-[#c2cac5] bg-white p-3 shadow-sm sm:p-4">
+    <section className="rounded-xl border border-line bg-white p-3 shadow-sm sm:p-4">
       <div className="mb-5 grid grid-cols-[40px_minmax(0,1fr)] gap-3">
-        <span className="grid h-9 w-9 place-items-center rounded-lg bg-[#eef4ef] text-[#115745]">
+        <span className="grid h-9 w-9 place-items-center rounded-lg bg-[#eef4ef] text-forest">
           <Icon className="h-5 w-5" />
         </span>
         <div>
-          <h2 className="text-xl font-semibold text-[#202621]">{title}</h2>
-          <p className="mt-1 text-sm leading-relaxed text-[#66716b]">{detail}</p>
+          <h2 className="text-xl font-semibold text-ink">{title}</h2>
+          <p className="mt-1 text-sm leading-relaxed text-muted">{detail}</p>
         </div>
       </div>
       {children}
@@ -310,12 +310,12 @@ export function SettingsPanel({ icon: Icon, title, detail, children }) {
 
 export function SettingsToggle({ title, detail, checked, onChange, compact = false }) {
   return (
-    <button type="button" onClick={onChange} className={`grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-4 rounded-lg border border-[#d9d5cd] bg-[#fbfaf6] text-left transition hover:border-[#115745] ${compact ? "p-3" : "p-4"}`}>
+    <button type="button" onClick={onChange} className={`grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-4 rounded-lg border border-[#d9d5cd] bg-[#fbfaf6] text-left transition hover:border-forest ${compact ? "p-3" : "p-4"}`}>
       <span>
-        <strong className="block text-sm text-[#202621]">{title}</strong>
-        <span className="mt-1 block text-sm leading-relaxed text-[#66716b]">{detail}</span>
+        <strong className="block text-sm text-ink">{title}</strong>
+        <span className="mt-1 block text-sm leading-relaxed text-muted">{detail}</span>
       </span>
-      <span className={`relative h-6 w-11 rounded-full transition ${checked ? "bg-[#115745]" : "bg-[#c9c3b8]"}`}>
+      <span className={`relative h-6 w-11 rounded-full transition ${checked ? "bg-forest" : "bg-[#c9c3b8]"}`}>
         <span className={`absolute top-1 h-4 w-4 rounded-full bg-white transition ${checked ? "left-6" : "left-1"}`} />
       </span>
     </button>

@@ -74,7 +74,7 @@ export function CatalogPage({ title, subtitle, items, addToCart }) {
   return (
     <>
       <main id="main-content">
-        <CatalogHero title={title} subtitle={subtitle} eyebrow="Marketplace Catalog" />
+        <CatalogHero title={title} subtitle={subtitle} eyebrow="Marketplace Catalog" items={items} />
         <section className="page-shell grid gap-8 pb-16 lg:grid-cols-[280px_minmax(0,1fr)] max-lg:grid-cols-1">
         <aside className={`lg:static lg:block hidden ${mobileFilterOpen ? "block" : ""}`}>
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900">
@@ -115,7 +115,7 @@ export function CatalogPage({ title, subtitle, items, addToCart }) {
 
           {sorted.length === 0 && (
             <div className="mt-12 text-center py-16">
-              <p className="text-slate-500 dark:text-slate-400">No products match your filters.</p>
+              <p className="text-muted">No products match your filters.</p>
               <button
                 onClick={clearAllFilters}
                 className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-lg bg-forest px-4 font-bold text-white hover:bg-forest/90 transition-colors"
@@ -194,7 +194,7 @@ export function CategoryPage({ type, items: catalogItems = [], addToCart }) {
           <BackHome />
           <p className="eyebrow">{gift ? "Wooden Gift Collection" : "Sri Lankan Furniture"}</p>
           <h1 className="mt-2 max-w-3xl break-words text-4xl font-extrabold leading-tight sm:text-5xl">{title}</h1>
-          <p className="mt-4 max-w-2xl break-words text-lg leading-relaxed text-slate-500 dark:text-slate-400">{subtitle}</p>
+          <p className="mt-4 max-w-2xl break-words text-lg leading-relaxed text-muted">{subtitle}</p>
         </div>
         <div className="overflow-hidden rounded-[72px_72px_36px_36px] shadow-lg dark:shadow-dark">
           <div className="h-[clamp(260px,55vw,380px)]"><CroppedImage src={gift ? "/assets/site-hero.webp" : "/assets/furniture-hero.webp"} label={title} /></div>
@@ -240,7 +240,7 @@ export function CategoryPage({ type, items: catalogItems = [], addToCart }) {
           </div>
           {sorted.length === 0 && (
             <div className="mt-12 text-center py-16">
-              <p className="text-slate-500 dark:text-slate-400">No products match your filters.</p>
+              <p className="text-muted">No products match your filters.</p>
               <button
                 onClick={clearAllFilters}
                 className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-lg bg-forest px-4 font-bold text-white hover:bg-forest/90 transition-colors"
@@ -258,26 +258,37 @@ export function CategoryPage({ type, items: catalogItems = [], addToCart }) {
   );
 }
 
-export function CatalogHero({ title, subtitle, eyebrow }) {
+export function CatalogHero({ title, subtitle, eyebrow, items = [] }) {
+  const countOf = (key) => new Set(items.map((item) => item[key]).filter(Boolean)).size;
+  const facts = [
+    [items.length, "products"],
+    [countOf("vendor"), "vendors"],
+    [countOf("room"), "collections"],
+  ];
   return (
-    <section className="page-shell grid grid-cols-[minmax(0,1fr)_minmax(280px,360px)] items-end gap-8 py-10 lg:gap-12 max-lg:grid-cols-1">
+    <section className="page-shell grid grid-cols-[minmax(0,1fr)_minmax(280px,360px)] items-end gap-8 py-10 lg:gap-12 max-lg:grid-cols-1 max-sm:py-6">
       <div className="min-w-0">
         <BackHome />
         <p className="eyebrow">{eyebrow}</p>
-        <h1 className="mt-2 max-w-4xl break-words text-4xl font-extrabold leading-tight sm:text-5xl">{title}</h1>
-        <p className="mt-4 max-w-2xl break-words text-lg leading-relaxed text-slate-500 dark:text-slate-400">{subtitle}</p>
+        <h1 className="mt-2 max-w-4xl break-words text-3xl font-extrabold leading-tight sm:text-5xl">{title}</h1>
+        <p className="mt-4 max-w-2xl break-words text-lg leading-relaxed text-muted">{subtitle}</p>
       </div>
-      <div className="grid grid-cols-3 gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900">
-        <article className="text-center"><strong className="block text-3xl font-extrabold text-forest dark:text-emerald-200">128</strong><span className="block text-sm text-slate-500 dark:text-slate-400">listed items</span></article>
-        <article className="text-center border-x border-slate-200 dark:border-slate-700"><strong className="block text-3xl font-extrabold text-forest dark:text-emerald-200">24</strong><span className="block text-sm text-slate-500 dark:text-slate-400">verified vendors</span></article>
-        <article className="text-center"><strong className="block text-3xl font-extrabold text-forest dark:text-emerald-200">6</strong><span className="block text-sm text-slate-500 dark:text-slate-400">material families</span></article>
-      </div>
+      {items.length > 0 && (
+        <dl className="grid grid-cols-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900 max-sm:hidden">
+          {facts.map(([value, label], index) => (
+            <div key={label} className={`flex flex-col-reverse text-center ${index === 1 ? "border-x border-slate-200 dark:border-slate-700" : ""}`}>
+              <dt className="text-sm text-muted">{label}</dt>
+              <dd className="text-3xl font-extrabold text-forest dark:text-emerald-200">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
     </section>
   );
 }
 
 export function BackHome() {
-  return <button onClick={() => navigate("/")} className="mb-6 inline-flex items-center gap-2 font-semibold text-forest dark:text-emerald-200 hover:text-forest/80 transition-colors"><Home className="h-4 w-4 shrink-0" /> Home</button>;
+  return <button onClick={() => navigate("/")} className="mb-4 flex w-fit items-center gap-2 font-semibold text-forest dark:text-emerald-200 hover:text-forest/80 transition-colors"><Home className="h-4 w-4 shrink-0" /> Home</button>;
 }
 
 function CatalogToolbar({ title, subtitle, sort, setSort }) {
@@ -292,9 +303,9 @@ function CatalogToolbar({ title, subtitle, sort, setSort }) {
     <div className="flex flex-col gap-2 max-sm:items-stretch">
       <div>
         <h2 className="text-xl font-extrabold">{title}</h2>
-        <p className="text-sm text-slate-500 dark:text-slate-400">{subtitle}</p>
+        <p className="text-sm text-muted">{subtitle}</p>
       </div>
-      <select value={sort} onChange={(e) => setSort(e.target.value)} className="min-w-[200px] min-h-10 rounded-lg border border-slate-200 bg-white px-4 py-2 outline-none focus:border-forest focus:ring-2 focus:ring-forest/20 dark:border-slate-700 dark:bg-slate-800 dark:focus:border-forest dark:focus:ring-forest/30">
+      <select aria-label="Sort products" value={sort} onChange={(e) => setSort(e.target.value)} className="min-w-[200px] min-h-10 rounded-lg border border-slate-200 bg-white px-4 py-2 outline-none focus:border-forest focus:ring-2 focus:ring-forest/20 dark:border-slate-700 dark:bg-slate-800 dark:focus:border-forest dark:focus:ring-forest/30">
         {options.map((opt) => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
       </select>
     </div>
@@ -317,7 +328,7 @@ function FilterPanel({
     <div className="grid gap-6">
       {hasActiveFilters && onClear && (
         <div className="flex items-center justify-between border-b border-slate-200 pb-3 dark:border-slate-700">
-          <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+          <span className="text-xs font-semibold text-muted">
             {selectedFirst.length + selectedSecond.length} filter(s) active
           </span>
           <button
@@ -329,7 +340,7 @@ function FilterPanel({
         </div>
       )}
       <fieldset>
-        <legend className="mb-3 text-sm font-extrabold uppercase tracking-wide text-slate-500 dark:text-slate-400">{title}</legend>
+        <legend className="mb-3 text-sm font-extrabold uppercase tracking-wide text-muted">{title}</legend>
         <div className="grid gap-2">
           {first.map((label) => {
             const isChecked = selectedFirst.includes(label);
@@ -348,7 +359,7 @@ function FilterPanel({
         </div>
       </fieldset>
       <fieldset>
-        <legend className="mb-3 text-sm font-extrabold uppercase tracking-wide text-slate-500 dark:text-slate-400">{secondTitle}</legend>
+        <legend className="mb-3 text-sm font-extrabold uppercase tracking-wide text-muted">{secondTitle}</legend>
         <div className="grid gap-2">
           {second.map((label) => {
             const isChecked = selectedSecond.includes(label);
@@ -375,12 +386,11 @@ function VendorBand() {
     <section className="page-shell py-10">
       <SectionHeading title="Meet the makers" subtitle="Verified workshops behind every piece on WoodVerse." />
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {vendors.map(({ initials, name, rating, description }) => (
+        {vendors.map(({ initials, name, description }) => (
           <article key={name} className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl dark:border-slate-700 dark:bg-slate-900">
             <span className="grid h-12 w-12 place-items-center rounded-xl bg-forest/10 text-xl font-extrabold text-forest transition-all duration-300 group-hover:bg-forest group-hover:text-white dark:bg-forest/20 dark:text-emerald-200">{initials}</span>
             <h3 className="mt-4 text-lg font-extrabold">{name}</h3>
-            <span className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-amber-500"><svg className="h-4 w-4 fill-current" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" /></svg>{rating}</span>
-            <p className="mt-3 text-sm leading-relaxed text-slate-500 dark:text-slate-400">{description}</p>
+                        <p className="mt-3 text-sm leading-relaxed text-muted">{description}</p>
           </article>
         ))}
       </div>

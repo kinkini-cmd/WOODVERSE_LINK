@@ -278,19 +278,19 @@ export function VendorProfilePage() {
           <div className="mx-auto grid w-full max-w-[1280px] gap-4 px-5 py-6 sm:px-8 lg:px-10">
             <section className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-end">
               <div>
-                <p className="text-sm font-extrabold uppercase tracking-[0.18em] text-[#115745]">Vendor Portal</p>
-                <h1 className="mt-2 text-3xl font-semibold leading-tight text-[#202621]">Vendor Profile</h1>
-                <p className="mt-2 max-w-3xl text-sm leading-relaxed text-[#66716b]">
+                <p className="text-sm font-extrabold uppercase tracking-[0.18em] text-forest">Vendor Portal</p>
+                <h1 className="mt-2 text-3xl font-semibold leading-tight text-ink">Vendor Profile</h1>
+                <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted">
                   Manage the business identity shown to customers, admin, suppliers, and internal vendor tools.
                 </p>
               </div>
-              <button onClick={() => navigate("/vendor/settings")} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-[#c4cbc7] bg-white px-4 text-sm font-extrabold text-[#3d4541]">
+              <button onClick={() => navigate("/vendor/settings")} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-line bg-white px-4 text-sm font-extrabold text-slate-700">
                 <Settings className="h-4 w-4" />
                 Open Settings
               </button>
             </section>
 
-            <div className="rounded-lg border border-[#cbd7cf] bg-white px-4 py-3 text-sm font-semibold text-[#115745] shadow-sm">
+            <div className="rounded-lg border border-[#cbd7cf] bg-white px-4 py-3 text-sm font-semibold text-forest shadow-sm">
               {notice}
             </div>
 
@@ -305,9 +305,9 @@ export function VendorProfilePage() {
                     <SettingsInput label="Public Slug" value={profile.publicSlug} onChange={(value) => updateProfile("publicSlug", value.toLowerCase().replace(/\s+/g, "-"))} />
                     <SettingsInput label="Specialty" value={profile.specialty} onChange={(value) => updateProfile("specialty", value)} />
                   </div>
-                  <label className="mt-4 grid gap-2 text-sm font-bold text-[#3d4541]">
+                  <label className="mt-4 grid gap-2 text-sm font-bold text-slate-700">
                     Business Bio
-                    <textarea value={profile.bio} onChange={(event) => updateProfile("bio", event.target.value)} rows={4} className="rounded-lg border border-[#c4cbc7] bg-white px-3 py-2 font-semibold outline-none transition focus:border-[#115745]" />
+                    <textarea value={profile.bio} onChange={(event) => updateProfile("bio", event.target.value)} rows={4} className="rounded-lg border border-line bg-white px-3 py-2 font-semibold outline-none transition focus:border-forest" />
                   </label>
                 </SettingsPanel>
 
@@ -324,15 +324,15 @@ export function VendorProfilePage() {
                 </SettingsPanel>
 
                 <div className="flex flex-wrap gap-3">
-                  <button type="submit" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#115745] px-4 text-sm font-extrabold text-white">
+                  <button type="submit" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-forest px-4 text-sm font-extrabold text-white">
                     <Save className="h-4 w-4" />
                     Save Profile
                   </button>
-                  <button type="button" onClick={exportProfile} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-[#c4cbc7] bg-white px-4 text-sm font-extrabold text-[#3d4541]">
+                  <button type="button" onClick={exportProfile} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-line bg-white px-4 text-sm font-extrabold text-slate-700">
                     <Download className="h-4 w-4" />
                     Export Profile
                   </button>
-                  <button type="button" onClick={resetProfile} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#e9e4dc] px-4 text-sm font-extrabold text-[#3d4541]">
+                  <button type="button" onClick={resetProfile} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#e9e4dc] px-4 text-sm font-extrabold text-slate-700">
                     <RotateCcw className="h-4 w-4" />
                     Reset
                   </button>
@@ -340,23 +340,23 @@ export function VendorProfilePage() {
               </form>
 
               <aside className="grid content-start gap-4">
-                <section className="rounded-xl border border-[#c2cac5] bg-white p-3 shadow-sm">
+                <section className="rounded-xl border border-line bg-white p-3 shadow-sm">
                   <div className="grid justify-items-center text-center">
-                    <span className="grid h-20 w-20 place-items-center rounded-full border-4 border-[#115745] bg-[#d8c0a4] text-2xl font-extrabold text-[#115745]">
+                    <span className="grid h-20 w-20 place-items-center rounded-full border-4 border-forest bg-[#d8c0a4] text-2xl font-extrabold text-forest-900">
                       {getInitials(profile.ownerName)}
                     </span>
-                    <h2 className="mt-4 text-xl font-extrabold text-[#202621]">{profile.businessName}</h2>
-                    <p className="text-sm font-semibold text-[#66716b]">{profile.role}</p>
-                    <p className="mt-2 text-sm leading-relaxed text-[#66716b]">{profile.location}</p>
+                    <h2 className="mt-4 text-xl font-extrabold text-ink">{profile.businessName}</h2>
+                    <p className="text-sm font-semibold text-muted">{profile.role}</p>
+                    <p className="mt-2 text-sm leading-relaxed text-muted">{profile.location}</p>
                   </div>
                   <div className="mt-3 grid grid-cols-2 gap-3 text-center">
                     <div className="rounded-lg bg-[#f8f4ec] p-3">
-                      <strong className="block text-xl text-[#202621]">{profile.yearsActive}</strong>
-                      <span className="text-xs font-extrabold uppercase text-[#66716b]">Years</span>
+                      <strong className="block text-xl text-ink">{profile.yearsActive}</strong>
+                      <span className="text-xs font-extrabold uppercase text-muted">Years</span>
                     </div>
                     <div className="rounded-lg bg-[#f8f4ec] p-3">
-                      <strong className="block text-xl text-[#202621]">{profile.teamSize}</strong>
-                      <span className="text-xs font-extrabold uppercase text-[#66716b]">Team</span>
+                      <strong className="block text-xl text-ink">{profile.teamSize}</strong>
+                      <span className="text-xs font-extrabold uppercase text-muted">Team</span>
                     </div>
                   </div>
                 </section>
@@ -367,11 +367,11 @@ export function VendorProfilePage() {
                     <SettingsToggle title="Accept custom orders" detail="Allow customers to request bespoke furniture." checked={profile.acceptCustomOrders} onChange={() => toggleProfileSetting("acceptCustomOrders", "Custom orders")} compact />
                     <SettingsToggle title="Show phone number" detail="Display phone on customer-facing profile." checked={profile.showPhone} onChange={() => toggleProfileSetting("showPhone", "Phone visibility")} compact />
                     <SettingsToggle title="Show email" detail="Display email on customer-facing profile." checked={profile.showEmail} onChange={() => toggleProfileSetting("showEmail", "Email visibility")} compact />
-                    <button type="button" onClick={requestVerification} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#115745] px-4 text-sm font-extrabold text-white">
+                    <button type="button" onClick={requestVerification} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-forest px-4 text-sm font-extrabold text-white">
                       <CheckCircle2 className="h-4 w-4" />
                       Request Verification
                     </button>
-                    <button type="button" onClick={copyPublicLink} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-[#c4cbc7] bg-white px-4 text-sm font-extrabold text-[#3d4541]">
+                    <button type="button" onClick={copyPublicLink} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-line bg-white px-4 text-sm font-extrabold text-slate-700">
                       <Globe2 className="h-4 w-4" />
                       Copy Public Link
                     </button>
@@ -384,22 +384,22 @@ export function VendorProfilePage() {
                       <div key={document.id} className="grid gap-2 rounded-lg border border-[#d8ddd9] bg-[#f8f4ec] p-3">
                         <div className="flex items-center justify-between gap-3 flex-wrap">
                           <div className="flex items-center gap-3 flex-1 min-w-0">
-                            <span className="text-sm font-extrabold text-[#202621] truncate">{document.name}</span>
-                            {document.required && <span className="rounded-full px-2 py-1 text-[10px] uppercase bg-[#fff0cd] text-[#8b5633]">Required</span>}
+                            <span className="text-sm font-extrabold text-ink truncate">{document.name}</span>
+                            {document.required && <span className="rounded-full px-2 py-1 text-xs uppercase bg-[#fff0cd] text-brand-700">Required</span>}
                           </div>
-                          <span className={`rounded-full px-2 py-1 text-[10px] uppercase ${document.fileName ? "bg-[#d9ecd8] text-[#115745]" : "bg-[#fff0cd] text-[#8b5633]"}`}>
+                          <span className={`rounded-full px-2 py-1 text-xs uppercase ${document.fileName ? "bg-[#d9ecd8] text-forest" : "bg-[#fff0cd] text-brand-700"}`}>
                             {document.fileName ? "Submitted" : "Required"}
                           </span>
                         </div>
                         <div className="flex items-center gap-2 flex-wrap">
                           {document.fileName ? (
                             <>
-                              <span className="text-xs font-semibold text-[#66716b] truncate max-w-[300px]">{document.fileName}</span>
+                              <span className="text-xs font-semibold text-muted truncate max-w-[300px]">{document.fileName}</span>
                               {document.url && (
                                 <button
                                   type="button"
                                   onClick={() => viewDocument(document.url)}
-                                  className="inline-flex items-center gap-1 px-2 py-1 text-xs font-bold text-[#115745] hover:underline"
+                                  className="inline-flex items-center gap-1 px-2 py-1 text-xs font-bold text-forest hover:underline"
                                 >
                                   <Eye className="h-3 w-3" /> View
                                 </button>
@@ -420,18 +420,18 @@ export function VendorProfilePage() {
                               accept=".pdf,.jpg,.jpeg,.png"
                               onChange={(event) => uploadVerificationDocument(document.id, event)}
                               disabled={uploadingDocId === document.id}
-                              className="min-w-0 flex-1 rounded-md border border-[#c4cbc7] bg-white p-2 text-xs font-semibold"
+                              className="min-w-0 flex-1 rounded-md border border-line bg-white p-2 text-xs font-semibold"
                             />
                           )}
-                          {uploadingDocId === document.id && <span className="text-xs text-[#115745]">Uploading...</span>}
+                          {uploadingDocId === document.id && <span className="text-xs text-forest">Uploading...</span>}
                         </div>
                       </div>
                     ))}
                   </div>
                 </SettingsPanel>
 
-                <section className="rounded-xl border border-[#c2cac5] bg-white p-3 shadow-sm">
-                  <h3 className="text-base font-extrabold text-[#202621]">Account Status</h3>
+                <section className="rounded-xl border border-line bg-white p-3 shadow-sm">
+                  <h3 className="text-base font-extrabold text-ink">Account Status</h3>
                   <div className="mt-4 grid gap-3">
                     <ProfileStatus label="Verification" value={profile.verificationStatus} />
                     <ProfileStatus label="Payouts" value={profile.payoutStatus} />
@@ -439,16 +439,16 @@ export function VendorProfilePage() {
                   </div>
                 </section>
 
-                <section className="rounded-xl border border-[#c2cac5] bg-white p-3 shadow-sm">
-                  <h3 className="text-base font-extrabold text-[#202621]">Recent Profile Actions</h3>
+                <section className="rounded-xl border border-line bg-white p-3 shadow-sm">
+                  <h3 className="text-base font-extrabold text-ink">Recent Profile Actions</h3>
                   <div className="mt-4 grid gap-2">
                     {profileActions.length === 0 ? (
-                      <p className="rounded-lg bg-[#f8f4ec] px-3 py-2 text-sm font-semibold text-[#66716b]">No profile actions yet.</p>
+                      <p className="rounded-lg bg-[#f8f4ec] px-3 py-2 text-sm font-semibold text-muted">No profile actions yet.</p>
                     ) : (
                       profileActions.map((action) => (
                         <div key={action.id} className="rounded-lg bg-[#f8f4ec] px-3 py-2">
-                          <strong className="block text-sm text-[#202621]">{action.message}</strong>
-                          <span className="text-xs font-bold uppercase text-[#68716c]">{action.time}</span>
+                          <strong className="block text-sm text-ink">{action.message}</strong>
+                          <span className="text-xs font-bold uppercase text-muted">{action.time}</span>
                         </div>
                       ))
                     )}
@@ -466,8 +466,8 @@ export function VendorProfilePage() {
 export function ProfileStatus({ label, value }) {
   return (
     <div className="flex items-center justify-between gap-3 rounded-lg bg-[#f8f4ec] px-3 py-2">
-      <span className="text-sm font-bold text-[#66716b]">{label}</span>
-      <strong className="rounded-full bg-[#d9ecd8] px-2.5 py-1 text-xs font-extrabold uppercase text-[#115745]">{value}</strong>
+      <span className="text-sm font-bold text-muted">{label}</span>
+      <strong className="rounded-full bg-[#d9ecd8] px-2.5 py-1 text-xs font-extrabold uppercase text-forest">{value}</strong>
     </div>
   );
 }

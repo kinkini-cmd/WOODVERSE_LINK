@@ -96,19 +96,19 @@ export function VendorProductionTrackingPage() {
           <div className="mx-auto grid w-full max-w-[1480px] gap-4 px-5 py-6 sm:px-8 lg:px-10">
             <section className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-end">
               <div>
-                <p className="text-sm font-extrabold uppercase tracking-[0.18em] text-[#115745]">Vendor Portal</p>
-                <h1 className="mt-2 text-3xl font-semibold leading-tight text-[#202621]">Production Tracking</h1>
-                <p className="mt-2 max-w-3xl text-sm leading-relaxed text-[#66716b]">
+                <p className="text-sm font-extrabold uppercase tracking-[0.18em] text-forest">Vendor Portal</p>
+                <h1 className="mt-2 text-3xl font-semibold leading-tight text-ink">Production Tracking</h1>
+                <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted">
                   Track active work orders, move items through workshop stages, and monitor production readiness.
                 </p>
               </div>
-              <button onClick={openNewWork} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#115745] px-4 text-sm font-extrabold text-white shadow-sm transition hover:bg-[#0d4638]">
+              <button onClick={openNewWork} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-forest px-4 text-sm font-extrabold text-white shadow-sm transition hover:bg-forest-700">
                 <PackagePlus className="h-5 w-5" />
                 Create Work Order
               </button>
             </section>
 
-            <div className="rounded-lg border border-[#cbd7cf] bg-white px-4 py-3 text-sm font-semibold text-[#115745] shadow-sm">{notice}</div>
+            <div className="rounded-lg border border-[#cbd7cf] bg-white px-4 py-3 text-sm font-semibold text-forest shadow-sm">{notice}</div>
 
             <section className="grid gap-4 md:grid-cols-3">
               <ProductStat icon={Factory} label="Active Works" value={String(activeCount).padStart(2, "0")} />
@@ -116,15 +116,15 @@ export function VendorProductionTrackingPage() {
               <ProductStat icon={CheckCircle2} label="Completed" value={String(completedCount).padStart(2, "0")} />
             </section>
 
-            <section className="grid gap-4 rounded-xl border border-[#c2cac5] bg-white p-3 shadow-sm sm:p-4">
+            <section className="grid gap-4 rounded-xl border border-line bg-white p-3 shadow-sm sm:p-4">
               <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
-                <label className="flex min-h-11 items-center rounded-lg border border-[#c4cbc7] bg-white px-3 text-[#747a76]">
+                <label className="flex min-h-11 items-center rounded-lg border border-line bg-white px-3 text-[#747a76]">
                   <Search className="h-4 w-4 shrink-0" />
                   <input value={query} onChange={(event) => setQuery(event.target.value)} className="min-w-0 flex-1 bg-transparent px-3 text-sm font-semibold outline-none" placeholder="Search work order, order, product, customer..." />
                 </label>
                 <div className="flex flex-wrap gap-2">
                   {["All", ...productionStages].map((item) => (
-                    <button key={item} onClick={() => setStage(item)} className={`min-h-9 rounded-lg px-3 text-sm font-extrabold ${stage === item ? "bg-[#115745] text-white" : "bg-[#f3eee6] text-[#3d4541]"}`}>
+                    <button key={item} onClick={() => setStage(item)} className={`min-h-9 rounded-lg px-3 text-sm font-extrabold ${stage === item ? "bg-forest text-white" : "bg-[#f3eee6] text-slate-700"}`}>
                       {item}
                     </button>
                   ))}
@@ -136,7 +136,7 @@ export function VendorProductionTrackingPage() {
                   <ProductionWorkCard key={work.id} work={work} onEdit={() => openEditWork(work)} onStage={updateWorkStage} onNext={() => moveNextStage(work)} />
                 ))}
               </div>
-              {filteredWorks.length === 0 && <p className="rounded-lg bg-[#f8f4ec] p-3 text-sm font-semibold text-[#66716b]">No production work orders match this filter.</p>}
+              {filteredWorks.length === 0 && <p className="rounded-lg bg-[#f8f4ec] p-3 text-sm font-semibold text-muted">No production work orders match this filter.</p>}
             </section>
           </div>
         </section>
@@ -155,22 +155,22 @@ export function ProductionWorkCard({ work, onEdit, onStage, onNext }) {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <strong className="text-lg text-[#202621]">{work.id}</strong>
-            <span className={`rounded-full px-2.5 py-1 text-xs font-extrabold uppercase ${work.priority === "High Priority" ? "bg-[#fff0f0] text-[#b10015]" : work.priority === "Low Priority" ? "bg-[#e9e4dc] text-[#66716b]" : "bg-[#fff0cd] text-[#8b5633]"}`}>{work.priority}</span>
+            <strong className="text-lg text-ink">{work.id}</strong>
+            <span className={`rounded-full px-2.5 py-1 text-xs font-extrabold uppercase ${work.priority === "High Priority" ? "bg-[#fff0f0] text-[#b10015]" : work.priority === "Low Priority" ? "bg-[#e9e4dc] text-muted" : "bg-[#fff0cd] text-brand-700"}`}>{work.priority}</span>
           </div>
-          <h2 className="mt-2 text-xl font-semibold text-[#202621]">{work.product}</h2>
-          <p className="mt-1 text-sm text-[#66716b]">{work.orderId} - {work.customer}</p>
+          <h2 className="mt-2 text-xl font-semibold text-ink">{work.product}</h2>
+          <p className="mt-1 text-sm text-muted">{work.orderId} - {work.customer}</p>
         </div>
         <span className={`rounded-full px-2.5 py-1 text-xs font-extrabold uppercase ${getProductionTone(work.stage)}`}>{work.stage}</span>
       </div>
 
       <div className="mt-3">
-        <div className="mb-2 flex justify-between text-xs font-extrabold uppercase text-[#66716b]">
+        <div className="mb-2 flex justify-between text-xs font-extrabold uppercase text-muted">
           <span>Progress</span>
           <span>{progress}%</span>
         </div>
         <div className="h-3 overflow-hidden rounded-full bg-[#e9e4dc]">
-          <div className="h-full rounded-full bg-[#115745]" style={{ width: `${progress}%` }} />
+          <div className="h-full rounded-full bg-forest" style={{ width: `${progress}%` }} />
         </div>
       </div>
 
@@ -182,11 +182,11 @@ export function ProductionWorkCard({ work, onEdit, onStage, onNext }) {
       {work.notes && <p className="mt-4 rounded-lg bg-white p-3 text-sm leading-relaxed text-[#545c58]">{work.notes}</p>}
 
       <div className="mt-3 flex flex-wrap gap-2">
-        <select value={work.stage} onChange={(event) => onStage(work, event.target.value)} className="min-h-9 rounded-lg border border-[#c4cbc7] bg-white px-3 text-sm font-extrabold outline-none">
+        <select aria-label="Production stage" value={work.stage} onChange={(event) => onStage(work, event.target.value)} className="min-h-9 rounded-lg border border-line bg-white px-3 text-sm font-extrabold outline-none">
           {productionStages.map((item) => <option key={item}>{item}</option>)}
         </select>
-        <button onClick={onNext} disabled={completed} className="min-h-9 rounded-lg bg-[#115745] px-4 text-sm font-extrabold text-white disabled:cursor-not-allowed disabled:bg-[#c9c3b8]">Next Stage</button>
-        <button onClick={onEdit} className="min-h-9 rounded-lg border border-[#c4cbc7] bg-white px-4 text-sm font-extrabold text-[#3d4541]">Edit</button>
+        <button onClick={onNext} disabled={completed} className="min-h-9 rounded-lg bg-forest px-4 text-sm font-extrabold text-white disabled:cursor-not-allowed disabled:bg-[#c9c3b8]">Next Stage</button>
+        <button onClick={onEdit} className="min-h-9 rounded-lg border border-line bg-white px-4 text-sm font-extrabold text-slate-700">Edit</button>
       </div>
     </article>
   );
@@ -247,14 +247,14 @@ export function ProductionWorkModal({ work, onClose, onSubmit }) {
             <SettingsInput label="Due Date" value={form.dueDate} onChange={(value) => updateField("dueDate", value)} />
           </div>
           <SettingsInput label="Assigned To" value={form.assignedTo} onChange={(value) => updateField("assignedTo", value)} />
-          <label className="grid gap-2 text-sm font-bold text-[#3d4541]">
+          <label className="grid gap-2 text-sm font-bold text-slate-700">
             Notes
-            <textarea value={form.notes} onChange={(event) => updateField("notes", event.target.value)} rows={4} className="rounded-lg border border-[#c4cbc7] bg-white px-3 py-2 font-semibold outline-none transition focus:border-[#115745]" />
+            <textarea value={form.notes} onChange={(event) => updateField("notes", event.target.value)} rows={4} className="rounded-lg border border-line bg-white px-3 py-2 font-semibold outline-none transition focus:border-forest" />
           </label>
         </div>
         <div className="sticky bottom-0 flex flex-wrap justify-end gap-3 border-t border-[#d9d5cd] bg-white px-5 py-4 sm:px-6">
-          <button type="button" onClick={onClose} className="min-h-9 rounded-lg border border-[#c4cbc7] bg-white px-4 text-sm font-extrabold text-[#3d4541]">Cancel</button>
-          <button type="submit" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#115745] px-4 text-sm font-extrabold text-white">
+          <button type="button" onClick={onClose} className="min-h-9 rounded-lg border border-line bg-white px-4 text-sm font-extrabold text-slate-700">Cancel</button>
+          <button type="submit" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-forest px-4 text-sm font-extrabold text-white">
             <Save className="h-4 w-4" />
             {work ? "Save Work Order" : "Create Work Order"}
           </button>

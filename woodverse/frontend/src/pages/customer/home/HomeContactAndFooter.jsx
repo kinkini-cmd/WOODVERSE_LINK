@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { Facebook, Instagram, Linkedin, Mail, MapPin, Phone, Send } from "lucide-react";
+import { navigate } from "../../../utils";
 
 const FOOTER_COLUMNS = [
-  ["Platform", "About", "Features", "Pricing", "Contact"],
-  ["Legal", "Privacy policy", "Terms & conditions", "Cookie policy"],
+  ["Shop", [["All products", "/shop"], ["Furniture", "/furniture"], ["Wooden gifts", "/wooden-gifts"]]],
+  ["Platform", [["Features and pricing", "/features"], ["Become a seller", "/seller"]]],
 ];
 
 export function ContactSection() {
@@ -17,7 +18,7 @@ export function ContactSection() {
           <p className="mt-3 leading-relaxed text-muted">
             Have a partnership question, need a vendor demo, or want help with your next order? Our team is ready to help.
           </p>
-          <dl className="mt-8 grid gap-3 text-sm font-medium">
+          <div className="mt-8 grid gap-3 text-sm font-medium">
             <div className="flex items-center gap-3">
               <Mail className="h-5 w-5 text-forest dark:text-brand-300 shrink-0" />
               <a href="mailto:hello@woodverse.example" className="text-muted hover:text-forest dark:text-brand-300 transition-colors">
@@ -34,7 +35,7 @@ export function ContactSection() {
               <MapPin className="h-5 w-5 text-forest dark:text-brand-300 shrink-0" />
               <span className="text-muted">Colombo, Sri Lanka</span>
             </div>
-          </dl>
+          </div>
           <div className="mt-6 flex gap-3">
             <a href="https://instagram.com" aria-label="Instagram" className="grid h-9 w-9 place-items-center rounded-lg bg-line/50 text-forest dark:text-brand-300 hover:bg-brand-400/10 transition-colors">
               <Instagram className="h-5 w-5" />
@@ -113,31 +114,24 @@ export function HomeFooter() {
             <img src="/assets/woodverse-logo.webp" alt="WoodVerse" className="h-8 w-8 rounded-md" />
             <strong className="text-lg">WoodVerse</strong>
           </div>
-          <p className="mt-3 max-w-xs text-sm leading-relaxed text-brand-300/70">
+          <p className="mt-3 max-w-xs text-sm leading-relaxed text-brand-200">
             The connected platform for customers, vendors, and suppliers in woodcraft.
           </p>
         </div>
-        {FOOTER_COLUMNS.map(([title, ...links]) => (
+        {FOOTER_COLUMNS.map(([title, links]) => (
           <div key={title}>
-            <h3 className="font-medium text-forest dark:text-brand-300">{title}</h3>
-            <nav className="mt-3 grid gap-2 text-sm text-brand-300/70" aria-label={title}>
-              {links.map((link) => (
-                <button
-                  key={link}
-                  onClick={() => {
-                    const target = `#${link.toLowerCase().replaceAll(" ", "-")}`;
-                    document.querySelector(target)?.scrollIntoView({ behavior: "smooth" });
-                  }}
-                  className="text-left hover:text-brand-50 transition-colors"
-                >
-                  {link}
+            <h3 className="font-medium text-brand-300">{title}</h3>
+            <nav className="mt-3 grid gap-2 text-sm text-brand-200" aria-label={title}>
+              {links.map(([label, href]) => (
+                <button key={href} onClick={() => navigate(href)} className="text-left transition-colors hover:text-white">
+                  {label}
                 </button>
               ))}
             </nav>
           </div>
         ))}
       </div>
-      <div className="page-shell mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-line/30 pt-6 text-xs text-brand-300/60">
+      <div className="page-shell mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-line/30 pt-6 text-xs text-brand-200">
         <p>© 2026 WoodVerse. All rights reserved.</p>
         <p>Made for sustainable Sri Lankan craftsmanship.</p>
       </div>

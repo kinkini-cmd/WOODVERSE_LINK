@@ -23,27 +23,28 @@ The API listens on `http://localhost:4000`.
 
 - `PORT`: API port. Default: `4000`.
 - `WEB_ORIGIN`: Comma-separated frontend origins. Default: `http://localhost:5173,http://localhost:5174`.
+- `COOKIE_SAMESITE`: `strict` (default), `lax` or `none`. Use `none` when the frontend is on a different site from the API; it requires HTTPS.
+- `API_RATE_LIMIT_MAX`: Requests per IP address every 15 minutes. Default: `1000`.
+- `RATE_LIMIT_MAX`: Sign-in, sign-up and password reset attempts per IP address every 15 minutes. Default: `20`.
 - `AI_SERVICE_URL`: FastAPI AI service URL. Default: `http://localhost:8000`.
 - `DATABASE_URL`: PostgreSQL connection string, for example `postgresql://woodverse:woodverse@localhost:5432/woodverse`.
 - `DB_SSL`: Set to `true` for managed PostgreSQL providers that require SSL.
-- `DB_POOL_SIZE`: PostgreSQL connection pool size. Default: `10`.
+- `DB_POOL_SIZE`: PostgreSQL connection pool size. Default: `5`.
+- `DB_SSL_CA_FILE` or `DB_SSL_CA`: The database's CA certificate, as a file path or as text. Without one, the connection is encrypted but the server is not verified.
 
 ## PostgreSQL Setup
 
-Create the database and run the schema:
+Create the database, apply the migrations, and create your admin account:
 
 ```bash
 createdb woodverse
-psql "$DATABASE_URL" -f ../../database/schema.sql
+npm run migrate
+ADMIN_EMAIL=you@example.com ADMIN_NAME="Your Name" npm run create-admin
 ```
 
-Load the demo database records. This resets the demo tables and inserts 20 rows into each table in `../../database/schema.sql`.
+The API also applies new migrations when it starts. In production it stops if one fails. For demo data, see `../../database/README.md`.
 
-```bash
-psql "$DATABASE_URL" -f ../../database/seed.sql
-```
-
-When `DATABASE_URL` is set, the API also initializes the schema automatically at startup. Without it, the API keeps using its in-memory demo data so the frontend can still run.
+Without `DATABASE_URL`, the API runs in development with in-memory demo accounts and products.
 
 ## Source Structure
 
@@ -75,7 +76,6 @@ When `DATABASE_URL` is set, the API also initializes the schema automatically at
 ## Socket.IO Events
 
 - `vendor:join`
-- `vendor:thread:open`
 - `vendor:message`
 - `vendor:message:send`
 - `notification:join`

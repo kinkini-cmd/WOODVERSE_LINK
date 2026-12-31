@@ -75,7 +75,7 @@ export function buildFulfillmentPlan(items, catalogProducts) {
     return {
       id: merged.id || `item-${Date.now()}`,
       name: merged.name || 'Custom product',
-      vendor: merged.vendor || 'Vendor review required',
+      vendor: merged.vendor || merged.vendor_name || 'Vendor review required',
       quantity,
       available: Number.isFinite(available) ? available : quantity,
       stock: merged.stock || (manufactureRequired ? 'Out of Stock' : 'In Stock'),

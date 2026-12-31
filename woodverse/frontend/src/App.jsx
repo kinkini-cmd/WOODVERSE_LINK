@@ -195,7 +195,7 @@ export default function App() {
 
   return (
     <div className={theme === "dark" ? "min-h-screen bg-forest-950 text-brand-100" : "min-h-screen bg-paper text-ink"}>
-      {!isAuthPage && !isStandalonePage && page !== "home" && <Header path={path} theme={theme} cartCount={cartCount} isLoggedIn={isLoggedIn} role={session?.role} onToggleTheme={toggleTheme} onLogout={handleLogout} showChatLink={["shop", "furniture", "gifts"].includes(page)} />}
+      {!isAuthPage && !isStandalonePage && page !== "home" && <Header path={path} theme={theme} cartCount={cartCount} isLoggedIn={isLoggedIn} role={session?.role} onToggleTheme={toggleTheme} onLogout={handleLogout} showChatLink={headerChatPages.has(page)} />}
       {isBlocked ? (
         <RouteLoading standalone={isStandalonePage} />
       ) : (
@@ -244,15 +244,19 @@ export default function App() {
         </Suspense>
       </ErrorBoundary>
       )}
-      {page !== "chatbot" && !isAuthPage && !isStandalonePage && !isBlocked && <ChatLauncher hideOnMobile={["shop", "furniture", "gifts"].includes(page)} />}
+      {page !== "chatbot" && !isAuthPage && !isStandalonePage && !isBlocked && <ChatLauncher hideOnMobile={headerChatPages.has(page)} />}
     </div>
   );
 }
 
+// On phones these pages link to the assistant from the header, because the floating
+// button would sit on top of products, prices, and checkout controls.
+const headerChatPages = new Set(["shop", "furniture", "gifts", "productDetails", "cart", "delivery", "payment"]);
+
 function RouteLoading({ standalone }) {
   return (
     <div className={`grid place-items-center ${standalone ? "min-h-screen" : "min-h-[calc(100svh-80px)]"}`}>
-      <div className="h-9 w-9 animate-spin rounded-full border-4 border-emerald-100 border-t-[#1c614f]" aria-label="Loading" />
+      <div className="h-9 w-9 animate-spin rounded-full border-4 border-emerald-100 border-t-[#1c614f]" role="status" aria-label="Loading" />
     </div>
   );
 }

@@ -106,7 +106,7 @@ export function SellerPage() {
           </div>
           <div className="p-5">
             <strong className="break-words text-forest dark:text-emerald-200">Vendor profile review</strong>
-            <p className="mt-1 break-words leading-snug text-slate-500 dark:text-slate-400">Typical approval in 2-3 business days</p>
+            <p className="mt-1 break-words leading-snug text-muted">Typical approval in 2-3 business days</p>
           </div>
         </div>
       </section>
@@ -118,7 +118,7 @@ export function SellerPage() {
               <article key={item} className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/50">
                 <span className="font-extrabold text-forest dark:text-emerald-200">{String(index + 1).padStart(2, "0")}</span>
                 <h3 className="mt-1 break-words font-bold leading-snug">{item}</h3>
-                <p className="mt-2 break-words leading-snug text-slate-500 dark:text-slate-400">
+                <p className="mt-2 break-words leading-snug text-muted">
                   Showcase products and manage marketplace workflows.
                 </p>
               </article>

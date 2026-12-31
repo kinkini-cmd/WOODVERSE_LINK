@@ -6,9 +6,13 @@ from conftest import SERVICE_KEY, short_ref
 
 
 class TestApiKeyEnforcement:
-    def test_health_requires_the_service_key(self, client):
+    def test_health_is_open_but_reveals_nothing(self, client):
         response = client.get("/health")
-        assert response.status_code == 403
+        assert response.status_code == 200
+        assert response.json() == {"ok": True}
+
+    def test_health_details_require_the_service_key(self, client):
+        assert client.get("/health/details").status_code == 403
 
     def test_chat_requires_the_service_key(self, client):
         response = client.post("/ai/chat", json={"message": "where is my order"})
@@ -22,7 +26,7 @@ class TestApiKeyEnforcement:
         assert client.post("/ai/stock-decision", json={"items": []}).status_code == 403
 
     def test_health_returns_service_metadata(self, client, auth_headers):
-        response = client.get("/health", headers=auth_headers)
+        response = client.get("/health/details", headers=auth_headers)
         assert response.status_code == 200
         body = response.json()
         assert body["ok"] is True

@@ -3,6 +3,8 @@ import bcrypt from "bcryptjs";
 import { databaseConfigured, query } from "../db.js";
 import { authenticateToken, isAdmin } from "../middleware/auth.js";
 import { asyncHandler } from "../utils/helpers.js";
+import { recordAudit } from "../utils/audit.js";
+import { disconnectUser } from "../socket.js";
 
 export const usersRouter = Router();
 
@@ -16,7 +18,7 @@ usersRouter.post("/api/users", authenticateToken, isAdmin, asyncHandler(async (r
   const passwordHash = password ? await bcrypt.hash(password, 12) : null;
   const result = await query("INSERT INTO users (email, full_name, role, password_hash, status) VALUES ($1, $2, $3, $4, $5) RETURNING id, email, full_name, role, status, created_at", [email.toLowerCase(), fullName, role, passwordHash, role === "customer" || role === "admin" ? "active" : "pending_approval"]);
   const user = result.rows[0];
-  delete user.password_hash;
+  await recordAudit(request.user, { action: "user.create", targetType: "user", targetId: user.id, detail: `Created ${user.role} account ${user.email}.` });
   response.status(201).json({ user });
 }));
 
@@ -43,5 +45,8 @@ usersRouter.patch("/api/users/:id/status", authenticateToken, isAdmin, asyncHand
     [status, request.params.id]
   );
   if (!result.rows.length) return response.status(404).json({ error: "User not found." });
-  return response.json({ user: result.rows[0] });
+  const user = result.rows[0];
+  if (user.status !== "active") disconnectUser(request.io, user.id);
+  await recordAudit(request.user, { action: "user.status", targetType: "user", targetId: user.id, detail: `Set ${user.email} to ${user.status}.` });
+  return response.json({ user });
 }));

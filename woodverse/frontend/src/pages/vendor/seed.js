@@ -12,6 +12,7 @@ import {
   Truck,
   Warehouse,
 } from "lucide-react";
+import { sampleDate } from "../../lib/sampleDates.js";
 
 export const initialVendorProducts = [
   {
@@ -94,22 +95,23 @@ export const initialVendorShipments = [
   { id: "SHP-3302", type: "Customer Delivery", reference: "#WV-9478", contact: "Demo Customer 2", destination: "Kandy", carrier: "Express Move", status: "Delivered", date: "2026-07-30", items: "Oak wardrobe", priority: "Normal" },
 ];
 
+// Values are filled in from the vendor's live orders, products, and quotations.
 export const stats = [
-  { icon: Archive, label: "Total Sales", value: "LKR 1.2M", helper: "+12%", tone: "bg-[#ffc090] text-[#8b5633]" },
-  { icon: Boxes, label: "Active Products", value: "156", helper: "428 total", tone: "bg-[#2f6757] text-white" },
-  { icon: ShoppingCart, label: "New Orders", value: "24", helper: "9 new", tone: "bg-[#4f6b4e] text-white", badge: true },
-  { icon: Factory, label: "Active Works", value: "32", helper: "Live", tone: "bg-[#d5e2ef] text-[#3c72a0]" },
-  { icon: FileText, label: "Pending Quotes", value: "18", helper: "Review", tone: "bg-[#ffe4b8] text-[#c47b23]" },
-  { icon: AlertTriangle, label: "Low Materials", value: "05", helper: "Order", tone: "bg-[#f8b8b8] text-[#b10015]", danger: true },
+  { icon: Archive, key: "sales", label: "Total Sales", tone: "bg-[#ffc090] text-brand-700" },
+  { icon: Boxes, key: "products", label: "Active Products", tone: "bg-[#2f6757] text-white" },
+  { icon: ShoppingCart, key: "newOrders", label: "New Orders", tone: "bg-[#4f6b4e] text-white", badge: true },
+  { icon: Factory, key: "works", label: "Active Works", tone: "bg-[#d5e2ef] text-[#3c72a0]" },
+  { icon: FileText, key: "quotes", label: "Pending Quotes", tone: "bg-[#ffe4b8] text-[#c47b23]" },
+  { icon: AlertTriangle, key: "lowStock", label: "Low Stock Products", tone: "bg-[#f8b8b8] text-[#b10015]", danger: true },
 ];
 
 export const initialOrders = [
-  { id: "#WV-9482", customer: "Demo Customer 3", initials: "DC", product: "Teak executive desk", date: "Oct 24, 2023", dueDate: "Nov 08, 2023", amount: "LKR 245,000", status: "Processing", tone: "bg-[#ffd0a8] text-[#8b5633]" },
-  { id: "#WV-9481", customer: "Demo Customer", initials: "DC", product: "Mahogany coffee table", date: "Oct 23, 2023", dueDate: "Nov 02, 2023", amount: "LKR 89,000", status: "Completed", tone: "bg-[#d9ecd8] text-[#2f6757]" },
-  { id: "#WV-9480", customer: "Demo Customer 4", initials: "DC", product: "Full dining room set", date: "Oct 22, 2023", dueDate: "Nov 18, 2023", amount: "LKR 1,240,000", status: "Awaiting Payment", tone: "bg-[#fff0cd] text-[#d2861d]" },
-  { id: "#WV-9479", customer: "Demo Customer 5", initials: "DC", product: "Walnut TV console", date: "Oct 20, 2023", dueDate: "Nov 05, 2023", amount: "LKR 168,000", status: "Processing", tone: "bg-[#ffd0a8] text-[#8b5633]" },
-  { id: "#WV-9478", customer: "Demo Customer 2", initials: "DC", product: "Oak wardrobe", date: "Oct 18, 2023", dueDate: "Oct 31, 2023", amount: "LKR 310,000", status: "Completed", tone: "bg-[#d9ecd8] text-[#2f6757]" },
-  { id: "#WV-9477", customer: "Demo Customer 6", initials: "DC", product: "Custom lounge chair", date: "Oct 16, 2023", dueDate: "Nov 10, 2023", amount: "LKR 126,500", status: "Cancelled", tone: "bg-[#ece7df] text-[#66716b]" },
+  { id: "#WV-9482", customer: "Demo Customer 3", initials: "DC", product: "Teak executive desk", date: sampleDate(-1, { year: true }), dueDate: sampleDate(14, { year: true }), amount: "LKR 245,000", status: "Processing", tone: "bg-[#ffd0a8] text-brand-900" },
+  { id: "#WV-9481", customer: "Demo Customer", initials: "DC", product: "Mahogany coffee table", date: sampleDate(-2, { year: true }), dueDate: sampleDate(8, { year: true }), amount: "LKR 89,000", status: "Completed", tone: "bg-[#d9ecd8] text-[#2f6757]" },
+  { id: "#WV-9480", customer: "Demo Customer 4", initials: "DC", product: "Full dining room set", date: sampleDate(-3, { year: true }), dueDate: sampleDate(24, { year: true }), amount: "LKR 1,240,000", status: "Awaiting Payment", tone: "bg-[#fff0cd] text-amber-800" },
+  { id: "#WV-9479", customer: "Demo Customer 5", initials: "DC", product: "Walnut TV console", date: sampleDate(-5, { year: true }), dueDate: sampleDate(11, { year: true }), amount: "LKR 168,000", status: "Processing", tone: "bg-[#ffd0a8] text-brand-900" },
+  { id: "#WV-9478", customer: "Demo Customer 2", initials: "DC", product: "Oak wardrobe", date: sampleDate(-7, { year: true }), dueDate: sampleDate(6, { year: true }), amount: "LKR 310,000", status: "Completed", tone: "bg-[#d9ecd8] text-[#2f6757]" },
+  { id: "#WV-9477", customer: "Demo Customer 6", initials: "DC", product: "Custom lounge chair", date: sampleDate(-9, { year: true }), dueDate: sampleDate(16, { year: true }), amount: "LKR 126,500", status: "Cancelled", tone: "bg-[#ece7df] text-muted" },
 ];
 
 export const initialQuotations = [

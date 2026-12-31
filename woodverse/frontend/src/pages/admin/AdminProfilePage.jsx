@@ -13,17 +13,17 @@ export function AdminProfilePage({ profile, auditLog, onChange, onToggle, onSave
     <section className="grid gap-4">
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-end">
         <div>
-          <h2 className="text-2xl font-extrabold text-[#104d3f]">Admin Profile</h2>
-          <p className="mt-1 max-w-3xl text-sm leading-relaxed text-[#66716b]">
+          <h2 className="text-2xl font-extrabold text-forest">Admin Profile</h2>
+          <p className="mt-1 max-w-3xl text-sm leading-relaxed text-muted">
             Manage administrator identity, access level, security alerts, and platform notification preferences.
           </p>
         </div>
         <div className="flex flex-wrap gap-3">
-          <button onClick={onExport} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-[#c6cdc8] bg-white px-4 text-sm font-extrabold text-[#3d4541]">
+          <button onClick={onExport} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-line bg-white px-4 text-sm font-extrabold text-slate-700">
             <Download className="h-4 w-4" />
             Export
           </button>
-          <button onClick={onReset} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#e9e4dc] px-4 text-sm font-extrabold text-[#3d4541]">
+          <button onClick={onReset} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#e9e4dc] px-4 text-sm font-extrabold text-slate-700">
             <RefreshCw className="h-4 w-4" />
             Reset
           </button>
@@ -57,15 +57,15 @@ export function AdminProfilePage({ profile, auditLog, onChange, onToggle, onSave
           </SettingsSection>
 
           <div className="flex flex-wrap gap-3">
-            <button type="submit" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#104d3f] px-4 text-sm font-extrabold text-white">
+            <button type="submit" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-forest px-4 text-sm font-extrabold text-white">
               <CheckCircle2 className="h-4 w-4" />
               Save Profile
             </button>
-            <button type="button" onClick={onPasswordReset} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-[#c6cdc8] bg-white px-4 text-sm font-extrabold text-[#3d4541]">
+            <button type="button" onClick={onPasswordReset} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-line bg-white px-4 text-sm font-extrabold text-slate-700">
               <Settings className="h-4 w-4" />
               Reset Password
             </button>
-            <button type="button" onClick={onExport} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-[#c6cdc8] bg-white px-4 text-sm font-extrabold text-[#3d4541]">
+            <button type="button" onClick={onExport} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-line bg-white px-4 text-sm font-extrabold text-slate-700">
               <Download className="h-4 w-4" />
               Export Profile
             </button>
@@ -73,12 +73,12 @@ export function AdminProfilePage({ profile, auditLog, onChange, onToggle, onSave
         </form>
 
         <aside className="grid content-start gap-4">
-          <section className="rounded-xl border border-[#c6cdc8] bg-white p-3 text-center shadow-sm">
-            <span className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-[#104d3f] text-2xl font-extrabold text-white">
+          <section className="rounded-xl border border-line bg-white p-3 text-center shadow-sm">
+            <span className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-forest text-2xl font-extrabold text-white">
               {getDirectoryInitials(profile.name)}
             </span>
-            <h3 className="mt-4 text-xl font-extrabold text-[#202621]">{profile.name}</h3>
-            <p className="mt-1 text-sm font-semibold text-[#66716b]">{profile.role}</p>
+            <h3 className="mt-4 text-xl font-extrabold text-ink">{profile.name}</h3>
+            <p className="mt-1 text-sm font-semibold text-muted">{profile.role}</p>
             <div className="mt-3 grid gap-3 text-left">
               <ProfileDetail label="Access" value={profile.accessLevel} />
               <ProfileDetail label="Department" value={profile.department} />
@@ -90,12 +90,12 @@ export function AdminProfilePage({ profile, auditLog, onChange, onToggle, onSave
           <SettingsSection title="Recent Admin Audit" detail="Profile and system actions performed by admin.">
             <div className="grid gap-2">
               {auditLog.length === 0 ? (
-                <p className="rounded-lg bg-[#f8f4ec] px-3 py-2 text-sm font-semibold text-[#66716b]">No audit entries yet.</p>
+                <p className="rounded-lg bg-[#f8f4ec] px-3 py-2 text-sm font-semibold text-muted">No audit entries yet.</p>
               ) : (
                 auditLog.slice(0, 6).map((entry) => (
                   <article key={entry.id} className="rounded-lg bg-[#f8f4ec] px-3 py-2">
-                    <strong className="block text-sm text-[#202621]">{entry.message}</strong>
-                    <span className="text-xs font-extrabold uppercase text-[#66716b]">{entry.actor} - {entry.time}</span>
+                    <strong className="block text-sm text-ink">{entry.message}</strong>
+                    <span className="text-xs font-extrabold uppercase text-muted">{entry.actor} - {entry.time}</span>
                   </article>
                 ))
               )}
@@ -110,8 +110,8 @@ export function AdminProfilePage({ profile, auditLog, onChange, onToggle, onSave
 export function ProfileDetail({ label, value }) {
   return (
     <div className="flex items-center justify-between gap-3 rounded-lg bg-[#f8f4ec] px-3 py-2">
-      <span className="text-sm font-bold text-[#66716b]">{label}</span>
-      <strong className="text-sm text-[#202621]">{value}</strong>
+      <span className="text-sm font-bold text-muted">{label}</span>
+      <strong className="text-sm text-ink">{value}</strong>
     </div>
   );
 }

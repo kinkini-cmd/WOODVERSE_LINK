@@ -3,8 +3,8 @@
  * No external dependencies. Unit-testable with fixtures.
  */
 
-export const DEFAULT_DELIVERY_FEE = 7500; // LKR cents
-export const DEFAULT_ASSURANCE_FEE = 3500; // LKR cents
+export const DEFAULT_DELIVERY_FEE = 7500; // LKR
+export const DEFAULT_ASSURANCE_FEE = 3500; // LKR
 
 /**
  * Calculates order pricing from line items and fees.
@@ -29,24 +29,4 @@ export function calculatePricing(lineItems, options = {}) {
   const total = Math.round((subtotal + delivery + assurance) * 100) / 100;
 
   return { subtotal, delivery, assurance, total };
-}
-
-/**
- * Builds line items with pricing from fulfillment plan and catalog products.
- * @param {Array<Object>} fulfillmentPlan - Output from FulfillmentPlanner
- * @param {Array<Object>} catalogProducts - Pre-fetched catalog products
- * @returns {Array<{unitPrice: number, quantity: number, productId: string}>}
- */
-export function buildLineItems(fulfillmentPlan, catalogProducts) {
-  return fulfillmentPlan.map((planItem) => {
-    const product = catalogProducts.find(
-      (p) => p.id === planItem.id || p.name === planItem.name
-    );
-    const unitPrice = product ? Number(product.price) : 0;
-    return {
-      unitPrice,
-      quantity: planItem.quantity,
-      productId: product ? product.id : planItem.id,
-    };
-  });
 }

@@ -5,10 +5,6 @@ export function BrandLogo({ className = "", imageClassName = "h-9 w-9", textClas
         src="/assets/woodverse-logo.webp"
         alt=""
         className={`shrink-0 object-contain ${imageClassName}`}
-        onError={(e) => {
-          e.currentTarget.src = "/assets/woodverse-logo.png";
-          e.currentTarget.onError = null;
-        }}
       />
       <span className="min-w-0">
         <span className={`block break-words font-extrabold leading-none ${textClassName}`}>WoodVerse</span>

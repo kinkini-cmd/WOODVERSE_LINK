@@ -2,6 +2,8 @@
 -- Generated: node -e "const bcrypt = require('bcryptjs'); bcrypt.hash('password123', 12).then(h => console.log(h))"
 INSERT INTO users (id, email, role, full_name, status, password_hash)
 VALUES
+  ('00000000-0000-4000-8000-000000000001', 'admin@woodverse.example', 'admin', 'Demo Admin', 'active', '$2b$12$UhrMw6BDOLFVdP.NzvNiCOkjd.uL.bl178oeJ6mQ4HOIWq8px9/Q2'),
+  ('00000000-0000-4000-8000-000000000002', 'customer@woodverse.example', 'customer', 'Demo Customer', 'active', '$2b$12$UhrMw6BDOLFVdP.NzvNiCOkjd.uL.bl178oeJ6mQ4HOIWq8px9/Q2'),
   ('00000000-0000-4000-8000-000000000101', 'vendor01@woodverse.example', 'vendor', 'Moratuwa Crafts Admin', 'active', '$2b$12$UhrMw6BDOLFVdP.NzvNiCOkjd.uL.bl178oeJ6mQ4HOIWq8px9/Q2'),
   ('00000000-0000-4000-8000-000000000102', 'vendor02@woodverse.example', 'vendor', 'Ceylon Woods Admin', 'active', '$2b$12$UhrMw6BDOLFVdP.NzvNiCOkjd.uL.bl178oeJ6mQ4HOIWq8px9/Q2'),
   ('00000000-0000-4000-8000-000000000103', 'vendor03@woodverse.example', 'vendor', 'Urban Log Admin', 'active', '$2b$12$UhrMw6BDOLFVdP.NzvNiCOkjd.uL.bl178oeJ6mQ4HOIWq8px9/Q2'),

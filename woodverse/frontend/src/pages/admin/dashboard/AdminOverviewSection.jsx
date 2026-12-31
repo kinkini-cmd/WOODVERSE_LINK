@@ -1,6 +1,8 @@
 import { Boxes, ChevronRight, RefreshCw } from "lucide-react";
 import { ActivityItem, AdminMetricCard, AdminPanel, HealthLine } from "../dashboardParts";
-import { metricCards, provinceSales } from "../seed.js";
+import { metricCards } from "../seed.js";
+import { formatPrice } from "../../../utils";
+import { SampleDataNotice } from "../../../components/SampleDataNotice";
 
 export function PendingApprovalsPanel({ approvals, onViewAll, onApprove, onReview }) {
   return (
@@ -37,7 +39,7 @@ export function PendingApprovalsPanel({ approvals, onViewAll, onApprove, onRevie
                 </td>
                 <td className="px-4 py-4 text-muted">{item.requested}</td>
                 <td className="px-4 py-4">
-                  <span className="font-bold text-amber-600 dark:text-amber-400">• {item.status}</span>
+                  <span className="font-bold text-amber-800 dark:text-amber-400">• {item.status}</span>
                 </td>
                 <td className="px-6 py-4">
                   <div className="flex gap-2">
@@ -81,16 +83,10 @@ export function AdminOverviewSection({
   onToggleShowAllActivities,
   onOpenSupport,
 }) {
-  const cards = liveMetrics
-    ? [
-        { ...metricCards[0], value: `LKR ${new Intl.NumberFormat("en-LK").format(liveMetrics.totalRevenue)}` },
-        { ...metricCards[1], value: String(liveMetrics.totalOrders) },
-        { ...metricCards[2], value: String(liveMetrics.activeVendors) },
-        { ...metricCards[3], value: String(liveMetrics.pendingApprovals) },
-        { ...metricCards[4], value: String(liveMetrics.customers) },
-        { ...metricCards[5], value: String(liveMetrics.totalProducts) },
-      ]
-    : metricCards;
+  const cards = metricCards.map(({ key, currency, ...card }) => {
+    const value = liveMetrics?.[key];
+    return { ...card, value: value == null ? "—" : currency ? formatPrice(value) : new Intl.NumberFormat("en-LK").format(value) };
+  });
 
   const healthLines = systemHealth
     ? [
@@ -99,9 +95,7 @@ export function AdminOverviewSection({
         { ...systemHealth.aiService, tone: systemHealth.aiService?.value >= 80 ? "bg-green-300" : "bg-amber-300" },
       ]
     : [
-        { label: "Inventory Sync", status: "Optimal", value: 94, tone: "bg-green-300" },
-        { label: "Payment Gateway", status: "Active", value: 100, tone: "bg-white" },
-        { label: "Logistics API", status: "Delay", value: 66, tone: "bg-amber-300" },
+        { label: "Platform status", status: "Unavailable", value: 0, tone: "bg-amber-300" },
       ];
 
   return (
@@ -114,6 +108,7 @@ export function AdminOverviewSection({
 
       <section className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_290px]">
         <div className="grid content-start gap-4">
+          <SampleDataNotice>The totals above are live. Pending approvals and recent activity include sample entries. Open Vendors to review real applications.</SampleDataNotice>
           <PendingApprovalsPanel
             approvals={visibleApprovals}
             onViewAll={onOpenApprovalManager}
@@ -121,22 +116,10 @@ export function AdminOverviewSection({
             onReview={onReview}
           />
 
-          <AdminPanel title="Regional Sales Performance" detail="Volume comparison across Sri Lankan provinces">
-            <div className="grid h-56 grid-cols-5 items-end gap-4 px-6 pt-8">
-              {provinceSales.map(([province, value]) => (
-                <div key={province} className="grid h-full content-end gap-2">
-                  <div className="flex h-40 items-end rounded-t-lg bg-line/50">
-                    <div className="w-full rounded-t-lg bg-brand-400" style={{ height: `${value}%` }} />
-                  </div>
-                  <span className="text-center text-xs font-medium text-muted">{province}</span>
-                </div>
-              ))}
-            </div>
-          </AdminPanel>
         </div>
 
         <aside className="grid content-start gap-4">
-          <section className="rounded-xl bg-brand-600 p-4 text-white shadow-xl shadow-brand-600/20">
+          <section className="rounded-xl bg-brand-700 p-4 text-white shadow-xl shadow-brand-600/20">
             <div className="mb-6 flex items-center gap-3">
               <span className="grid h-11 w-11 place-items-center rounded-lg bg-white/15">
                 <Boxes className="h-5 w-5" />
@@ -152,8 +135,8 @@ export function AdminOverviewSection({
                 tone={line.tone}
               />
             ))}
-            <p className="mt-3 rounded-lg border border-white/15 bg-white/10 p-4 text-sm font-medium italic leading-relaxed text-white/80">
-              {systemHealth ? "Live dependency probes from Express API, PostgreSQL, and AI NLU service." : "Next scheduled maintenance in 14 hours. No downtime expected."}
+            <p className="mt-3 rounded-lg border border-white/15 bg-white/10 p-4 text-sm font-medium italic leading-relaxed text-white">
+              {systemHealth ? "Live status of the store, database, and assistant." : "We could not check the platform status. Refresh to try again."}
             </p>
           </section>
 
@@ -182,7 +165,7 @@ export function AdminOverviewSection({
           </section>
 
           <section className="rounded-xl border border-line/30 bg-line/50 p-4 dark:border-line/20 dark:bg-slate-900/50">
-            <h3 className="text-xl font-bold text-amber-600 dark:text-amber-300">Need Assistance?</h3>
+            <h3 className="text-xl font-bold text-amber-800 dark:text-amber-300">Need Assistance?</h3>
             <p className="mt-3 text-sm leading-relaxed text-muted">
               Our dedicated ERP support team is available for enterprise-level troubleshooting.
             </p>

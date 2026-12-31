@@ -10,6 +10,12 @@ const config = {
   DATABASE_URL: process.env.DATABASE_URL || "",
   DB_SSL: process.env.DB_SSL === "true",
   DB_POOL_SIZE: Number(process.env.DB_POOL_SIZE || 5),
+  // With DB_SSL on, set one of these so the server's certificate is checked. DB_SSL_CA holds
+  // the certificate text; DB_SSL_VERIFY=true is for certificates from a public authority.
+  DB_SSL_CA: (process.env.DB_SSL_CA || "").replaceAll("\\n", "\n"),
+  DB_SSL_CA_FILE: process.env.DB_SSL_CA_FILE || "",
+  DB_SSL_VERIFY: process.env.DB_SSL_VERIFY === "true",
+  SUPABASE_POOLER_HOST: process.env.SUPABASE_POOLER_HOST || "",
 
   // JWT configuration
   JWT_SECRET: process.env.JWT_SECRET || "",
@@ -19,7 +25,9 @@ const config = {
 
   // Rate limiting
   RATE_LIMIT_WINDOW_MS: Number(process.env.RATE_LIMIT_WINDOW_MS || 15 * 60 * 1000),
+  // RATE_LIMIT_MAX covers sign-in, sign-up and password reset; API_RATE_LIMIT_MAX the rest.
   RATE_LIMIT_MAX: Number(process.env.RATE_LIMIT_MAX || 20),
+  API_RATE_LIMIT_MAX: Number(process.env.API_RATE_LIMIT_MAX || 1000),
 
   // AI Service configuration
   AI_SERVICE_URL: process.env.AI_SERVICE_URL || "http://localhost:8000",
@@ -35,10 +43,15 @@ const config = {
   ALLOWED_IMAGE_MIME_TYPES: ["image/jpeg", "image/png", "image/webp"],
 
   // CORS configuration
-  CORS_ORIGINS: (process.env.CORS_ORIGINS || "http://localhost:5173,http://localhost:5174,http://localhost:4000")
+  // WEB_ORIGIN is the name used in the deployment guides; CORS_ORIGINS wins if both are set.
+  CORS_ORIGINS: (process.env.CORS_ORIGINS || process.env.WEB_ORIGIN || "http://localhost:5173,http://localhost:5174,http://localhost:4000")
     .split(",")
-    .map((origin) => origin.trim())
+    .map((origin) => origin.trim().replace(/\/+$/, ""))
     .filter(Boolean),
+
+  // "strict" suits a frontend and API on the same site. Use "none" when they are on
+  // different sites, such as Vercel and Railway; browsers then require HTTPS.
+  COOKIE_SAMESITE: ["strict", "lax", "none"].includes(process.env.COOKIE_SAMESITE) ? process.env.COOKIE_SAMESITE : "strict",
 
   // Frontend URLs
   FRONTEND_URL: process.env.FRONTEND_URL || "http://localhost:5173",

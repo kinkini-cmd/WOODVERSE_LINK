@@ -4,9 +4,10 @@ const OrderDAO = {
   /**
    * Create a new order in the database.
    * @param {Object} orderData - The order data from the service layer.
+   * @param {Object} [client] - A transaction client; defaults to the shared pool.
    * @returns {Promise<Object>} The created order object.
    */
-  async create(orderData) {
+  async create(orderData, client = { query }) {
     const {
       customerId,
       vendorId,
@@ -15,11 +16,12 @@ const OrderDAO = {
       requiresManufacturing,
       fulfillmentPlan,
       shippingAddress,
+      idempotencyKey,
     } = orderData;
 
-    const result = await query(
-      `INSERT INTO orders (customer_id, vendor_id, status, total_amount, requires_manufacturing, fulfillment_plan, shipping_address)
-       VALUES ($1, $2, $3, $4, $5, $6, $7)
+    const result = await client.query(
+      `INSERT INTO orders (customer_id, vendor_id, status, total_amount, requires_manufacturing, fulfillment_plan, shipping_address, idempotency_key)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
        RETURNING *`,
       [
         customerId,
@@ -29,10 +31,25 @@ const OrderDAO = {
         requiresManufacturing,
         fulfillmentPlan,
         shippingAddress,
+        idempotencyKey || null,
       ]
     );
 
     return result.rows[0];
+  },
+
+  async findByIdempotencyKey(client, customerId, idempotencyKey) {
+    const result = await client.query(
+      "SELECT * FROM orders WHERE customer_id = $1 AND idempotency_key = $2",
+      [customerId, idempotencyKey]
+    );
+    return result.rows[0] || null;
+  },
+
+  /** Find an order and lock it until the transaction ends. */
+  async findByIdForUpdate(client, orderId) {
+    const result = await client.query("SELECT * FROM orders WHERE id = $1 FOR UPDATE", [orderId]);
+    return result.rows[0] || null;
   },
 
   /**
@@ -127,7 +144,7 @@ const OrderDAO = {
    * @param {string} status - The new status.
    * @returns {Promise<Object>} The updated order object.
    */
-  async updateStatus(orderId, status) {
+  async updateStatus(orderId, status, client = { query }) {
     const VALID_STATUSES = [
       "vendor_approval",
       "processing",
@@ -142,7 +159,7 @@ const OrderDAO = {
       throw new Error("Invalid status value.");
     }
 
-    const result = await query(
+    const result = await client.query(
       "UPDATE orders SET status = $1, updated_at = NOW() WHERE id = $2 RETURNING *",
       [status, orderId]
     );

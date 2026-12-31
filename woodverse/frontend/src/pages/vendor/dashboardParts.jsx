@@ -7,7 +7,7 @@ export function StatCard({ stat }) {
     <article className={`grid min-h-[116px] content-between rounded-xl border border-line/30 bg-paper p-3 shadow-sm ${stat.danger ? "border-red-400/30 bg-red-50 dark:bg-red-950/20 text-red-600" : ""}`}>
       <div className="flex items-start justify-between gap-3">
         <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${stat.tone}`}><stat.icon className="h-5 w-5" /></span>
-        {stat.helper && <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${stat.danger ? "bg-red-500 text-white" : "bg-brand-400/10 text-forest dark:text-brand-300 dark:bg-brand-400/20 dark:text-brand-300"}`}>{stat.helper}</span>}
+        {stat.helper && <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${stat.danger ? "bg-red-600 text-white" : "bg-brand-400/10 text-forest dark:text-brand-300 dark:bg-brand-400/20 dark:text-brand-300"}`}>{stat.helper}</span>}
       </div>
       <div>
         <h2 className="text-xs font-medium text-muted">{stat.label}</h2>
@@ -56,7 +56,7 @@ export function SystemAlerts({ alerts, onClear, onManageAll }) {
           <h2 className="text-xl font-bold text-ink dark:text-brand-50">System Alerts</h2>
           <p className="mt-1 text-sm text-muted">Operational items requiring action.</p>
         </div>
-        <span className="text-xs font-medium text-red-500">Live</span>
+        <span className="text-xs font-medium text-red-700">Live</span>
       </div>
 
       <div className="grid gap-3">
@@ -70,7 +70,7 @@ export function SystemAlerts({ alerts, onClear, onManageAll }) {
           return (
             <article key={alert.id} className={`rounded-lg border-l-4 p-4 ${alert.tone}`}>
               <div className="grid grid-cols-[24px_minmax(0,1fr)] gap-3">
-                <Icon className="h-5 w-5 text-red-500" />
+                <Icon className="h-5 w-5 text-red-700" />
                 <div>
                   <strong className="block text-sm leading-tight text-ink dark:text-brand-50">{alert.title}</strong>
                   <p className="mt-2 text-sm leading-relaxed text-muted">{alert.detail}</p>
@@ -136,7 +136,7 @@ export function AlertManagerModal({ alerts, resolvedAlerts, onClose, onResolve, 
               Managed Alerts ({resolvedAlerts.length})
             </button>
           </div>
-          <button onClick={onResolveAll} disabled={alerts.length === 0} className="min-h-9 rounded-md bg-red-500 px-4 text-sm font-medium text-white hover:bg-red-600 transition-colors disabled:cursor-not-allowed disabled:bg-line disabled:text-muted">
+          <button onClick={onResolveAll} disabled={alerts.length === 0} className="min-h-9 rounded-md bg-red-600 px-4 text-sm font-medium text-white hover:bg-red-600 transition-colors disabled:cursor-not-allowed disabled:bg-line disabled:text-muted">
             Mark All Managed
           </button>
         </div>
@@ -155,7 +155,7 @@ export function AlertManagerModal({ alerts, resolvedAlerts, onClose, onResolve, 
                 <div className="grid gap-4 lg:grid-cols-[1fr_auto] lg:items-start">
                   <div className="grid grid-cols-[32px_minmax(0,1fr)] gap-3">
                     <span className="grid h-8 w-8 place-items-center rounded-full bg-paper dark:bg-slate-800/50">
-                      <Icon className="h-5 w-5 text-red-500" />
+                      <Icon className="h-5 w-5 text-red-700" />
                     </span>
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
@@ -197,7 +197,7 @@ export function NotificationCenterModal({ notifications, readIds, status, onClos
   const customerCount = notifications.filter((item) => item.audience === "Customer").length;
 
   return (
-    <ModalShell title="Notification Center" subtitle="Supplier and customer updates connected through Socket.IO." onClose={onClose} size="large">
+    <ModalShell title="Notification Center" subtitle="Supplier and customer updates." onClose={onClose} size="large">
       <div className="grid max-h-[calc(90vh-86px)] gap-3 overflow-y-auto px-5 py-5 sm:px-6">
         <div className="grid gap-3 lg:grid-cols-[1fr_auto] lg:items-center">
           <div className="grid gap-3 sm:grid-cols-4">
@@ -246,7 +246,7 @@ export function NotificationCenterModal({ notifications, readIds, status, onClos
                       <span className={`rounded-full px-2.5 py-1 text-xs font-medium uppercase ${notification.audience === "Supplier" ? "bg-green-100 text-green-700 dark:bg-green-950/40 dark:text-green-200" : notification.audience === "Customer" ? "bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-200" : "bg-line/50 text-muted dark:bg-line/30 dark:text-brand-300"}`}>
                         {notification.audience}
                       </span>
-                      {isUnread && <span className="rounded-full bg-red-500 px-2.5 py-1 text-xs font-medium uppercase text-white">Unread</span>}
+                      {isUnread && <span className="rounded-full bg-red-600 px-2.5 py-1 text-xs font-medium uppercase text-white">Unread</span>}
                       <span className="text-xs font-medium uppercase text-muted">{notification.time}</span>
                     </div>
                     <strong className="mt-3 block text-base text-ink dark:text-brand-50">{notification.title}</strong>

@@ -8,9 +8,11 @@ import rateLimit from "express-rate-limit";
 import cookieParser from "cookie-parser";
 import { Server } from "socket.io";
 import config from "./config.js";
-import { databaseConfigured, initializeDatabase, getPool } from "./db.js";
+import { initializeDatabase, getPool } from "./db.js";
 import { registerRoutes } from "./routes/index.js";
 import { registerSocketHandlers } from "./socket.js";
+import { devCredentials } from "./routes/auth.js";
+import { isTrustedOrigin, requireTrustedOrigin } from "./utils/origins.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -25,18 +27,38 @@ app.use(cookieParser());
 
 app.set("trust proxy", 1);
 
-const isDev = config.NODE_ENV === "development";
-const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: isDev ? 50 : 20, message: { error: "Too many authentication attempts. Try again later." } });
-app.use("/api/auth", authLimiter);
+app.use("/api", requireTrustedOrigin);
 
-const apiLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: isDev ? 200 : 100 });
-app.use("/api", apiLimiter);
+// Only endpoints that take a password guess, create an account or send email are strict.
+// Session checks run on every page load and must not use up the sign-in allowance.
+app.use(
+  ["/api/auth/login", "/api/auth/register", "/api/auth/forgot-password"],
+  rateLimit({
+    windowMs: config.RATE_LIMIT_WINDOW_MS,
+    max: config.RATE_LIMIT_MAX,
+    message: { error: "Too many authentication attempts. Try again later." },
+  })
+);
+app.use(
+  "/api",
+  rateLimit({
+    windowMs: config.RATE_LIMIT_WINDOW_MS,
+    max: config.API_RATE_LIMIT_MAX,
+    skip: (request) => request.path === "/health",
+    message: { error: "Too many requests. Try again in a few minutes." },
+  })
+);
 
 const server = http.createServer(app);
 const io = new Server(server, {
   cors: {
     origin: configuredOrigins,
     methods: ["GET", "POST"],
+    credentials: true,
+  },
+  // CORS does not cover WebSocket connections, so the origin is checked here as well.
+  allowRequest: (request, callback) => {
+    callback(null, isTrustedOrigin(request.headers.origin, request.headers.host));
   },
 });
 
@@ -76,41 +98,38 @@ process.on("uncaughtException", (err) => {
   process.exit(1);
 });
 
-initializeDatabase()
-  .then((result) => {
-    const databaseStatus = result.initialized ? "ready" : "not_configured";
-    server.listen(port, "0.0.0.0",() => {
-      console.log(`WoodVerse Express API and Socket.IO server running on http://localhost:${port}`);
-      console.log(`PostgreSQL database: ${databaseStatus}`);
-      if (!result.initialized && process.env.NODE_ENV !== "production") {
-        console.log("No database, so login falls back to seeded in-memory accounts:");
-        for (const account of devCredentials) console.log(`  ${account.email} / ${account.password}`);
-      }
-
-      const shutdown = (signal) => {
-        console.log("Received " + signal + ", shutting down...");
-        const hardKill = setTimeout(() => {
-          console.error("Graceful shutdown timed out, forcing exit");
-          process.exit(1);
-        }, 10000);
-        server.close(() => {
-          io.close(() => {
-            const activePool = getPool();
-            (activePool ? activePool.end() : Promise.resolve())
-              .then(() => {
-                clearTimeout(hardKill);
-                console.log("Graceful shutdown complete");
-                process.exit(0);
-              })
-              .catch(() => process.exit(1));
-          });
-        });
-      };
-      process.on("SIGTERM", () => shutdown("SIGTERM"));
-      process.on("SIGINT", () => shutdown("SIGINT"));
-    });
-  })
-  .catch((error) => {
-    console.error(`PostgreSQL initialization failed: ${error.message}`);
-    server.listen(port, "0.0.0.0", () => console.log(`WoodVerse Express API and Socket.IO server running on http://localhost:${port} without database`));
+function shutdown(signal) {
+  console.log("Received " + signal + ", shutting down...");
+  setTimeout(() => {
+    console.error("Graceful shutdown timed out, forcing exit");
+    process.exit(1);
+  }, 10000).unref();
+  // Closing Socket.IO also closes the HTTP server it is attached to.
+  io.close(async () => {
+    await getPool()?.end().catch(() => {});
+    console.log("Graceful shutdown complete");
+    process.exit(0);
   });
+}
+process.on("SIGTERM", () => shutdown("SIGTERM"));
+process.on("SIGINT", () => shutdown("SIGINT"));
+
+let databaseState = "not_configured";
+try {
+  const result = await initializeDatabase();
+  if (result.initialized) databaseState = "ready";
+} catch (error) {
+  console.error(`[db] ${error.message}`);
+  // Serving with a missing or half-updated schema would fail in less obvious ways.
+  if (config.NODE_ENV === "production") process.exit(1);
+  databaseState = "error";
+}
+
+server.listen(port, "0.0.0.0", () => {
+  console.log(`WoodVerse Express API and Socket.IO server running on http://localhost:${port}`);
+  console.log(`PostgreSQL database: ${databaseState}`);
+  if (databaseState === "not_configured" && config.NODE_ENV !== "production") {
+    console.log("No database, so login falls back to seeded in-memory accounts:");
+    for (const account of devCredentials) console.log(`  ${account.email} / ${account.password}`);
+  }
+});

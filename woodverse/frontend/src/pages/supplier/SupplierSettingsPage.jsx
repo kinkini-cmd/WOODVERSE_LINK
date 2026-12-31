@@ -165,13 +165,13 @@ export function SupplierSettingsPage({ theme, onToggleTheme }) {
   };
 
   return (
-    <main lang={preferences.language === "Sinhala" ? "si" : "en"} className="min-h-screen bg-[#f7f2e9] text-[#39433f] transition-colors duration-300 dark:bg-[#111816] dark:text-stone-100">
+    <main lang={preferences.language === "Sinhala" ? "si" : "en"} className="min-h-screen bg-[#f7f2e9] text-slate-700 transition-colors duration-300 dark:bg-[#111816] dark:text-stone-100">
       <div className="grid min-h-screen lg:grid-cols-[256px_minmax(0,1fr)]">
         <SupplierSidebar active="Settings" onUnavailable={(label) => setNotice(`${label} section will be available soon.`)} />
 
         <section className="min-w-0">
-          <header className="flex min-h-16 items-center justify-between gap-3 border-b border-[#cfd4cf] bg-[#fbf8f1]/90 px-6 backdrop-blur dark:border-white/10 dark:bg-[#151d1b]/90 xl:px-10">
-            <label className="group flex h-11 w-full max-w-[450px] min-w-0 items-center rounded-md border border-[#c8d0ca] bg-[#f7f3ec] px-3 text-[#7a8480] transition focus-within:border-[#115745] focus-within:ring-2 focus-within:ring-[#115745]/20 dark:border-white/10 dark:bg-[#202b28] dark:text-stone-400 dark:focus-within:border-emerald-400">
+          <header className="flex min-h-16 items-center justify-between gap-3 border-b border-[#cfd4cf] bg-paper/90 px-6 backdrop-blur dark:border-white/10 dark:bg-[#151d1b]/90 xl:px-10">
+            <label className="group flex h-11 w-full max-w-[450px] min-w-0 items-center rounded-md border border-[#c8d0ca] bg-[#f7f3ec] px-3 text-[#7a8480] transition focus-within:border-forest focus-within:ring-2 focus-within:ring-forest/20 dark:border-white/10 dark:bg-[#202b28] dark:text-stone-400 dark:focus-within:border-emerald-400">
               <Search className="h-5 w-5 shrink-0 transition-transform group-focus-within:scale-110" />
               <input className="min-w-0 flex-1 bg-transparent px-3 outline-none dark:text-stone-100" placeholder={t("Search settings...")} />
             </label>
@@ -179,7 +179,7 @@ export function SupplierSettingsPage({ theme, onToggleTheme }) {
               <button
                 type="button"
                 onClick={focusLanguageSelect}
-                className="grid h-10 w-10 place-items-center rounded-full text-[#39433f] transition-all duration-200 hover:scale-105 hover:bg-[#eee9df] active:scale-95 dark:text-stone-300 dark:hover:bg-[#202b28]"
+                className="grid h-10 w-10 place-items-center rounded-full text-slate-700 transition-all duration-200 hover:scale-105 hover:bg-[#eee9df] active:scale-95 dark:text-stone-300 dark:hover:bg-[#202b28]"
                 aria-label={t("Language")}
                 title={t("Language")}
               >
@@ -188,7 +188,7 @@ export function SupplierSettingsPage({ theme, onToggleTheme }) {
               <button
                 type="button"
                 onClick={onToggleTheme}
-                className="grid h-10 w-10 place-items-center rounded-full text-[#39433f] transition-all duration-200 hover:scale-105 hover:bg-[#eee9df] active:scale-95 dark:text-stone-300 dark:hover:bg-[#202b28]"
+                className="grid h-10 w-10 place-items-center rounded-full text-slate-700 transition-all duration-200 hover:scale-105 hover:bg-[#eee9df] active:scale-95 dark:text-stone-300 dark:hover:bg-[#202b28]"
                 aria-label={theme === "dark" ? t("Switch to light mode") : t("Switch to dark mode")}
                 title={theme === "dark" ? t("Switch to light mode") : t("Switch to dark mode")}
               >
@@ -197,7 +197,7 @@ export function SupplierSettingsPage({ theme, onToggleTheme }) {
               <button
                 type="button"
                 onClick={() => navigate("/supplier/apps")}
-                className="grid h-10 w-10 place-items-center rounded-full text-[#39433f] transition-all duration-200 hover:scale-105 hover:bg-[#eee9df] active:scale-95 dark:text-stone-300 dark:hover:bg-[#202b28]"
+                className="grid h-10 w-10 place-items-center rounded-full text-slate-700 transition-all duration-200 hover:scale-105 hover:bg-[#eee9df] active:scale-95 dark:text-stone-300 dark:hover:bg-[#202b28]"
                 aria-label={t("Apps")}
                 title={t("Apps")}
               >
@@ -209,8 +209,8 @@ export function SupplierSettingsPage({ theme, onToggleTheme }) {
           <div className="mx-auto grid max-w-[1040px] gap-4 px-6 py-9 xl:px-10">
             <section className="grid grid-cols-[minmax(0,1fr)_260px] gap-4 max-lg:grid-cols-1">
               <div className="min-w-0">
-                <h1 className="break-words text-4xl font-extrabold leading-tight text-[#115745] dark:text-emerald-200">{t("Settings")}</h1>
-                <p className="mt-2 max-w-3xl text-lg leading-relaxed text-[#4d5651] dark:text-stone-300">{t("Configure supplier portal preferences, notifications, automation, security, and connected API access.")}</p>
+                <h1 className="break-words text-4xl font-extrabold leading-tight text-forest dark:text-emerald-200">{t("Settings")}</h1>
+                <p className="mt-2 max-w-3xl text-lg leading-relaxed text-muted dark:text-stone-300">{t("Configure supplier portal preferences, notifications, automation, security, and connected API access.")}</p>
               </div>
               <article className="group relative overflow-hidden rounded-lg bg-gradient-to-br from-[#2f6757] to-[#1e483d] p-5 text-white shadow-soft transition-all duration-300 hover:shadow-md">
                 <div className="flex items-center justify-between">
@@ -226,17 +226,17 @@ export function SupplierSettingsPage({ theme, onToggleTheme }) {
               </article>
             </section>
 
-            <div className="flex items-center gap-2 rounded-md border border-[#cbd7cf] bg-white/75 px-4 py-3 text-sm font-semibold text-[#115745] shadow-sm backdrop-blur transition-all duration-300 dark:border-emerald-300/20 dark:bg-[#202b28]/85 dark:text-emerald-200">
+            <div className="flex items-center gap-2 rounded-md border border-[#cbd7cf] bg-white/75 px-4 py-3 text-sm font-semibold text-forest shadow-sm backdrop-blur transition-all duration-300 dark:border-emerald-300/20 dark:bg-[#202b28]/85 dark:text-emerald-200">
               <span className="inline-block h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
               <span>{notice}</span>
             </div>
 
             <section className="grid grid-cols-[minmax(0,1fr)_320px] gap-4 max-xl:grid-cols-1">
               <div className="grid gap-4">
-                <form onSubmit={saveSettings} className="grid gap-4 rounded-lg border border-[#cbd2cd] bg-white p-5 shadow-sm transition-shadow duration-200 hover:shadow-md dark:border-white/10 dark:bg-[#18211f]">
+                <form onSubmit={saveSettings} className="grid gap-4 rounded-lg border border-line bg-white p-5 shadow-sm transition-shadow duration-200 hover:shadow-md dark:border-white/10 dark:bg-[#18211f]">
                   <div className="flex items-center justify-between">
-                    <h2 className="text-2xl font-extrabold text-[#202621] dark:text-stone-100">{t("Portal Preferences")}</h2>
-                    <span className="rounded-full bg-[#f4f0e6] px-2.5 py-1 text-xs font-semibold text-[#4d5651] dark:bg-[#202b28] dark:text-stone-400">
+                    <h2 className="text-2xl font-extrabold text-ink dark:text-stone-100">{t("Portal Preferences")}</h2>
+                    <span className="rounded-full bg-[#f4f0e6] px-2.5 py-1 text-xs font-semibold text-muted dark:bg-[#202b28] dark:text-stone-400">
                       Auto-sync
                     </span>
                   </div>
@@ -250,7 +250,7 @@ export function SupplierSettingsPage({ theme, onToggleTheme }) {
                       type="button"
                       onClick={resetSettings}
                       disabled={isResetting}
-                      className="group inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-[#cbd2cd] bg-white px-5 font-bold text-[#39433f] shadow-sm transition-all duration-200 hover:border-[#aeb8b1] hover:bg-[#fbf8f1] hover:shadow active:scale-[0.98] disabled:opacity-60 dark:border-white/10 dark:bg-[#202b28] dark:text-stone-200 dark:hover:bg-[#283632]"
+                      className="group inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-line bg-white px-5 font-bold text-slate-700 shadow-sm transition-all duration-200 hover:border-[#aeb8b1] hover:bg-paper hover:shadow active:scale-[0.98] disabled:opacity-60 dark:border-white/10 dark:bg-[#202b28] dark:text-stone-200 dark:hover:bg-[#283632]"
                     >
                       <RotateCcw className={`h-4 w-4 transition-transform duration-500 ${isResetting ? "animate-spin" : "group-hover:-rotate-90"}`} />
                       <span>{t("Reset")}</span>
@@ -258,7 +258,7 @@ export function SupplierSettingsPage({ theme, onToggleTheme }) {
                     <button
                       type="submit"
                       disabled={isSaving}
-                      className="group inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-[#115745] px-6 font-bold text-white shadow-sm transition-all duration-200 hover:bg-[#0c4436] hover:shadow-md active:scale-[0.98] disabled:opacity-80 dark:bg-emerald-600 dark:hover:bg-emerald-500"
+                      className="group inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-forest px-6 font-bold text-white shadow-sm transition-all duration-200 hover:bg-[#0c4436] hover:shadow-md active:scale-[0.98] disabled:opacity-80 dark:bg-emerald-600 dark:hover:bg-emerald-500"
                     >
                       {isSaving ? (
                         <>
@@ -284,8 +284,8 @@ export function SupplierSettingsPage({ theme, onToggleTheme }) {
               </div>
 
               <aside className="grid h-fit gap-4">
-                <article className="rounded-lg border border-[#cbd2cd] bg-white p-5 shadow-sm transition-shadow duration-200 hover:shadow-md dark:border-white/10 dark:bg-[#18211f]">
-                  <h2 className="text-xl font-extrabold text-[#115745] dark:text-emerald-200">{t("Security")}</h2>
+                <article className="rounded-lg border border-line bg-white p-5 shadow-sm transition-shadow duration-200 hover:shadow-md dark:border-white/10 dark:bg-[#18211f]">
+                  <h2 className="text-xl font-extrabold text-forest dark:text-emerald-200">{t("Security")}</h2>
                   <div className="mt-4 grid gap-3">
                     <SettingsToggle title={t("Two-factor auth")} detail={t("Require verification for payout and profile changes.")} checked={preferences.twoFactor} onChange={() => updatePreference("twoFactor", !preferences.twoFactor)} compact />
                     <ProfileInfoRow label={t("Password reset")} value={passwordResetSent ? t("Sent") : t("Not sent")} />
@@ -293,7 +293,7 @@ export function SupplierSettingsPage({ theme, onToggleTheme }) {
                     <button
                       type="button"
                       onClick={sendPasswordReset}
-                      className="group inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-[#cbd2cd] bg-[#fbf8f1] px-4 font-bold text-[#115745] shadow-sm transition-all duration-200 hover:border-[#115745] hover:bg-emerald-50/50 hover:shadow active:scale-[0.98] dark:border-white/10 dark:bg-[#202b28] dark:text-emerald-200 dark:hover:border-emerald-400 dark:hover:bg-[#283632]"
+                      className="group inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-line bg-paper px-4 font-bold text-forest shadow-sm transition-all duration-200 hover:border-forest hover:bg-emerald-50/50 hover:shadow active:scale-[0.98] dark:border-white/10 dark:bg-[#202b28] dark:text-emerald-200 dark:hover:border-emerald-400 dark:hover:bg-[#283632]"
                     >
                       <Send className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                       <span>{t("Send Password Reset")}</span>
@@ -302,7 +302,7 @@ export function SupplierSettingsPage({ theme, onToggleTheme }) {
                       type="button"
                       onClick={signOutOtherSessions}
                       disabled={isSigningOut || activeSessions <= 1}
-                      className="group inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-[#8b5633] px-4 font-bold text-white shadow-sm transition-all duration-200 hover:bg-[#734324] hover:shadow-md active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
+                      className="group inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-brand-700 px-4 font-bold text-white shadow-sm transition-all duration-200 hover:bg-[#734324] hover:shadow-md active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       <LogOut className="h-4 w-4 transition-transform group-hover:-translate-x-0.5" />
                       <span>{t("Sign Out Other Sessions")}</span>
@@ -310,10 +310,10 @@ export function SupplierSettingsPage({ theme, onToggleTheme }) {
                   </div>
                 </article>
 
-                <article className="rounded-lg border border-[#cbd2cd] bg-[#e9e5dc] p-5 shadow-sm transition-shadow duration-200 hover:shadow-md dark:border-white/10 dark:bg-[#202b28]">
+                <article className="rounded-lg border border-line bg-[#e9e5dc] p-5 shadow-sm transition-shadow duration-200 hover:shadow-md dark:border-white/10 dark:bg-[#202b28]">
                   <div className="flex items-center justify-between">
-                    <h2 className="text-xl font-extrabold text-[#202621] dark:text-stone-100">{t("API Access")}</h2>
-                    <KeyRound className="h-5 w-5 text-[#8b5633] dark:text-amber-400" />
+                    <h2 className="text-xl font-extrabold text-ink dark:text-stone-100">{t("API Access")}</h2>
+                    <KeyRound className="h-5 w-5 text-brand-700 dark:text-amber-400" />
                   </div>
                   <div className="mt-3 grid gap-3 text-sm">
                     <ProfileInfoRow label={t("Socket URL")} value={typeof window !== "undefined" ? window.location.origin : "/"} />
@@ -323,7 +323,7 @@ export function SupplierSettingsPage({ theme, onToggleTheme }) {
                     <button
                       type="button"
                       onClick={() => setApiKeyVisible((visible) => !visible)}
-                      className="group inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-[#cbd2cd] bg-white px-4 font-bold text-[#115745] shadow-sm transition-all duration-200 hover:border-[#115745] hover:bg-[#fbf8f1] hover:shadow active:scale-[0.98] dark:border-white/10 dark:bg-[#18211f] dark:text-emerald-200 dark:hover:bg-[#24312c]"
+                      className="group inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-line bg-white px-4 font-bold text-forest shadow-sm transition-all duration-200 hover:border-forest hover:bg-paper hover:shadow active:scale-[0.98] dark:border-white/10 dark:bg-[#18211f] dark:text-emerald-200 dark:hover:bg-[#24312c]"
                     >
                       {apiKeyVisible ? (
                         <>
@@ -340,7 +340,7 @@ export function SupplierSettingsPage({ theme, onToggleTheme }) {
                     <button
                       type="button"
                       onClick={copyApiKey}
-                      className="group inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-[#cbd2cd] bg-white px-4 font-bold text-[#115745] shadow-sm transition-all duration-200 hover:border-[#115745] hover:bg-[#fbf8f1] hover:shadow active:scale-[0.98] dark:border-white/10 dark:bg-[#18211f] dark:text-emerald-200 dark:hover:bg-[#24312c]"
+                      className="group inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-line bg-white px-4 font-bold text-forest shadow-sm transition-all duration-200 hover:border-forest hover:bg-paper hover:shadow active:scale-[0.98] dark:border-white/10 dark:bg-[#18211f] dark:text-emerald-200 dark:hover:bg-[#24312c]"
                     >
                       {copiedKey ? (
                         <>
@@ -358,7 +358,7 @@ export function SupplierSettingsPage({ theme, onToggleTheme }) {
                       type="button"
                       onClick={exportSettings}
                       disabled={isExporting}
-                      className="group inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-[#115745] px-4 font-bold text-white shadow-sm transition-all duration-200 hover:bg-[#0c4436] hover:shadow-md active:scale-[0.98] disabled:opacity-80 dark:bg-emerald-600 dark:hover:bg-emerald-500"
+                      className="group inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-forest px-4 font-bold text-white shadow-sm transition-all duration-200 hover:bg-[#0c4436] hover:shadow-md active:scale-[0.98] disabled:opacity-80 dark:bg-emerald-600 dark:hover:bg-emerald-500"
                     >
                       {isExporting ? (
                         <>
@@ -386,13 +386,13 @@ export function SupplierSettingsPage({ theme, onToggleTheme }) {
 export function SettingsSelect({ label, name, value, options, language, onChange, inputRef }) {
   return (
     <label className="grid min-w-0 gap-2">
-      <span className="text-sm font-bold text-[#39433f] dark:text-stone-100">{label}</span>
+      <span className="text-sm font-bold text-slate-700 dark:text-stone-100">{label}</span>
       <select
         ref={inputRef}
         name={name}
         value={value}
         onChange={(event) => onChange?.(event.target.value)}
-        className="min-h-11 rounded-md border border-[#cbd2cd] bg-[#fbf8f1] px-4 font-medium outline-none transition-all duration-200 focus:border-[#115745] focus:ring-2 focus:ring-[#115745]/20 dark:border-white/10 dark:bg-[#202b28] dark:text-stone-100 dark:focus:border-emerald-400"
+        className="min-h-11 rounded-md border border-line bg-paper px-4 font-medium outline-none transition-all duration-200 focus:border-forest focus:ring-2 focus:ring-forest/20 dark:border-white/10 dark:bg-[#202b28] dark:text-stone-100 dark:focus:border-emerald-400"
       >
         {options.map((option) => (
           <option key={option} value={option}>{supplierText(language, option)}</option>
@@ -404,11 +404,11 @@ export function SettingsSelect({ label, name, value, options, language, onChange
 
 export function SettingsToggle({ title, detail, checked, onChange, compact = false }) {
   return (
-    <article className={`group rounded-lg border border-[#cbd2cd] bg-white shadow-sm transition-all duration-200 hover:border-[#aeb8b1] hover:shadow-md dark:border-white/10 dark:bg-[#18211f] dark:hover:border-white/20 ${compact ? "p-4" : "p-3.5"}`}>
+    <article className={`group rounded-lg border border-line bg-white shadow-sm transition-all duration-200 hover:border-[#aeb8b1] hover:shadow-md dark:border-white/10 dark:bg-[#18211f] dark:hover:border-white/20 ${compact ? "p-4" : "p-3.5"}`}>
       <div className="flex items-start justify-between gap-4">
         <span className="min-w-0 cursor-pointer select-none" onClick={onChange}>
-          <strong className="block break-words text-[#202621] transition-colors group-hover:text-[#115745] dark:text-stone-100 dark:group-hover:text-emerald-200">{title}</strong>
-          <span className="mt-1 block break-words text-sm leading-relaxed text-[#68716c] dark:text-stone-400">{detail}</span>
+          <strong className="block break-words text-ink transition-colors group-hover:text-forest dark:text-stone-100 dark:group-hover:text-emerald-200">{title}</strong>
+          <span className="mt-1 block break-words text-sm leading-relaxed text-muted dark:text-stone-400">{detail}</span>
         </span>
         <button
           type="button"
@@ -416,7 +416,7 @@ export function SettingsToggle({ title, detail, checked, onChange, compact = fal
           aria-pressed={checked}
           className={`relative h-7 w-12 shrink-0 rounded-full transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-offset-2 ${
             checked
-              ? "bg-[#115745] ring-[#115745]/30 shadow-inner"
+              ? "bg-forest ring-forest/30 shadow-inner"
               : "bg-[#cbd2cd] hover:bg-[#b8c1ba] dark:bg-[#39433f] dark:hover:bg-[#48544f]"
           }`}
         >
@@ -425,7 +425,7 @@ export function SettingsToggle({ title, detail, checked, onChange, compact = fal
               checked ? "left-6 scale-100" : "left-1 scale-95"
             }`}
           >
-            {checked && <span className="h-1.5 w-1.5 rounded-full bg-[#115745]" />}
+            {checked && <span className="h-1.5 w-1.5 rounded-full bg-forest" />}
           </span>
         </button>
       </div>

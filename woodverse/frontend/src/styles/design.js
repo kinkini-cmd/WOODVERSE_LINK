@@ -18,6 +18,7 @@ export const colors = {
   },
   // Forest — deep green for actions
   forest: {
+    DEFAULT: "#1c614f",  // plain `forest` utilities (bg-forest, text-forest, ...)
     50:  "#f0f7f3",
     100: "#dceee3",
     200: "#b8dcc5",
@@ -84,7 +85,8 @@ export const semantic = {
   action: colors.forest[600],
   actionHover: colors.forest[700],
   ink: colors.slate[900],
-  muted: colors.slate[500],
+  // Defined per theme in index.css so secondary text keeps AA contrast in both modes.
+  muted: "rgb(var(--color-muted) / <alpha-value>)",
   line: colors.brand[200],
 };
 

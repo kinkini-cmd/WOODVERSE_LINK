@@ -12,29 +12,43 @@
 import OrderDAO from '../../dao/OrderDAO.js';
 import ProductDAO from '../../dao/ProductDAO.js';
 import VendorDAO from '../../dao/VendorDAO.js';
-import UserDAO from '../../dao/UserDAO.js';
+import { withTransaction } from '../../db.js';
+import { createRestockNotifications } from '../restock.js';
 import {
   VendorNotFoundError,
+  InvalidItemsError,
   InvalidOrderStatusError,
   MultiVendorNotSupportedError,
   ProductNotFoundError,
   OrderNotFoundError,
   UnauthorizedOrderAccessError,
 } from './errors.js';
-import { calculatePricing, buildLineItems } from './pricing.js';
+import { calculatePricing } from './pricing.js';
 import { parseOrderItems, buildFulfillmentPlan } from './fulfillment.js';
 
 const dao = OrderDAO;
 
-async function prepareOrder(user, rawItems, requestedVendorId) {
+const MAX_PAGE_SIZE = 100;
+
+// Looked up before a transaction opens: borrowing a second pooled connection inside one
+// could leave every connection waiting for another.
+async function findOwnVendor(user) {
+  return user.role === 'vendor' ? VendorDAO.findByUserId(user.id) : null;
+}
+
+async function prepareOrder(user, rawItems, { requestedVendorId, ownVendor, client } = {}) {
   const { items } = parseOrderItems(rawItems);
-  const catalogProducts = await Promise.all(items.map(async ({ id }) => {
-    const product = await ProductDAO.findById(id);
-    if (!product || (product.status && product.status !== 'published' && user.role !== 'admin')) {
+  const ids = items.map(({ id }) => id);
+  const found = client
+    ? await ProductDAO.findByIdsForUpdate(client, ids)
+    : (await Promise.all(ids.map((id) => ProductDAO.findById(id)))).filter(Boolean);
+  const catalogProducts = ids.map((id) => {
+    const product = found.find((row) => row.id === id);
+    if (!product || (product.status !== 'published' && user.role !== 'admin')) {
       throw new ProductNotFoundError(id);
     }
     return product;
-  }));
+  });
 
   const vendorIds = [...new Set(catalogProducts.map((product) => product.vendor_id).filter(Boolean))];
   if (vendorIds.length === 0) {
@@ -44,8 +58,7 @@ async function prepareOrder(user, rawItems, requestedVendorId) {
 
   const vendorId = vendorIds[0];
   if (user.role === 'vendor') {
-    const vendor = await VendorDAO.findByUserId(user.id);
-    if (!vendor || String(vendor.id) !== String(vendorId)) {
+    if (!ownVendor || String(ownVendor.id) !== String(vendorId)) {
       throw new UnauthorizedOrderAccessError('You can only order from your own catalog.');
     }
   }
@@ -57,7 +70,7 @@ async function prepareOrder(user, rawItems, requestedVendorId) {
 }
 
 export async function evaluateOrderStock(user, rawItems) {
-  const { items, catalogProducts } = await prepareOrder(user, rawItems);
+  const { items, catalogProducts } = await prepareOrder(user, rawItems, { ownVendor: await findOwnVendor(user) });
   const fulfillmentPlan = buildFulfillmentPlan(items, catalogProducts);
   const requiresVendorApproval = fulfillmentPlan.some((item) => item.vendorApprovalRequired);
 
@@ -70,81 +83,80 @@ export async function evaluateOrderStock(user, rawItems) {
 
 /**
  * Places a new order.
+ *
+ * Everything runs in one transaction with the products locked, so two customers cannot
+ * both be sold the last item. Stock is taken for lines that can be fulfilled now; a line
+ * that needs manufacturing leaves the shelf stock alone.
+ *
  * @param {Object} input
  * @param {Object} input.user - { id, role, email, fullName }
  * @param {string} [input.vendorId] - Optional vendor constraint for admins
  * @param {Array<{productId: string, quantity: number}>} input.items
  * @param {Object} input.shippingAddress
+ * @param {string} [input.idempotencyKey] - Repeating a key returns the first order
  * @returns {Promise<Object>} Order result with pricing, fulfillment plan, and metadata
  */
 export async function placeOrder(input) {
-  const { user, shippingAddress } = input;
-  const { items, catalogProducts, vendorId } = await prepareOrder(user, input.items, input.vendorId);
+  const { user, shippingAddress, idempotencyKey } = input;
+  if (idempotencyKey !== undefined && (typeof idempotencyKey !== 'string' || !/^[\w-]{8,100}$/.test(idempotencyKey))) {
+    throw new InvalidItemsError('idempotencyKey must be 8 to 100 letters, numbers, dashes or underscores.');
+  }
 
-  // Build fulfillment plan
-  const fulfillmentPlan = buildFulfillmentPlan(items, catalogProducts);
+  const ownVendor = await findOwnVendor(user);
 
-  // Build line items with pricing
-  const lineItems = buildLineItems(fulfillmentPlan, catalogProducts);
+  return withTransaction(async (client) => {
+    if (idempotencyKey) {
+      // Two copies of the same request queue here, so the second one finds the first's order.
+      await client.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [`order:${user.id}:${idempotencyKey}`]);
+      const existing = await dao.findByIdempotencyKey(client, user.id, idempotencyKey);
+      if (existing) return { ...toOrderResult(existing), repeated: true };
+    }
 
-  // Calculate pricing
-  const pricing = calculatePricing(lineItems);
+    const { items, catalogProducts, vendorId } = await prepareOrder(user, input.items, {
+      requestedVendorId: input.vendorId, ownVendor, client,
+    });
+    const lines = buildFulfillmentPlan(items, catalogProducts).map((line, index) => {
+      const unitPrice = Number(catalogProducts[index].price);
+      return {
+        ...line,
+        unitPrice,
+        lineTotal: Math.round(unitPrice * line.quantity * 100) / 100,
+        // Cancelling only gives back stock that this order really took.
+        stockReserved: !line.vendorApprovalRequired,
+      };
+    });
 
-  // Determine order status
-  const requiresManufacturing = fulfillmentPlan.some((item) => item.vendorApprovalRequired);
-  const status = requiresManufacturing ? 'vendor_approval' : 'processing';
+    for (const line of lines.filter((item) => item.stockReserved)) {
+      await client.query('UPDATE products SET stock_quantity = stock_quantity - $1 WHERE id = $2', [line.quantity, line.id]);
+    }
 
-  // Prepare order data
-  const orderData = {
-    customerId: user.id,
-    vendorId,
-    status,
-    totalAmount: pricing.total,
-    requiresManufacturing,
-    fulfillmentPlan: JSON.stringify(fulfillmentPlan),
-    shippingAddress: shippingAddress || {},
-  };
-
-  // Create order in database
-  const createdOrder = await dao.create(orderData);
-
-  // Format result
-  const planItems = fulfillmentPlan.map((item) => {
-    const product = catalogProducts.find((p) => p.id === item.id || p.name === item.name);
-    const unitPrice = product ? Number(product.price) : 0;
-    const lineTotal = Math.round(unitPrice * item.quantity * 100) / 100;
-    const available = product ? Number(product.stock_quantity) : 0;
-    const manufactureRequired = available < item.quantity;
-
-    return {
-      id: product ? product.id : `item-${item.id}`,
-      name: product ? product.name : 'Custom product',
-      vendor: product ? (product.vendor_name || product.vendor || 'Vendor review required') : 'Vendor review required',
-      quantity: item.quantity,
-      unitPrice,
-      lineTotal,
-      available,
-      stock: available > 0 ? (available <= 4 ? `Low Stock (${available})` : 'In Stock') : 'Out of Stock',
-      decision: manufactureRequired ? 'manufacture' : 'stock',
-      vendorApprovalRequired: manufactureRequired,
-      nextStep: manufactureRequired
-        ? 'Vendor must approve before production tracking starts.'
-        : 'Reserve stock and prepare delivery.',
-      reason: manufactureRequired
-        ? `Only ${available} in stock, ${item.quantity} requested.`
-        : 'Requested quantity is available in stock.',
-    };
+    const pricing = calculatePricing(lines);
+    const requiresManufacturing = lines.some((line) => line.vendorApprovalRequired);
+    const createdOrder = await dao.create({
+      customerId: user.id,
+      vendorId,
+      status: requiresManufacturing ? 'vendor_approval' : 'processing',
+      totalAmount: pricing.total,
+      requiresManufacturing,
+      fulfillmentPlan: JSON.stringify(lines),
+      shippingAddress: shippingAddress || {},
+      idempotencyKey,
+    }, client);
+    return toOrderResult(createdOrder, pricing);
   });
+}
 
+function toOrderResult(order, pricing) {
+  const lines = order.fulfillment_plan;
   return {
-    orderId: createdOrder.id,
-    vendorId,
-    order: createdOrder,
-    status: createdOrder.status,
-    pricing,
-    fulfillmentPlan: planItems,
-    requiresVendorApproval: requiresManufacturing,
-    productionTrackingRequired: requiresManufacturing,
+    orderId: order.id,
+    vendorId: order.vendor_id,
+    order,
+    status: order.status,
+    pricing: pricing || { ...calculatePricing(lines), total: Number(order.total_amount) },
+    fulfillmentPlan: lines,
+    requiresVendorApproval: order.requires_manufacturing,
+    productionTrackingRequired: order.requires_manufacturing,
   };
 }
 
@@ -156,7 +168,7 @@ export async function placeOrder(input) {
  */
 export async function getOrders(user, query = {}) {
   const page = Math.max(1, parseInt(query.page, 10) || 1);
-  const limit = Math.max(1, parseInt(query.limit, 10) || 20);
+  const limit = Math.min(MAX_PAGE_SIZE, Math.max(1, parseInt(query.limit, 10) || 20));
 
   if (user.role === 'admin') {
     return await dao.findAll({ page, limit });
@@ -165,13 +177,7 @@ export async function getOrders(user, query = {}) {
     if (!vendor) {
       return { data: [], meta: { total: 0, page, limit, pages: 0 } };
     }
-    const result = await dao.findByVendorId(vendor.id, { page, limit });
-    // Enrich with customer names
-    for (const order of result.data) {
-      const customer = await UserDAO.findById(order.customer_id);
-      order.customer_name = customer?.full_name || 'Unknown Customer';
-    }
-    return result;
+    return await dao.findByVendorId(vendor.id, { page, limit });
   } else {
     // customer
     const result = await dao.findByCustomerId(user.id, { page, limit });
@@ -194,71 +200,89 @@ export async function getOrderById(user, orderId) {
     throw new OrderNotFoundError(orderId);
   }
 
-  // Authorization
-  if (user.role === 'customer' && order.customer_id !== user.id) {
-    throw new UnauthorizedOrderAccessError();
-  }
+  // Deny by default: only an admin, the customer who ordered, or the vendor fulfilling it.
+  if (user.role === 'admin' || order.customer_id === user.id) return order;
   if (user.role === 'vendor') {
     const vendor = await VendorDAO.findByUserId(user.id);
-    if (!vendor || order.vendor_id !== vendor.id) {
-      throw new UnauthorizedOrderAccessError();
-    }
+    if (vendor && order.vendor_id === vendor.id) return order;
   }
-
-  return order;
+  throw new UnauthorizedOrderAccessError();
 }
 
+const STATUS_ALIASES = {
+  'Approved': 'manufacturing',
+  'In Manufacturing': 'manufacturing',
+  'Ready for Delivery': 'ready_for_delivery',
+  'Shipped': 'shipped',
+  'Completed': 'completed',
+  'Cancelled': 'cancelled',
+};
+
+const ALLOWED_TRANSITIONS = {
+  vendor_approval: ['manufacturing'],
+  processing: ['ready_for_delivery'],
+  manufacturing: ['ready_for_delivery'],
+  ready_for_delivery: ['shipped'],
+  shipped: ['completed'],
+  completed: [],
+  cancelled: [],
+};
+
+/**
+ * Moves an order to its next status.
+ * @returns {Promise<{order: Object, restockNotifications: Array<Object>}>}
+ */
 export async function updateOrderStatus(user, orderId, status) {
   if (user.role !== 'vendor' && user.role !== 'admin') {
     throw new UnauthorizedOrderAccessError();
   }
+  const nextStatus = STATUS_ALIASES[status] || status;
+  const ownVendor = await findOwnVendor(user);
 
-  const order = await dao.findById(orderId);
-  if (!order) {
-    throw new OrderNotFoundError(orderId);
-  }
+  return withTransaction(async (client) => {
+    // Locked, so two people cannot both cancel the order and return its stock twice.
+    const order = await dao.findByIdForUpdate(client, orderId);
+    if (!order) throw new OrderNotFoundError(orderId);
 
-  if (user.role === 'vendor') {
-    const vendor = await VendorDAO.findByUserId(user.id);
-    if (!vendor || String(order.vendor_id) !== String(vendor.id)) {
+    if (user.role === 'vendor' && (!ownVendor || String(order.vendor_id) !== String(ownVendor.id))) {
       throw new UnauthorizedOrderAccessError();
     }
-  }
 
-  const legacyStatusAliases = {
-    'Approved': 'manufacturing',
-    'In Manufacturing': 'manufacturing',
-    'Ready for Delivery': 'ready_for_delivery',
-    'Shipped': 'shipped',
-    'Completed': 'completed',
-  };
-  const persistedStatus = legacyStatusAliases[status] || status;
-  const allowedTransitions = {
-    vendor_approval: new Set(['manufacturing']),
-    processing: new Set(['ready_for_delivery']),
-    manufacturing: new Set(['ready_for_delivery']),
-    ready_for_delivery: new Set(['shipped']),
-    shipped: new Set(['completed']),
-    completed: new Set(),
-    cancelled: new Set(),
-  };
-
-  if (persistedStatus === 'cancelled') {
-    if (user.role !== 'admin') {
-      throw new UnauthorizedOrderAccessError('Only admins can cancel orders.');
+    if (nextStatus === 'cancelled') {
+      if (user.role !== 'admin') {
+        throw new UnauthorizedOrderAccessError('Only admins can cancel orders.');
+      }
+      if (order.status === 'completed' || order.status === 'cancelled') {
+        throw new InvalidOrderStatusError(`Cannot cancel an order in ${order.status}.`);
+      }
+      // Goods that already left the workshop are not back on the shelf.
+      const restockNotifications = order.status === 'shipped' ? [] : await returnStock(client, order);
+      return { order: await dao.updateStatus(orderId, nextStatus, client), restockNotifications };
     }
-    if (order.status === 'completed' || order.status === 'cancelled') {
-      throw new InvalidOrderStatusError(`Cannot cancel an order in ${order.status}.`);
+
+    if (!ALLOWED_TRANSITIONS[order.status]?.includes(nextStatus)) {
+      throw new InvalidOrderStatusError(`Cannot move an order from ${order.status} to ${nextStatus}.`);
     }
-    return await dao.updateStatus(orderId, persistedStatus);
-  }
+    return { order: await dao.updateStatus(orderId, nextStatus, client), restockNotifications: [] };
+  });
+}
 
-  const nextStatuses = allowedTransitions[order.status];
-  if (!nextStatuses || !nextStatuses.has(persistedStatus)) {
-    throw new InvalidOrderStatusError(`Cannot move an order from ${order.status} to ${persistedStatus}.`);
+async function returnStock(client, order) {
+  const notifications = [];
+  const reserved = (order.fulfillment_plan || [])
+    .filter((line) => line.stockReserved)
+    .sort((a, b) => (a.id < b.id ? -1 : 1));
+  for (const line of reserved) {
+    const result = await client.query(
+      'UPDATE products SET stock_quantity = stock_quantity + $1 WHERE id = $2 RETURNING id, name, stock_quantity',
+      [line.quantity, line.id]
+    );
+    const product = result.rows[0]; // Missing when the product has since been deleted.
+    if (product && Number(product.stock_quantity) === line.quantity) {
+      notifications.push(...await createRestockNotifications(client, product.id, product.name));
+    }
   }
-
-  return await dao.updateStatus(orderId, persistedStatus);
+  return notifications;
 }
 
 export default {

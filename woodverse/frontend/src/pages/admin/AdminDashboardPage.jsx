@@ -41,7 +41,6 @@ import {
   approvalSeed,
   categorySeed,
   customerSeed,
-  metricCards,
   orderSeed,
   paymentSeed,
   productSeed,
@@ -74,6 +73,8 @@ import {
   adminSectionPaths,
   dispatchRoleNotification,
   downloadJsonFile,
+  isDatabaseId,
+  mapApiOrder,
   mapApiProduct,
   mapApiUser,
   mapApiVendor,
@@ -116,7 +117,7 @@ export function AdminDashboardPage() {
   const [liveMetrics, setLiveMetrics] = useState(null);
   const [systemHealth, setSystemHealth] = useState(null);
   const [showAllActivities, setShowAllActivities] = useState(false);
-  const [dateLabel, setDateLabel] = useState("Oct 24, 2023 - Today");
+  const dateLabel = new Date().toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
   const [supportOpen, setSupportOpen] = useState(false);
   const [notificationOpen, setNotificationOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
@@ -142,28 +143,9 @@ export function AdminDashboardPage() {
   }, []);
 
   useEffect(() => {
-    apiRequest("/api/orders").then(({ data: apiOrders = [], orders: legacyOrders = [] }) => {
-      const rows = Array.isArray(apiOrders) && apiOrders.length ? apiOrders : legacyOrders;
-      if (!rows.length) return;
-      setOrders((current) => {
-        const known = new Set(current.map((item) => item.id));
-        return [
-          ...rows.filter((item) => !known.has(item.id)).map((row) => ({
-            id: `ORD-${String(row.id).slice(0, 8).toUpperCase()}`,
-            customer: row.customer_name || "Customer",
-            vendor: row.vendor_name || "Vendor",
-            product: "Database order",
-            amount: `LKR ${new Intl.NumberFormat("en-LK").format(Number(row.total_amount || 0))}`,
-            payment: "Recorded",
-            fulfillment: row.status,
-            status: row.status,
-            date: row.created_at ? new Date(row.created_at).toLocaleDateString("en-LK") : "Today",
-            priority: "Normal",
-            databaseId: row.id,
-          })),
-          ...current,
-        ];
-      });
+    apiRequest("/api/orders?limit=100").then(({ data = [], orders: legacyOrders = [] }) => {
+      const rows = Array.isArray(data) && data.length ? data : legacyOrders;
+      if (rows.length) setOrders(rows.map(mapApiOrder));
     }).catch(() => {});
   }, []);
 
@@ -266,7 +248,7 @@ export function AdminDashboardPage() {
           title: `Vendor Status Updated: ${entity.name}`,
           detail: `${entity.email} marked ${status}.`,
           time: "Just now",
-          tone: status === "Suspended" ? "text-red-500" : "text-green-600",
+          tone: status === "Suspended" ? "text-red-700" : "text-green-600",
         }, ...items]);
         setNotice(`${entity.name} status saved as ${status}.`);
       } catch (error) {
@@ -274,13 +256,20 @@ export function AdminDashboardPage() {
       }
       return;
     }
+    if (isDatabaseId(entity.id)) {
+      const apiStatus = status === "Suspended" ? "suspended" : "active";
+      try {
+        await apiRequest(`/api/users/${entity.id}/status`, { method: "PATCH", body: JSON.stringify({ status: apiStatus }) });
+      } catch (error) {
+        setNotice(`Could not update ${entity.name}: ${error.message}`);
+        return;
+      }
+    }
     config.setItems((items) => {
       const next = items.map((item) => (item.id === entity.id ? { ...item, status } : item));
-      saveStoredList(config.storageKey, next);
+      if (!isDatabaseId(entity.id)) saveStoredList(config.storageKey, next);
       return next;
     });
-    const apiStatus = status === "Suspended" ? "suspended" : "active";
-    apiRequest(`/api/users/${entity.id}/status`, { method: "PATCH", body: JSON.stringify({ status: apiStatus }) }).catch(() => {});
     dispatchRoleNotification(
       config.audience,
       `AN-${Date.now()}-${entity.id}`,
@@ -293,7 +282,7 @@ export function AdminDashboardPage() {
       title: `${section.slice(0, -1)} Status Updated: ${entity.name}`,
       detail: `${entity.email} marked ${status}.`,
       time: "Just now",
-      tone: status === "Suspended" ? "text-red-500" : "text-green-600",
+      tone: status === "Suspended" ? "text-red-700" : "text-green-600",
     }, ...items]);
     setNotice(`${entity.name} marked ${status} and notified.`);
   };
@@ -315,21 +304,34 @@ export function AdminDashboardPage() {
     dispatchRoleNotification("Vendor", `AN-${Date.now()}-${product.id}`, title, message, priority);
   };
 
-  const updateProductStatus = (product, status) => {
+  // Saves to the database first, so the screen never shows a change that was refused.
+  const saveProductChange = async (product, change) => {
+    if (!isDatabaseId(product.id)) return true;
+    try {
+      await apiRequest(`/api/products/${product.id}`, { method: "PATCH", body: JSON.stringify(change) });
+      return true;
+    } catch (error) {
+      setNotice(`Could not update ${product.name}: ${error.message}`);
+      return false;
+    }
+  };
+
+  const updateProductStatus = async (product, requestedStatus) => {
+    // The database has no "rejected" state: the product goes back to its vendor as a draft.
+    const status = requestedStatus === "Rejected" && isDatabaseId(product.id) ? "Draft" : requestedStatus;
+    if (!(await saveProductChange(product, { status: status.toLowerCase().replaceAll(" ", "_") }))) return;
     setProducts((items) => {
       const next = items.map((item) => (item.id === product.id ? { ...item, status } : item));
-      saveStoredList(adminProductsStorageKey, next);
+      if (!isDatabaseId(product.id)) saveStoredList(adminProductsStorageKey, next);
       return next;
     });
-    const apiStatus = status.toLowerCase();
-    apiRequest(`/api/products/${product.id}`, { method: "PATCH", body: JSON.stringify({ status: apiStatus }) }).catch(() => {});
     notifyProductVendor(product, `Product status updated: ${product.name}`, `${product.name} is now marked ${status} by WoodVerse Admin.`, status === "Rejected" ? "High" : "Normal");
     setActivities((items) => [{
       icon: Package,
       title: `Product ${status}: ${product.name}`,
       detail: `${product.vendor} was notified by admin.`,
       time: "Just now",
-      tone: status === "Published" ? "text-green-600" : "text-amber-600",
+      tone: status === "Published" ? "text-green-600" : "text-amber-800",
     }, ...items]);
     setNotice(`${product.name} marked ${status}.`);
   };
@@ -345,14 +347,14 @@ export function AdminDashboardPage() {
     setNotice(`${product.name} ${nextFeatured ? "featured" : "unfeatured"}.`);
   };
 
-  const restockProduct = (product) => {
+  const restockProduct = async (product) => {
     const nextStock = Number(product.stock) + 10;
+    if (!(await saveProductChange(product, { stockQuantity: nextStock }))) return;
     setProducts((items) => {
       const next = items.map((item) => (item.id === product.id ? { ...item, stock: nextStock, status: item.status === "Stock Hold" ? "Published" : item.status } : item));
-      saveStoredList(adminProductsStorageKey, next);
+      if (!isDatabaseId(product.id)) saveStoredList(adminProductsStorageKey, next);
       return next;
     });
-    apiRequest(`/api/products/${product.id}`, { method: "PATCH", body: JSON.stringify({ stockQuantity: nextStock }) }).catch(() => {});
     notifyProductVendor(product, "Product stock adjusted", `${product.name} stock was increased to ${nextStock} by admin.`, "Normal");
     setNotice(`${product.name} stock increased to ${nextStock}.`);
   };
@@ -388,16 +390,23 @@ export function AdminDashboardPage() {
     dispatchRoleNotification("Vendor", `AN-${Date.now()}-${order.id}-vendor`, title, `${message} Order vendor: ${order.vendor}.`, priority);
   };
 
-  const updateOrderField = (order, field, value) => {
+  const updateOrderField = async (order, field, value) => {
     const nextOrder = { ...order, [field]: value };
+    if (field === "status" && order.databaseId) {
+      nextOrder.statusCode = value.toLowerCase().replaceAll(" ", "_");
+      nextOrder.fulfillment = value;
+      try {
+        await apiRequest(`/api/orders/${order.databaseId}/status`, { method: "PATCH", body: JSON.stringify({ status: nextOrder.statusCode }) });
+      } catch (error) {
+        setNotice(`Could not update ${order.id}: ${error.message}`);
+        return;
+      }
+    }
     setOrders((items) => {
       const next = items.map((item) => (item.id === order.id ? nextOrder : item));
-      saveStoredList(adminOrdersStorageKey, next);
+      if (!order.databaseId) saveStoredList(adminOrdersStorageKey, next);
       return next;
     });
-    if (field === "status" && order.databaseId) {
-      apiRequest(`/api/orders/${order.databaseId}`, { method: "PATCH", body: JSON.stringify({ status: value.toLowerCase().replaceAll(" ", "_") }) }).catch(() => {});
-    }
     notifyOrderParties(
       order,
       `Order ${order.id} updated`,
@@ -409,7 +418,7 @@ export function AdminDashboardPage() {
       title: `Order Updated: ${order.id}`,
       detail: `${field} changed to ${value}.`,
       time: "Just now",
-      tone: value === "Completed" ? "text-green-600" : "text-amber-600",
+      tone: value === "Completed" ? "text-green-600" : "text-amber-800",
     }, ...items]);
     setNotice(`${order.id} ${field} updated to ${value}.`);
   };
@@ -452,7 +461,7 @@ export function AdminDashboardPage() {
       title: `Category Updated: ${category.name}`,
       detail: `${field} changed to ${value}.`,
       time: "Just now",
-      tone: value === "Hidden" ? "text-amber-600" : "text-green-600",
+      tone: value === "Hidden" ? "text-amber-800" : "text-green-600",
     }, ...items]);
     setNotice(`${category.name} ${field} updated to ${value}.`);
   };
@@ -503,7 +512,7 @@ export function AdminDashboardPage() {
       title: `Payment Updated: ${payment.id}`,
       detail: `${field} changed to ${value}.`,
       time: "Just now",
-      tone: value === "Settled" || value === "Released" ? "text-green-600" : "text-amber-600",
+      tone: value === "Settled" || value === "Released" ? "text-green-600" : "text-amber-800",
     }, ...items]);
     setNotice(`${payment.id} ${field} updated to ${value}.`);
   };
@@ -546,7 +555,6 @@ export function AdminDashboardPage() {
       saveStoredList(adminAuditLogStorageKey, next);
       return next;
     });
-    apiRequest("/api/admin/audit-logs", { method: "POST", body: JSON.stringify({ action: "admin.setting", detail: message }) }).catch(() => {});
     setActivities((items) => [{
       icon: Settings,
       title: "System Setting Updated",
@@ -565,22 +573,31 @@ export function AdminDashboardPage() {
     recordAudit(`${label} ${nextValue ? "enabled" : "disabled"}.`);
   };
 
-  const saveSystemSettings = (event) => {
+  // The server writes its own audit entry when settings are saved.
+  const persistSystemSettings = async (settings) => {
+    try {
+      await apiRequest("/api/admin/settings", { method: "PUT", body: JSON.stringify({ settings }) });
+      return true;
+    } catch (error) {
+      setNotice(`Settings were kept in this browser only. The server said: ${error.message}`);
+      return false;
+    }
+  };
+
+  const saveSystemSettings = async (event) => {
     event.preventDefault();
     try {
       localStorage.setItem(adminSystemSettingsStorageKey, JSON.stringify(systemSettings));
     } catch {}
-    apiRequest("/api/admin/settings", { method: "PUT", body: JSON.stringify({ settings: systemSettings }) }).catch(() => {});
-    recordAudit("System settings saved.");
+    if (await persistSystemSettings(systemSettings)) recordAudit("System settings saved.");
   };
 
-  const resetSystemSettings = () => {
+  const resetSystemSettings = async () => {
     setSystemSettings(systemSettingsSeed);
     try {
       localStorage.setItem(adminSystemSettingsStorageKey, JSON.stringify(systemSettingsSeed));
     } catch {}
-    apiRequest("/api/admin/settings", { method: "PUT", body: JSON.stringify({ settings: systemSettingsSeed }) }).catch(() => {});
-    recordAudit("System settings reset to defaults.");
+    if (await persistSystemSettings(systemSettingsSeed)) recordAudit("System settings reset to defaults.");
   };
 
   const exportSystemSettings = () => {
@@ -629,14 +646,7 @@ export function AdminDashboardPage() {
   };
 
   const requestAdminPasswordReset = () => {
-    appendStoredList("woodverse-admin-password-resets", {
-      id: `APR-${Date.now()}`,
-      email: adminProfile.email,
-      requestedAt: new Date().toISOString(),
-      status: "Sent",
-    });
-    apiRequest("/api/auth/forgot-password", { method: "POST", body: JSON.stringify({ email: adminProfile.email }) }).catch(() => {});
-    recordAudit(`Password reset sent to ${adminProfile.email}.`);
+    setNotice("Password reset by email is not available yet. Ask another admin or your developer to set a new password.");
   };
 
   const createDirectoryEntity = async (section, values = {}) => {
@@ -725,7 +735,7 @@ export function AdminDashboardPage() {
       title: `Review Requested: ${activeReview.name}`,
       detail: review.note,
       time: "Just now",
-      tone: "text-amber-600",
+      tone: "text-amber-800",
     }, ...items]);
     setNotice(`Review request sent to ${activeReview.name}.`);
     setActiveReview(null);
@@ -739,19 +749,14 @@ export function AdminDashboardPage() {
       title: "Admin activity refreshed",
       detail: `${sharedEvents.length} customer, vendor, and supplier events are now visible.`,
       time: "Just now",
-      tone: "text-blue-600",
+      tone: "text-forest",
     }, ...items]);
     setNotice("Recent activity refreshed.");
   };
 
   const exportReport = () => {
-    const ok = downloadJsonFile("woodverse-admin-platform-report.json", { exportedAt: new Date().toISOString(), dateRange: dateLabel, metrics: metricCards, approvals, activities });
+    const ok = downloadJsonFile("woodverse-admin-platform-report.json", { exportedAt: new Date().toISOString(), date: dateLabel, metrics: liveMetrics, approvals, activities });
     setNotice(ok ? "Admin platform report exported." : "Admin report export is not available in this browser.");
-  };
-
-  const changeDateRange = () => {
-    setDateLabel((current) => (current === "Oct 24, 2023 - Today" ? "Last 30 Days" : "Oct 24, 2023 - Today"));
-    setNotice("Dashboard date range changed.");
   };
 
   const createSupportTicket = () => {
@@ -812,7 +817,7 @@ export function AdminDashboardPage() {
   };
 
   return (
-    <main className="min-h-screen bg-[#F8FAFC] text-[#0F172A]">
+    <main className="min-h-screen bg-slate-50 text-slate-900">
       <AdminHeader
         query={query}
         onQueryChange={setQuery}
@@ -841,26 +846,23 @@ export function AdminDashboardPage() {
           <div className="mx-auto grid max-w-[1280px] gap-4">
             <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-end">
               <div>
-                <h2 className="text-3xl font-bold tracking-normal text-[#0F172A]">
+                <h2 className="text-3xl font-bold tracking-normal text-slate-900">
                   {activeNav === "Dashboard" ? "Overview Dashboard" : activeNav}
                 </h2>
-                <p className="mt-1 text-base text-[#475569]">
+                <p className="mt-1 text-base text-slate-600">
                   {activeNav === "Dashboard"
                     ? "Real-time enterprise intelligence and operational status."
                     : adminSectionBlurbs[activeNav] || "Manage this area of the WoodVerse platform."}
                 </p>
               </div>
               <div className="flex flex-wrap gap-3">
-                <button
-                  onClick={changeDateRange}
-                  className="inline-flex min-h-9 items-center gap-2 rounded-md border border-[#CBD5E1] bg-white px-4 text-sm font-medium text-[#1E293B] transition-colors hover:bg-[#F1F5F9]"
-                >
+                <span className="inline-flex min-h-9 items-center gap-2 text-sm font-medium text-slate-600">
                   <Calendar className="h-4 w-4" />
                   {dateLabel}
-                </button>
+                </span>
                 <button
                   onClick={exportReport}
-                  className="inline-flex min-h-9 items-center gap-2 rounded-md border border-[#CBD5E1] bg-white px-4 text-sm font-medium text-[#1E293B] transition-colors hover:bg-[#F1F5F9]"
+                  className="inline-flex min-h-9 items-center gap-2 rounded-md border border-slate-300 bg-white px-4 text-sm font-medium text-slate-800 transition-colors hover:bg-slate-100"
                 >
                   <Download className="h-4 w-4" />
                   Export Report
@@ -868,7 +870,7 @@ export function AdminDashboardPage() {
               </div>
             </div>
 
-            <div className="rounded-md border border-[#BFDBFE] bg-[#EFF6FF] px-4 py-3 text-sm font-medium text-[#1E40AF]">
+            <div className="rounded-md border border-forest-200 bg-forest-50 px-4 py-3 text-sm font-medium text-forest-700">
               {notice}
             </div>
 
@@ -944,7 +946,7 @@ export function AdminDashboardPage() {
 
       <button
         onClick={() => setSupportOpen(true)}
-        className="fixed bottom-8 right-8 grid h-16 w-16 place-items-center rounded-full bg-[#1E3A8A] text-white shadow-xl transition-colors hover:bg-[#172554]"
+        className="fixed bottom-8 right-8 grid h-16 w-16 place-items-center rounded-full bg-forest text-white shadow-xl transition-colors hover:bg-forest-800"
         aria-label="Create admin item"
       >
         <Plus className="h-8 w-8 text-white" />

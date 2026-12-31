@@ -5,11 +5,8 @@ import { navigate } from "../../../utils";
 const HOME_LINKS = [
   ["Home", "#top"],
   ["Shop", "/shop"],
-  ["Features", "#features"],
-  ["About", "#about"],
-  ["Services", "#services"],
   ["How It Works", "#how-it-works"],
-  ["Pricing", "#pricing"],
+  ["For Business", "/features"],
   ["FAQ", "#faq"],
   ["Contact", "#contact"],
 ];
@@ -79,7 +76,7 @@ export function HomeNavbar({ onScrollTo, cartCount = 0 }) {
             >
               <ShoppingCart className="h-4 w-4" />
               {cartCount > 0 && (
-                <span className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-brand-400 px-1 text-[10px] font-bold text-slate-900">
+                <span className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-brand-400 px-1 text-xs font-bold text-slate-900">
                   {cartCount}
                 </span>
               )}

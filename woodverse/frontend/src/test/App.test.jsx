@@ -295,7 +295,7 @@ describe("Supplier portal routes", () => {
   // Every URL the sidebar links to used to fall through to the storefront home page,
   // because only /supplier/profile was registered in the route map.
   const supplierRoutes = [
-    ["/supplier", "Here's your operational overview for today, October 24th."],
+    ["/supplier", "Here's your operational overview."],
     ["/supplier/purchase-orders", "Order PO-8921"],
     ["/supplier/purchase-orders/po-8921", "Order PO-8921"],
     ["/supplier/materials", "Timber Inventory"],
@@ -396,13 +396,14 @@ describe("Supplier portal routes", () => {
     await userEvent.type(screen.getByLabelText("Email Address"), "ops@woodverse.example");
     // Exact, because the reveal toggle is labelled "Show password".
     await userEvent.type(screen.getByLabelText("Password", { exact: true }), "TestPass123");
-    await userEvent.click(screen.getByRole("button", { name: /sign in/i }));
+    // The mode switcher is also labelled "Sign In", so pick the submit button.
+    await userEvent.click(screen.getAllByRole("button", { name: "Sign In" }).find((button) => button.type === "submit"));
 
     await waitFor(() => {
       expect(window.location.pathname).toBe("/supplier");
     }, PORTAL_TIMEOUT);
     await waitFor(() => {
-      expect(screen.getByRole("heading", { level: 1, name: "Here's your operational overview for today, October 24th." })).toBeInTheDocument();
+      expect(screen.getByRole("heading", { level: 1, name: "Here's your operational overview." })).toBeInTheDocument();
     }, PORTAL_TIMEOUT);
     expect(window.location.pathname).not.toContain("/login");
   });

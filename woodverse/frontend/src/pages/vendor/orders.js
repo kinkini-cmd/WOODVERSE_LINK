@@ -108,19 +108,19 @@ export function createProductionWorkOrderFromCustomerOrder(order, overrides = {}
 }
 
 export const vendorStatusPresentation = {
-  vendor_approval: ["Awaiting Approval", "bg-[#fff0cd] text-[#d2861d]"],
-  processing: ["Processing", "bg-[#ffd0a8] text-[#8b5633]"],
+  vendor_approval: ["Awaiting Approval", "bg-[#fff0cd] text-amber-800"],
+  processing: ["Processing", "bg-[#ffd0a8] text-brand-900"],
   manufacturing: ["In Manufacturing", "bg-[#eef6fd] text-[#3d82bd]"],
-  ready_for_delivery: ["Ready for Delivery", "bg-[#e6f4ea] text-[#115745]"],
-  shipped: ["Shipped", "bg-[#e6f4ea] text-[#115745]"],
+  ready_for_delivery: ["Ready for Delivery", "bg-[#e6f4ea] text-forest"],
+  shipped: ["Shipped", "bg-[#e6f4ea] text-forest"],
   completed: ["Completed", "bg-[#d9ecd8] text-[#2f6757]"],
-  cancelled: ["Cancelled", "bg-[#ece7df] text-[#66716b]"],
+  cancelled: ["Cancelled", "bg-[#ece7df] text-muted"],
 };
 
 // Turns an orders row from /api/orders into the shape the vendor table renders.
 export function apiOrderToVendorOrder(row, customerName) {
   const plan = Array.isArray(row.fulfillment_plan) ? row.fulfillment_plan : [];
-  const [status, tone] = vendorStatusPresentation[row.status] || ["Processing", "bg-[#ffd0a8] text-[#8b5633]"];
+  const [status, tone] = vendorStatusPresentation[row.status] || ["Processing", "bg-[#ffd0a8] text-brand-900"];
   const name = customerName || "Customer";
   return {
     id: `#${String(row.id).slice(0, 8).toUpperCase()}`,

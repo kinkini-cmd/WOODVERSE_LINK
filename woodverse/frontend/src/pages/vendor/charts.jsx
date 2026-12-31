@@ -56,7 +56,7 @@ export function SalesChart({ range }) {
               <line x1={point.x} x2={point.x} y1={point.y + 12} y2={padding.top + plotHeight} stroke="#d9d5cd" strokeDasharray="4 6" />
               <circle cx={point.x} cy={point.y} r="8" fill="white" stroke="#115745" strokeWidth="4" />
               <circle cx={point.x} cy={point.y} r="3" fill="#115745" />
-              <text x={point.x} y={point.y - 14} textAnchor="middle" className="fill-[#115745] text-\[10px\] font-bold">
+              <text x={point.x} y={point.y - 14} textAnchor="middle" className="fill-forest text-\[10px\] font-bold">
                 {formatLkrShort(point.revenue)}
               </text>
               <text x={point.x} y={padding.top + plotHeight + 28} textAnchor="middle" className="fill-[#5f6964] text-[12px] font-bold">
@@ -65,7 +65,7 @@ export function SalesChart({ range }) {
             </g>
           ))}
 
-          <text x={padding.left} y={chartHeight - 6} className="fill-[#747a76] text-[10px] font-bold uppercase">
+          <text x={padding.left} y={chartHeight - 6} className="fill-[#747a76] text-xs font-bold uppercase">
             Revenue in LKR
           </text>
         </svg>
@@ -83,9 +83,9 @@ export function SalesChart({ range }) {
 export function ChartMetric({ label, value, helper }) {
   return (
     <div className="rounded-lg border border-[#e1ddd4] bg-[#fbfaf6] px-4 py-3">
-      <span className="text-xs font-extrabold uppercase tracking-wide text-[#66716b]">{label}</span>
-      <strong className="mt-1 block text-lg text-[#202621]">{value}</strong>
-      {helper && <span className="text-xs font-bold text-[#2f8b55]">{helper}</span>}
+      <span className="text-xs font-extrabold uppercase tracking-wide text-muted">{label}</span>
+      <strong className="mt-1 block text-lg text-ink">{value}</strong>
+      {helper && <span className="text-xs font-bold text-emerald-700">{helper}</span>}
     </div>
   );
 }
@@ -98,7 +98,7 @@ export function DonutChart() {
       <circle cx="90" cy="90" r="62" fill="none" stroke="#334f35" strokeWidth="26" strokeDasharray="105 389" strokeDashoffset="-284" />
       <circle cx="90" cy="90" r="44" fill="white" />
       <text x="90" y="86" textAnchor="middle" className="fill-[#202621] text-[18px] font-bold">32</text>
-      <text x="90" y="106" textAnchor="middle" className="fill-[#66716b] text-[10px] font-bold uppercase">Active Works</text>
+      <text x="90" y="106" textAnchor="middle" className="fill-[#66716b] text-xs font-bold uppercase">Active Works</text>
     </svg>
   );
 }

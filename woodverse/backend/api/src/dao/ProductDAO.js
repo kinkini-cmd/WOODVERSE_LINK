@@ -19,6 +19,25 @@ const ProductDAO = {
   },
 
   /**
+   * Find several products and lock them until the transaction ends.
+   * Rows are locked in id order, so two orders for the same products cannot deadlock.
+   * @param {Object} client - A client inside an open transaction.
+   * @param {string[]} productIds
+   */
+  async findByIdsForUpdate(client, productIds) {
+    const result = await client.query(
+      `SELECT p.*, v.business_name AS vendor_name
+       FROM products p
+       LEFT JOIN vendors v ON v.id = p.vendor_id
+       WHERE p.id = ANY($1::uuid[])
+       ORDER BY p.id
+       FOR UPDATE OF p`,
+      [productIds]
+    );
+    return result.rows;
+  },
+
+  /**
    * Find products by vendor ID.
    * @param {string} vendorId - The vendor's UUID.
    * @param {Object} options - Pagination options.
@@ -49,61 +68,12 @@ const ProductDAO = {
   },
 
   /**
-   * Search products by keyword.
-   * @param {string} keyword - The search keyword.
-   * @returns {Promise<Object>} Search results with products array.
-   */
-  async search(keyword) {
-    if (!keyword || keyword.trim().length === 0) {
-      return { scope: "empty", products: [], totalReturned: 0 };
-    }
-
-    const keywords = keyword.trim().toLowerCase().split(/\s+/).filter((w) => w.length > 2);
-
-    const conditions = " OR ".join(
-      "(p.name ILIKE %s OR p.category ILIKE %s OR p.material ILIKE %s)"
-    );
-    const params = [];
-    for (const kw of keywords) {
-      params.push(`%${kw}%`, `%${kw}%`, `%${kw}%`);
-    }
-
-    const result = await query(
-      `SELECT p.*, v.business_name AS vendor_name
-       FROM products p
-       LEFT JOIN vendors v ON v.id = p.vendor_id
-       WHERE p.status = 'published' AND (${conditions})
-       ORDER BY p.stock_quantity DESC, p.name LIMIT 6`,
-      params
-    );
-
-    const products = result.rows.map((row) => ({
-      id: row.id,
-      name: row.name,
-      description: row.description || "",
-      category: row.category || "",
-      material: row.material || "",
-      price: row.price,
-      stockQty: row.stock_quantity || 0,
-      stock: row.stock_quantity > 0 ? "In Stock" : "Out of Stock",
-      vendor: row.vendor_name || "WoodVerse Vendor",
-    }));
-
-    return {
-      scope: "results",
-      keywords: keywords,
-      products,
-      totalReturned: result.rows.length,
-    };
-  },
-
-  /**
    * Create a new product.
    * @param {Object} productData - The product data.
    * @returns {Promise<Object>} The created product object.
    */
   async create(productData) {
-    const { vendorId, name, description, category, material, price, stockQuantity, imageUrl } = productData;
+    const { vendorId, name, description, category, material, price, stockQuantity, imageUrl, status = "draft" } = productData;
 
     if (!vendorId || !name) {
       throw new Error("vendorId and name are required.");
@@ -111,54 +81,9 @@ const ProductDAO = {
 
     const result = await query(
       `INSERT INTO products (vendor_id, name, description, category, material, price, stock_quantity, image_url, status)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'draft')
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
        RETURNING *`,
-      [vendorId, name, description || null, category || null, material || null, price, stockQuantity || 0, imageUrl || null]
-    );
-
-    return result.rows[0];
-  },
-
-  /**
-   * Update a product.
-   * @param {string} productId - The product's UUID.
-   * @param {Object} updates - The fields to update.
-   * @returns {Promise<Object>} The updated product object.
-   */
-  async update(productId, updates) {
-    const { name, description, price, stockQuantity } = updates;
-
-    const setClauses = [];
-    const values = [];
-    let valueIdx = 1;
-
-    if (name !== undefined) {
-      setClauses.push(`name = $${valueIdx++}`);
-      values.push(name);
-    }
-    if (description !== undefined) {
-      setClauses.push(`description = $${valueIdx++}`);
-      values.push(description);
-    }
-    if (price !== undefined) {
-      setClauses.push(`price = $${valueIdx++}`);
-      values.push(price);
-    }
-    if (stockQuantity !== undefined) {
-      setClauses.push(`stock_quantity = $${valueIdx++}`);
-      values.push(stockQuantity);
-    }
-
-    if (setClauses.length === 0) {
-      throw new Error("No fields to update.");
-    }
-
-    setClauses.push(`updated_at = NOW()`);
-    values.push(productId);
-
-    const result = await query(
-      `UPDATE products SET ${setClauses.join(", ")} WHERE id = $${valueIdx} RETURNING *`,
-      values
+      [vendorId, name, description || null, category || null, material || null, price, stockQuantity || 0, imageUrl || null, status]
     );
 
     return result.rows[0];

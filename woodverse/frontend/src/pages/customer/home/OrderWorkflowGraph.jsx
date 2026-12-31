@@ -32,7 +32,7 @@ export function OrderWorkflowGraph() {
               <span className="grid h-9 w-9 place-items-center rounded-lg bg-sky-400/15 text-sky-300"><CircleUserRound className="h-5 w-5" /></span>
               Customer checkout
             </div>
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Input</span>
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Input</span>
           </div>
           <div className="mt-4 flex items-center gap-3 rounded-lg border border-white/10 bg-white/5 p-3">
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-md bg-amber-400/15 text-amber-200"><ShoppingCart className="h-5 w-5" /></span>
@@ -66,7 +66,7 @@ export function OrderWorkflowGraph() {
               <span className="grid h-9 w-9 place-items-center rounded-lg bg-brand-400/15 text-brand-300"><Store className="h-5 w-5" /></span>
               Vendor dashboard
             </div>
-            <span className={`rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider ${received ? "bg-emerald-400/15 text-emerald-200" : "bg-white/5 text-slate-400"}`}>
+            <span className={`rounded-full px-2.5 py-1 text-xs font-semibold uppercase tracking-wider ${received ? "bg-emerald-400/15 text-emerald-200" : "bg-white/5 text-slate-400"}`}>
               {received ? "1 new order" : "Waiting"}
             </span>
           </div>

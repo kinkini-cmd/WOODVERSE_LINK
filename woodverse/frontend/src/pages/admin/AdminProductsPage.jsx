@@ -31,12 +31,12 @@ export function AdminProductsPage({ products, onCreate, onStatus, onFeature, onR
     <section className="grid gap-4">
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-end">
         <div>
-          <h2 className="text-2xl font-extrabold text-[#104d3f]">Products</h2>
-          <p className="mt-1 max-w-3xl text-sm leading-relaxed text-[#66716b]">
+          <h2 className="text-2xl font-extrabold text-forest">Products</h2>
+          <p className="mt-1 max-w-3xl text-sm leading-relaxed text-muted">
             Manage marketplace catalog listings, vendor product approvals, stock holds, featured products, and product notifications.
           </p>
         </div>
-        <button onClick={onCreate} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#104d3f] px-4 text-sm font-extrabold text-white">
+        <button onClick={onCreate} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-forest px-4 text-sm font-extrabold text-white">
           <Plus className="h-4 w-4" />
           Create Product
         </button>
@@ -50,22 +50,22 @@ export function AdminProductsPage({ products, onCreate, onStatus, onFeature, onR
       </section>
 
       {stockHoldCount > 0 && (
-        <div className="rounded-lg border border-[#f0c46f] bg-[#fff8e8] px-4 py-3 text-sm font-bold text-[#8b5633]">
+        <div className="rounded-lg border border-[#f0c46f] bg-[#fff8e8] px-4 py-3 text-sm font-bold text-brand-700">
           {stockHoldCount} product{stockHoldCount === 1 ? "" : "s"} need stock attention before reliable marketplace selling.
         </div>
       )}
 
-      <section className="overflow-hidden rounded-xl border border-[#c6cdc8] bg-white shadow-sm">
+      <section className="overflow-hidden rounded-xl border border-line bg-white shadow-sm">
         <div className="grid gap-3 border-b border-[#d8d4cc] px-5 py-5 lg:grid-cols-[minmax(0,1fr)_200px_200px] lg:items-center">
-          <label className="flex min-h-11 items-center rounded-lg border border-[#c6cdc8] bg-white px-3 text-[#66716b]">
+          <label className="flex min-h-11 items-center rounded-lg border border-line bg-white px-3 text-muted">
             <Search className="h-4 w-4 shrink-0" />
             <input value={query} onChange={(event) => setQuery(event.target.value)} className="min-w-0 flex-1 bg-transparent px-3 text-sm font-semibold outline-none" placeholder="Search products, vendors, categories..." />
           </label>
-          <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} className="min-h-11 rounded-lg border border-[#c6cdc8] bg-white px-3 text-sm font-bold text-[#3d4541] outline-none">
+          <select aria-label="Filter by status" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} className="min-h-11 rounded-lg border border-line bg-white px-3 text-sm font-bold text-slate-700 outline-none">
             <option>All</option>
             {statuses.map((status) => <option key={status}>{status}</option>)}
           </select>
-          <select value={categoryFilter} onChange={(event) => setCategoryFilter(event.target.value)} className="min-h-11 rounded-lg border border-[#c6cdc8] bg-white px-3 text-sm font-bold text-[#3d4541] outline-none">
+          <select aria-label="Filter by category" value={categoryFilter} onChange={(event) => setCategoryFilter(event.target.value)} className="min-h-11 rounded-lg border border-line bg-white px-3 text-sm font-bold text-slate-700 outline-none">
             {categories.map((category) => <option key={category}>{category}</option>)}
           </select>
         </div>
@@ -80,37 +80,37 @@ export function AdminProductsPage({ products, onCreate, onStatus, onFeature, onR
                 <tr key={product.id}>
                   <td className="px-5 py-4">
                     <span className="grid grid-cols-[42px_minmax(0,1fr)] items-center gap-3">
-                      <span className="grid h-11 w-11 place-items-center rounded-lg bg-[#e9f2ed] text-[#104d3f]"><Package className="h-5 w-5" /></span>
+                      <span className="grid h-11 w-11 place-items-center rounded-lg bg-[#e9f2ed] text-forest"><Package className="h-5 w-5" /></span>
                       <span>
-                        <strong className="block text-[#202621]">{product.name}</strong>
-                        <span className="text-xs font-semibold text-[#66716b]">{product.id} - {product.category} - Submitted {product.submitted}</span>
-                        {product.featured && <span className="mt-1 inline-flex rounded-full bg-[#fff0cd] px-2 py-1 text-[10px] font-extrabold uppercase text-[#8b5633]">Featured</span>}
+                        <strong className="block text-ink">{product.name}</strong>
+                        <span className="text-xs font-semibold text-muted">{product.id} - {product.category} - Submitted {product.submitted}</span>
+                        {product.featured && <span className="mt-1 inline-flex rounded-full bg-[#fff0cd] px-2 py-1 text-xs font-extrabold uppercase text-brand-700">Featured</span>}
                       </span>
                     </span>
                   </td>
                   <td className="px-4 py-4 font-semibold text-[#4f5853]">{product.vendor}</td>
                   <td className="px-4 py-4 font-extrabold">{product.price}</td>
                   <td className="px-4 py-4">
-                    <span className={`rounded-full px-2.5 py-1 text-xs font-extrabold ${Number(product.stock) <= 0 ? "bg-[#ffe1df] text-[#b83f47]" : Number(product.stock) < 10 ? "bg-[#fff0cd] text-[#8b5633]" : "bg-[#d9ecd8] text-[#104d3f]"}`}>
+                    <span className={`rounded-full px-2.5 py-1 text-xs font-extrabold ${Number(product.stock) <= 0 ? "bg-[#ffe1df] text-red-800" : Number(product.stock) < 10 ? "bg-[#fff0cd] text-brand-700" : "bg-[#d9ecd8] text-forest"}`}>
                       {product.stock}
                     </span>
                   </td>
                   <td className="px-4 py-4"><ApprovalStatusBadge status={product.status} /></td>
                   <td className="px-5 py-4">
                     <div className="flex flex-wrap gap-2">
-                      <button onClick={() => onStatus(product, "Published")} disabled={product.status === "Published"} className="min-h-9 rounded-lg bg-[#104d3f] px-3 text-xs font-extrabold text-white disabled:cursor-not-allowed disabled:bg-[#c6cdc8]">Approve</button>
-                      <button onClick={() => onStatus(product, "Pending Review")} className="min-h-9 rounded-lg border border-[#c6cdc8] bg-white px-3 text-xs font-extrabold text-[#3d4541]">Review</button>
-                      <button onClick={() => onFeature(product)} className="min-h-9 rounded-lg bg-[#fff0cd] px-3 text-xs font-extrabold text-[#8b5633]">{product.featured ? "Unfeature" : "Feature"}</button>
-                      <button onClick={() => onRestock(product)} className="min-h-9 rounded-lg bg-[#d9ecd8] px-3 text-xs font-extrabold text-[#104d3f]">Restock</button>
-                      <button onClick={() => onStatus(product, "Archived")} className="min-h-9 rounded-lg bg-[#e9e4dc] px-3 text-xs font-extrabold text-[#3d4541]">Archive</button>
-                      <button onClick={() => onMessage(product)} className="min-h-9 rounded-lg border border-[#c6cdc8] bg-white px-3 text-xs font-extrabold text-[#3d4541]">Message Vendor</button>
+                      <button onClick={() => onStatus(product, "Published")} disabled={product.status === "Published"} className="min-h-9 rounded-lg bg-forest px-3 text-xs font-extrabold text-white disabled:cursor-not-allowed disabled:bg-[#c6cdc8]">Approve</button>
+                      <button onClick={() => onStatus(product, "Pending Review")} className="min-h-9 rounded-lg border border-line bg-white px-3 text-xs font-extrabold text-slate-700">Review</button>
+                      <button onClick={() => onFeature(product)} className="min-h-9 rounded-lg bg-[#fff0cd] px-3 text-xs font-extrabold text-brand-700">{product.featured ? "Unfeature" : "Feature"}</button>
+                      <button onClick={() => onRestock(product)} className="min-h-9 rounded-lg bg-[#d9ecd8] px-3 text-xs font-extrabold text-forest">Restock</button>
+                      <button onClick={() => onStatus(product, "Archived")} className="min-h-9 rounded-lg bg-[#e9e4dc] px-3 text-xs font-extrabold text-slate-700">Archive</button>
+                      <button onClick={() => onMessage(product)} className="min-h-9 rounded-lg border border-line bg-white px-3 text-xs font-extrabold text-slate-700">Message Vendor</button>
                     </div>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
-          {filteredProducts.length === 0 && <p className="p-3 text-sm font-semibold text-[#66716b]">No products match this filter.</p>}
+          {filteredProducts.length === 0 && <p className="p-3 text-sm font-semibold text-muted">No products match this filter.</p>}
         </div>
       </section>
     </section>

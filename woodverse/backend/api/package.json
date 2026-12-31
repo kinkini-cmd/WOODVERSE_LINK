@@ -9,7 +9,8 @@
     "build": "echo \"No build step required for API\"",
     "test": "vitest run",
     "test:watch": "vitest",
-    "migrate": "node --env-file-if-exists=.env src/migrations/run.js"
+    "migrate": "node --env-file-if-exists=.env src/migrations/run.js",
+    "create-admin": "node --env-file-if-exists=.env src/scripts/create-admin.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
@@ -25,6 +26,7 @@
     "socket.io": "^4.8.4"
   },
   "devDependencies": {
+    "socket.io-client": "^4.8.3",
     "vitest": "^4.1.12"
   }
 }

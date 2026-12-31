@@ -14,17 +14,17 @@ export function AdminSystemSettingsPage({ settings, auditLog, onChange, onToggle
     <section className="grid gap-4">
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-end">
         <div>
-          <h2 className="text-2xl font-extrabold text-[#104d3f]">System Settings</h2>
-          <p className="mt-1 max-w-3xl text-sm leading-relaxed text-[#66716b]">
+          <h2 className="text-2xl font-extrabold text-forest">System Settings</h2>
+          <p className="mt-1 max-w-3xl text-sm leading-relaxed text-muted">
             Configure platform identity, security rules, registration access, payment controls, integrations, and audit tracking.
           </p>
         </div>
         <div className="flex flex-wrap gap-3">
-          <button onClick={onExport} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-[#c6cdc8] bg-white px-4 text-sm font-extrabold text-[#3d4541]">
+          <button onClick={onExport} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-line bg-white px-4 text-sm font-extrabold text-slate-700">
             <Download className="h-4 w-4" />
             Export
           </button>
-          <button onClick={onReset} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#e9e4dc] px-4 text-sm font-extrabold text-[#3d4541]">
+          <button onClick={onReset} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#e9e4dc] px-4 text-sm font-extrabold text-slate-700">
             <RefreshCw className="h-4 w-4" />
             Reset
           </button>
@@ -73,16 +73,16 @@ export function AdminSystemSettingsPage({ settings, auditLog, onChange, onToggle
             </div>
           </SettingsSection>
 
-          <div className="grid gap-3 rounded-xl border border-[#c6cdc8] bg-white p-3 shadow-sm">
-            <button type="submit" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#104d3f] px-4 text-sm font-extrabold text-white">
+          <div className="grid gap-3 rounded-xl border border-line bg-white p-3 shadow-sm">
+            <button type="submit" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-forest px-4 text-sm font-extrabold text-white">
               <CheckCircle2 className="h-4 w-4" />
               Save Settings
             </button>
-            <button type="button" onClick={onExport} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-[#c6cdc8] bg-white px-4 text-sm font-extrabold text-[#3d4541]">
+            <button type="button" onClick={onExport} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-line bg-white px-4 text-sm font-extrabold text-slate-700">
               <Download className="h-4 w-4" />
               Export Settings
             </button>
-            <button type="button" onClick={onReset} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#e9e4dc] px-4 text-sm font-extrabold text-[#3d4541]">
+            <button type="button" onClick={onReset} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#e9e4dc] px-4 text-sm font-extrabold text-slate-700">
               <RefreshCw className="h-4 w-4" />
               Reset Defaults
             </button>
@@ -91,12 +91,12 @@ export function AdminSystemSettingsPage({ settings, auditLog, onChange, onToggle
           <SettingsSection title="Audit Log" detail="Recent system setting changes.">
             <div className="grid gap-2">
               {auditLog.length === 0 ? (
-                <p className="rounded-lg bg-[#f8f4ec] px-3 py-2 text-sm font-semibold text-[#66716b]">No system audit entries yet.</p>
+                <p className="rounded-lg bg-[#f8f4ec] px-3 py-2 text-sm font-semibold text-muted">No system audit entries yet.</p>
               ) : (
                 auditLog.map((entry) => (
                   <article key={entry.id} className="rounded-lg bg-[#f8f4ec] px-3 py-2">
-                    <strong className="block text-sm text-[#202621]">{entry.message}</strong>
-                    <span className="text-xs font-extrabold uppercase text-[#66716b]">{entry.actor} - {entry.time}</span>
+                    <strong className="block text-sm text-ink">{entry.message}</strong>
+                    <span className="text-xs font-extrabold uppercase text-muted">{entry.actor} - {entry.time}</span>
                   </article>
                 ))
               )}
@@ -110,9 +110,9 @@ export function AdminSystemSettingsPage({ settings, auditLog, onChange, onToggle
 
 export function SettingsSection({ title, detail, children }) {
   return (
-    <section className="rounded-xl border border-[#c6cdc8] bg-white p-3 shadow-sm">
-      <h3 className="text-lg font-extrabold text-[#104d3f]">{title}</h3>
-      <p className="mt-1 text-sm leading-relaxed text-[#66716b]">{detail}</p>
+    <section className="rounded-xl border border-line bg-white p-3 shadow-sm">
+      <h3 className="text-lg font-extrabold text-forest">{title}</h3>
+      <p className="mt-1 text-sm leading-relaxed text-muted">{detail}</p>
       <div className="mt-3">{children}</div>
     </section>
   );
@@ -120,18 +120,18 @@ export function SettingsSection({ title, detail, children }) {
 
 export function AdminSettingInput({ label, value, onChange, type = "text" }) {
   return (
-    <label className="grid gap-2 text-sm font-bold text-[#3d4541]">
+    <label className="grid gap-2 text-sm font-bold text-slate-700">
       {label}
-      <input type={type} value={value} onChange={(event) => onChange(event.target.value)} className="min-h-11 rounded-lg border border-[#c6cdc8] bg-white px-3 font-semibold outline-none focus:border-[#104d3f]" />
+      <input type={type} value={value} onChange={(event) => onChange(event.target.value)} className="min-h-11 rounded-lg border border-line bg-white px-3 font-semibold outline-none focus:border-forest" />
     </label>
   );
 }
 
 export function AdminSettingSelect({ label, value, options, onChange }) {
   return (
-    <label className="grid gap-2 text-sm font-bold text-[#3d4541]">
+    <label className="grid gap-2 text-sm font-bold text-slate-700">
       {label}
-      <select value={value} onChange={(event) => onChange(event.target.value)} className="min-h-11 rounded-lg border border-[#c6cdc8] bg-white px-3 font-semibold outline-none focus:border-[#104d3f]">
+      <select value={value} onChange={(event) => onChange(event.target.value)} className="min-h-11 rounded-lg border border-line bg-white px-3 font-semibold outline-none focus:border-forest">
         {options.map((option) => <option key={option}>{option}</option>)}
       </select>
     </label>
@@ -140,12 +140,12 @@ export function AdminSettingSelect({ label, value, options, onChange }) {
 
 export function AdminSettingToggle({ title, detail, checked, onChange }) {
   return (
-    <button type="button" onClick={onChange} className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-4 rounded-lg border border-[#d8d4cc] bg-[#fbfaf6] p-4 text-left transition hover:border-[#104d3f]">
+    <button type="button" onClick={onChange} className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-4 rounded-lg border border-[#d8d4cc] bg-[#fbfaf6] p-4 text-left transition hover:border-forest">
       <span>
-        <strong className="block text-sm text-[#202621]">{title}</strong>
-        <span className="mt-1 block text-sm leading-relaxed text-[#66716b]">{detail}</span>
+        <strong className="block text-sm text-ink">{title}</strong>
+        <span className="mt-1 block text-sm leading-relaxed text-muted">{detail}</span>
       </span>
-      <span className={`h-6 w-11 rounded-full p-1 transition ${checked ? "bg-[#104d3f]" : "bg-[#c6cdc8]"}`}>
+      <span className={`h-6 w-11 rounded-full p-1 transition ${checked ? "bg-forest" : "bg-[#c6cdc8]"}`}>
         <span className={`block h-4 w-4 rounded-full bg-white transition ${checked ? "translate-x-5" : ""}`} />
       </span>
     </button>
@@ -156,10 +156,10 @@ export function IntegrationRow({ label, value, onTest }) {
   return (
     <div className="grid gap-3 rounded-lg border border-[#d8d4cc] bg-[#fbfaf6] p-4">
       <div className="flex items-center justify-between gap-3">
-        <strong className="text-sm text-[#202621]">{label}</strong>
+        <strong className="text-sm text-ink">{label}</strong>
         <ApprovalStatusBadge status={value} />
       </div>
-      <button type="button" onClick={onTest} className="min-h-9 rounded-lg bg-[#104d3f] px-3 text-sm font-extrabold text-white">
+      <button type="button" onClick={onTest} className="min-h-9 rounded-lg bg-forest px-3 text-sm font-extrabold text-white">
         Test Connection
       </button>
     </div>

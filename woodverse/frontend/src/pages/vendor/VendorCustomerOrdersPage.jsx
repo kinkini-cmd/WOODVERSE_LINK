@@ -180,19 +180,19 @@ export function VendorCustomerOrdersPage() {
           <div className="mx-auto grid w-full max-w-[1480px] gap-4 px-5 py-6 sm:px-8 lg:px-10">
             <section className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-end">
               <div>
-                <p className="text-sm font-extrabold uppercase tracking-[0.18em] text-[#115745]">Vendor Portal</p>
-                <h1 className="mt-2 text-3xl font-semibold leading-tight text-[#202621]">Customer Orders</h1>
-                <p className="mt-2 max-w-3xl text-sm leading-relaxed text-[#66716b]">
+                <p className="text-sm font-extrabold uppercase tracking-[0.18em] text-forest">Vendor Portal</p>
+                <h1 className="mt-2 text-3xl font-semibold leading-tight text-ink">Customer Orders</h1>
+                <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted">
                   Track customer orders, update fulfillment status, message customers, and create production work orders.
                 </p>
               </div>
-              <button onClick={() => setActiveModal("newOrder")} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#115745] px-4 text-sm font-extrabold text-white shadow-sm transition hover:bg-[#0d4638]">
+              <button onClick={() => setActiveModal("newOrder")} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-forest px-4 text-sm font-extrabold text-white shadow-sm transition hover:bg-forest-700">
                 <PlusCircle className="h-5 w-5" />
                 New Customer Order
               </button>
             </section>
 
-            <div className="rounded-lg border border-[#cbd7cf] bg-white px-4 py-3 text-sm font-semibold text-[#115745] shadow-sm">
+            <div className="rounded-lg border border-[#cbd7cf] bg-white px-4 py-3 text-sm font-semibold text-forest shadow-sm">
               {notice}
             </div>
 
@@ -204,15 +204,15 @@ export function VendorCustomerOrdersPage() {
 
             {supplyWarnings.length > 0 && <SupplyWarningPanel warnings={supplyWarnings} onReview={(order) => openOrder(order)} />}
 
-            <section className="overflow-hidden rounded-xl border border-[#c2cac5] bg-white shadow-sm">
+            <section className="overflow-hidden rounded-xl border border-line bg-white shadow-sm">
               <div className="grid gap-3 border-b border-[#d9d5cd] px-5 py-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center sm:px-6">
-                <label className="flex min-h-11 items-center rounded-lg border border-[#c4cbc7] bg-white px-3 text-[#747a76]">
+                <label className="flex min-h-11 items-center rounded-lg border border-line bg-white px-3 text-[#747a76]">
                   <Search className="h-4 w-4 shrink-0" />
                   <input value={query} onChange={(event) => setQuery(event.target.value)} className="min-w-0 flex-1 bg-transparent px-3 text-sm font-semibold outline-none" placeholder="Search order, customer, product..." />
                 </label>
                 <div className="flex flex-wrap gap-2">
                   {["All", "Awaiting Approval", "Processing", "In Manufacturing", "Ready for Delivery", "Shipped", "Completed", "Cancelled"].map((item) => (
-                    <button key={item} onClick={() => setStatus(item)} className={`min-h-9 rounded-lg px-3 text-sm font-extrabold ${status === item ? "bg-[#115745] text-white" : "bg-[#f3eee6] text-[#3d4541]"}`}>
+                    <button key={item} onClick={() => setStatus(item)} className={`min-h-9 rounded-lg px-3 text-sm font-extrabold ${status === item ? "bg-forest text-white" : "bg-[#f3eee6] text-slate-700"}`}>
                       {item}
                     </button>
                   ))}
@@ -227,13 +227,13 @@ export function VendorCustomerOrdersPage() {
                   const supplyCheck = getOrderSupplyCheck(order, vendorProducts);
                   return (
                     <article key={order.id} className="grid grid-cols-[0.85fr_1.25fr_1.35fr_0.9fr_1fr_1fr_1.15fr_0.8fr] items-center gap-4 px-5 py-3 text-sm max-xl:grid-cols-1 sm:px-6">
-                      <strong className="text-[#202621]">{order.id}</strong>
+                      <strong className="text-ink">{order.id}</strong>
                       <span className="grid grid-cols-[32px_minmax(0,1fr)] items-center gap-3">
                         <span className="grid h-8 w-8 place-items-center rounded-full bg-[#2f6757] text-xs font-bold text-white">{order.initials}</span>
                         <span className="min-w-0 font-semibold">{order.customer}</span>
                       </span>
-                      <span className="font-semibold text-[#3d4541]">{order.product}</span>
-                      <span className="text-[#66716b]">{order.dueDate}</span>
+                      <span className="font-semibold text-slate-700">{order.product}</span>
+                      <span className="text-muted">{order.dueDate}</span>
                       <strong>{order.amount}</strong>
                       {order.databaseId && vendorOrderNextActions[order.statusCode]?.length ? (
                         <select aria-label={`Next action for ${order.id}`} value="" onChange={(event) => updateOrderStatus(order, event.target.value)} className={`min-h-9 w-fit rounded-full border-0 px-3 text-xs font-extrabold uppercase outline-none ${order.tone}`}>
@@ -242,17 +242,17 @@ export function VendorCustomerOrdersPage() {
                         </select>
                       ) : <span className={`w-fit rounded-full px-3 py-2 text-xs font-extrabold uppercase ${order.tone}`}>{order.status}</span>}
                       <SupplyCheckBadge check={supplyCheck} />
-                      <button onClick={() => openOrder(order)} className="min-h-9 rounded-lg bg-[#eef4ef] px-3 text-sm font-extrabold text-[#115745]">View</button>
+                      <button onClick={() => openOrder(order)} className="min-h-9 rounded-lg bg-[#eef4ef] px-3 text-sm font-extrabold text-forest">View</button>
                     </article>
                   );
                 })}
               </div>
-              {filteredOrders.length === 0 && <p className="m-5 rounded-lg bg-[#f8f4ec] p-3 text-sm font-semibold text-[#66716b]">No customer orders match this filter.</p>}
+              {filteredOrders.length === 0 && <p className="m-5 rounded-lg bg-[#f8f4ec] p-3 text-sm font-semibold text-muted">No customer orders match this filter.</p>}
             </section>
 
-            <div className="rounded-xl border border-[#c2cac5] bg-white p-3 shadow-sm">
-              <span className="text-xs font-extrabold uppercase tracking-wide text-[#66716b]">Filtered Order Value</span>
-              <strong className="mt-1 block text-2xl text-[#202621]">LKR {totalValue.toLocaleString("en-US")}</strong>
+            <div className="rounded-xl border border-line bg-white p-3 shadow-sm">
+              <span className="text-xs font-extrabold uppercase tracking-wide text-muted">Filtered Order Value</span>
+              <strong className="mt-1 block text-2xl text-ink">LKR {totalValue.toLocaleString("en-US")}</strong>
             </div>
           </div>
         </section>

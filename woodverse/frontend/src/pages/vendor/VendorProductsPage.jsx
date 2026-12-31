@@ -17,6 +17,40 @@ import { requestVendorNewOrder } from "./orders.js";
 import { initialVendorProducts } from "./seed.js";
 import { ModalShell, SettingsInput, SettingsSelect } from "./shared";
 
+const STATUS_LABELS = { draft: "Draft", pending_review: "Pending Review", published: "Published", archived: "Archived" };
+const DEFAULT_IMAGE = "/assets/workspace-desk-neutral.webp";
+
+function fromApiProduct(row) {
+  return {
+    id: row.id,
+    name: row.name,
+    category: /gift/i.test(row.category || "") ? "Wooden Gifts" : "Furniture",
+    material: row.material || "Wood",
+    price: normalizeLkrPrice(row.price || 0),
+    stock: Number(row.stock_quantity || 0),
+    status: STATUS_LABELS[row.status] || "Draft",
+    image: row.image_url || DEFAULT_IMAGE,
+    isApiProduct: true,
+  };
+}
+
+function toApiProduct(form) {
+  return {
+    name: form.name,
+    // The storefront has two sections, "furniture" and "gift".
+    category: /gift/i.test(form.category) ? "gift" : "furniture",
+    material: form.material,
+    price: parseOrderAmount(form.price),
+    stockQuantity: form.stock,
+    imageUrl: form.image,
+    status: toApiStatus(form.status),
+  };
+}
+
+function toApiStatus(label) {
+  return label.toLowerCase().replaceAll(" ", "_");
+}
+
 export function VendorProductsPage() {
   const [notice, setNotice] = useState("Products loaded.");
   const [products, setProducts] = useState(() => {
@@ -40,34 +74,22 @@ export function VendorProductsPage() {
   const publishedCount = products.filter((product) => product.status === "Published").length;
   const lowStockCount = products.filter((product) => product.stock <= 10).length;
 
+  // Only the demo list lives in the browser. Real products belong to the database.
   useEffect(() => {
+    if (usingDatabaseProducts) return;
     try {
       localStorage.setItem("woodverse-vendor-products", JSON.stringify(products));
     } catch {}
-  }, [products]);
+  }, [products, usingDatabaseProducts]);
 
   useEffect(() => {
     let cancelled = false;
     apiRequest("/api/vendor/products")
       .then(({ products: rows = [] }) => {
         if (cancelled || !Array.isArray(rows)) return;
-        if (!rows.length) {
-          setNotice("No live database products found. The current product list is a local demo.");
-          return;
-        }
-        setProducts(rows.map((product) => ({
-          id: product.id,
-          name: product.name,
-          category: product.category || "Furniture",
-          material: product.material || "Wood",
-          price: Number(product.price || 0),
-          stock: Number(product.stock_quantity || 0),
-          status: product.status === "published" ? "Published" : product.status === "archived" ? "Archived" : "Draft",
-          image: product.image_url || "/assets/workspace-desk-neutral.webp",
-          isApiProduct: true,
-        })));
+        setProducts(rows.map(fromApiProduct));
         setUsingDatabaseProducts(true);
-        setNotice("Live vendor products loaded.");
+        setNotice(rows.length ? "Live vendor products loaded." : "You have no products yet. Add your first one to get started.");
       })
       .catch(() => { if (!cancelled) setNotice("Live inventory is unavailable. The current product list is a local demo."); });
     return () => { cancelled = true; };
@@ -83,7 +105,15 @@ export function VendorProductsPage() {
     setModalMode("product");
   };
 
-  const saveProduct = (form) => {
+  const replaceProduct = (row) => {
+    const saved = fromApiProduct(row);
+    setProducts((items) => (items.some((item) => item.id === saved.id)
+      ? items.map((item) => (item.id === saved.id ? saved : item))
+      : [saved, ...items]));
+    return saved;
+  };
+
+  const saveProduct = async (form) => {
     const normalizedProduct = {
       ...form,
       name: form.name.trim(),
@@ -91,6 +121,22 @@ export function VendorProductsPage() {
       price: normalizeLkrPrice(form.price),
       stock: Math.max(0, Number(form.stock)),
     };
+    if (usingDatabaseProducts) {
+      // An error is thrown back to the form, which stays open with what was typed.
+      const { product } = await apiRequest(activeProduct ? `/api/products/${activeProduct.id}` : "/api/products", {
+        method: activeProduct ? "PATCH" : "POST",
+        body: JSON.stringify(toApiProduct(normalizedProduct)),
+      });
+      const saved = replaceProduct(product);
+      setStatus("All");
+      setQuery("");
+      setNotice(saved.status === "Pending Review"
+        ? `${saved.name} saved and sent to WoodVerse for review.`
+        : `${saved.name} saved as ${saved.status.toLowerCase()}.`);
+      setModalMode(null);
+      setActiveProduct(null);
+      return;
+    }
     if (activeProduct) {
       setProducts((items) => items.map((item) => (item.id === activeProduct.id ? { ...item, ...normalizedProduct } : item)));
       setStatus(normalizedProduct.status);
@@ -108,8 +154,18 @@ export function VendorProductsPage() {
     setActiveProduct(null);
   };
 
-  const updateStatus = (id, nextStatus) => {
+  const updateStatus = async (id, nextStatus) => {
     const targetProduct = products.find((item) => item.id === id);
+    if (targetProduct?.isApiProduct) {
+      try {
+        const { product } = await apiRequest(`/api/products/${id}`, { method: "PATCH", body: JSON.stringify({ status: toApiStatus(nextStatus) }) });
+        const saved = replaceProduct(product);
+        setNotice(saved.status === "Pending Review" ? `${saved.name} sent to WoodVerse for review.` : `${saved.name} is now ${saved.status.toLowerCase()}.`);
+      } catch (error) {
+        setNotice(`${targetProduct.name} was not changed: ${error.message}`);
+      }
+      return;
+    }
     setProducts((items) => items.map((item) => (item.id === id ? { ...item, status: nextStatus } : item)));
     setStatus(nextStatus);
     setQuery("");
@@ -149,19 +205,19 @@ export function VendorProductsPage() {
           <div className="mx-auto grid w-full max-w-[1480px] gap-4 px-5 py-6 sm:px-8 lg:px-10">
             <section className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-end">
               <div>
-                <p className="text-sm font-extrabold uppercase tracking-[0.18em] text-[#115745]">Vendor Portal</p>
-                <h1 className="mt-2 text-3xl font-semibold leading-tight text-[#202621]">Products</h1>
-                <p className="mt-2 max-w-3xl text-sm leading-relaxed text-[#66716b]">
+                <p className="text-sm font-extrabold uppercase tracking-[0.18em] text-forest">Vendor Portal</p>
+                <h1 className="mt-2 text-3xl font-semibold leading-tight text-ink">Products</h1>
+                <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted">
                   Manage vendor catalog items, stock, pricing, and publish status for customer-facing products.
                 </p>
               </div>
-              <button onClick={openAddProduct} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#115745] px-4 text-sm font-extrabold text-white shadow-sm transition hover:bg-[#0d4638]">
+              <button onClick={openAddProduct} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-forest px-4 text-sm font-extrabold text-white shadow-sm transition hover:bg-forest-700">
                 <PlusCircle className="h-5 w-5" />
                 Add Product
               </button>
             </section>
 
-            <div className="rounded-lg border border-[#cbd7cf] bg-white px-4 py-3 text-sm font-semibold text-[#115745] shadow-sm">
+            <div className="rounded-lg border border-[#cbd7cf] bg-white px-4 py-3 text-sm font-semibold text-forest shadow-sm">
               {notice}
             </div>
 
@@ -171,14 +227,14 @@ export function VendorProductsPage() {
               <ProductStat icon={AlertTriangle} label="Low Stock" value={String(lowStockCount).padStart(2, "0")} warning />
             </section>
 
-            <section className="rounded-xl border border-[#c2cac5] bg-white p-3 shadow-sm sm:p-4">
+            <section className="rounded-xl border border-line bg-white p-3 shadow-sm sm:p-4">
               <div className="mb-5 grid gap-3 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
-                <label className="flex min-h-11 items-center rounded-lg border border-[#c4cbc7] bg-white px-3 text-[#747a76]">
+                <label className="flex min-h-11 items-center rounded-lg border border-line bg-white px-3 text-[#747a76]">
                   <Search className="h-4 w-4 shrink-0" />
                   <input value={query} onChange={(event) => setQuery(event.target.value)} className="min-w-0 flex-1 bg-transparent px-3 text-sm font-semibold outline-none" placeholder="Search products, category, material..." />
                 </label>
                 <div className="flex flex-wrap items-center gap-1 rounded-2xl border border-slate-200/70 bg-[#eceef1] p-1.5 shadow-inner dark:border-white/10 dark:bg-[#192420]">
-                  {["All", "Published", "Draft", "Archived"].map((item) => (
+                  {["All", "Published", "Pending Review", "Draft", "Archived"].map((item) => (
                     <button
                       key={item}
                       onClick={() => setStatus(item)}
@@ -199,21 +255,23 @@ export function VendorProductsPage() {
                   <ProductCard key={product.id} product={product} onEdit={() => openEditProduct(product)} onRestock={() => restockProduct(product)} onStatus={updateStatus} />
                 ))}
               </div>
-              {filteredProducts.length === 0 && <p className="rounded-lg bg-[#f8f4ec] p-3 text-sm font-semibold text-[#66716b]">No products match this filter.</p>}
+              {filteredProducts.length === 0 && <p className="rounded-lg bg-[#f8f4ec] p-3 text-sm font-semibold text-muted">No products match this filter.</p>}
             </section>
           </div>
         </section>
       </div>
 
-      {modalMode === "product" && <ProductFormModal product={activeProduct} onClose={() => { setModalMode(null); setActiveProduct(null); }} onSubmit={saveProduct} />}
+      {modalMode === "product" && <ProductFormModal product={activeProduct} live={usingDatabaseProducts} onClose={() => { setModalMode(null); setActiveProduct(null); }} onSubmit={saveProduct} />}
     </main>
   );
 }
 
 export function ProductCard({ product, onEdit, onRestock, onStatus }) {
   const isArchived = product.status === "Archived";
+  // An admin publishes real products, so vendors submit them for review.
+  const submit = product.isApiProduct ? ["Pending Review", "Submit for Review"] : ["Published", "Publish Product"];
   return (
-    <article className="w-full overflow-hidden rounded-xl border border-[#c2cac5] bg-white shadow-sm">
+    <article className="w-full overflow-hidden rounded-xl border border-line bg-white shadow-sm">
       <div className="aspect-[5/4] overflow-hidden bg-[#f3eee6]">
         <img src={product.image} alt={product.name} className="h-full w-full object-cover" />
       </div>
@@ -221,40 +279,47 @@ export function ProductCard({ product, onEdit, onRestock, onStatus }) {
         <div>
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0 flex-1">
-              <h2 className="text-base font-semibold leading-tight text-[#202621]">{product.name}</h2>
-              <p className="mt-1 text-xs text-[#66716b]">{product.category} - {product.material}</p>
+              <h2 className="text-base font-semibold leading-tight text-ink">{product.name}</h2>
+              <p className="mt-1 text-xs text-muted">{product.category} - {product.material}</p>
             </div>
-            <span className={`shrink-0 rounded-full px-2 py-1 text-[10px] font-extrabold uppercase ${product.status === "Published" ? "bg-[#d9ecd8] text-[#115745]" : product.status === "Draft" ? "bg-[#fff0cd] text-[#8b5633]" : "bg-[#e9e4dc] text-[#66716b]"}`}>
+            <span className={`shrink-0 rounded-full px-2 py-1 text-xs font-extrabold uppercase ${product.status === "Published" ? "bg-[#d9ecd8] text-forest" : product.status === "Draft" ? "bg-[#fff0cd] text-brand-700" : "bg-[#e9e4dc] text-muted"}`}>
               {product.status}
             </span>
           </div>
           <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
             <div className="rounded-lg bg-[#f8f4ec] px-2.5 py-2">
-              <span className="block text-[10px] font-extrabold uppercase text-[#66716b]">Price</span>
+              <span className="block text-xs font-extrabold uppercase text-muted">Price</span>
               <strong className="mt-1 block text-[13px]">{product.price}</strong>
             </div>
             <div className="rounded-lg bg-[#f8f4ec] px-2.5 py-2">
-              <span className="block text-[10px] font-extrabold uppercase text-[#66716b]">Stock</span>
-              <strong className={`mt-1 block text-[13px] ${product.stock <= 10 ? "text-[#d24b53]" : "text-[#202621]"}`}>{product.stock} units</strong>
+              <span className="block text-xs font-extrabold uppercase text-muted">Stock</span>
+              <strong className={`mt-1 block text-[13px] ${product.stock <= 10 ? "text-red-700" : "text-ink"}`}>{product.stock} units</strong>
             </div>
           </div>
         </div>
 
         <div className="grid gap-2">
           <div className="grid grid-cols-2 gap-2">
-            <button onClick={onEdit} className="min-h-9 rounded-lg border border-[#c4cbc7] bg-white px-2 text-xs font-extrabold text-[#3d4541]">Edit</button>
-            <button onClick={onRestock} className="min-h-9 rounded-lg bg-[#eef4ef] px-2 text-xs font-extrabold text-[#115745]">Restock</button>
+            <button onClick={onEdit} className="min-h-9 rounded-lg border border-line bg-white px-2 text-xs font-extrabold text-slate-700">Edit</button>
+            <button onClick={onRestock} className="min-h-9 rounded-lg bg-[#eef4ef] px-2 text-xs font-extrabold text-forest">Restock</button>
           </div>
-          <button onClick={() => onStatus(product.id, isArchived ? "Published" : "Archived")} className="min-h-9 rounded-lg bg-[#e9e4dc] px-2 text-xs font-extrabold text-[#3d4541]">
-            {isArchived ? "Publish Product" : "Archive Product"}
-          </button>
+          {(isArchived || (product.isApiProduct && product.status === "Draft")) && (
+            <button onClick={() => onStatus(product.id, submit[0])} className="min-h-9 rounded-lg bg-forest px-2 text-xs font-extrabold text-white">
+              {submit[1]}
+            </button>
+          )}
+          {!isArchived && (
+            <button onClick={() => onStatus(product.id, "Archived")} className="min-h-9 rounded-lg bg-[#e9e4dc] px-2 text-xs font-extrabold text-slate-700">
+              Archive Product
+            </button>
+          )}
         </div>
       </div>
     </article>
   );
 }
 
-export function ProductFormModal({ product, onClose, onSubmit }) {
+export function ProductFormModal({ product, live = false, onClose, onSubmit }) {
   const [form, setForm] = useState({
     name: product?.name || "",
     category: product?.category || "Furniture",
@@ -265,13 +330,17 @@ export function ProductFormModal({ product, onClose, onSubmit }) {
     image: product?.image || "/assets/workspace-desk-neutral.webp",
   });
   const [error, setError] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
+  const statusOptions = !live
+    ? ["Draft", "Published", "Archived"]
+    : ["Draft", "Pending Review", ...(product?.status === "Published" ? ["Published"] : []), "Archived"];
 
   const updateField = (field, value) => {
     setForm((current) => ({ ...current, [field]: value }));
     setError("");
   };
 
-  const submitProduct = (event) => {
+  const submitProduct = async (event) => {
     event.preventDefault();
     if (!form.name.trim()) {
       setError("Product name is required.");
@@ -289,7 +358,17 @@ export function ProductFormModal({ product, onClose, onSubmit }) {
       setError("Stock must be zero or more.");
       return;
     }
-    onSubmit(form);
+    if (!Number.isInteger(Number(form.stock))) {
+      setError("Stock must be a whole number.");
+      return;
+    }
+    setIsSaving(true);
+    try {
+      await onSubmit(form);
+    } catch (saveError) {
+      setError(saveError.message || "The product could not be saved. Please try again.");
+      setIsSaving(false);
+    }
   };
 
   return (
@@ -302,7 +381,7 @@ export function ProductFormModal({ product, onClose, onSubmit }) {
           {error && <p className="rounded-lg border border-[#f0b4b4] bg-[#fff0f0] px-3 py-2 text-sm font-bold text-[#b10015]">{error}</p>}
           <SettingsInput label="Product Name" value={form.name} onChange={(value) => updateField("name", value)} />
           <div className="grid gap-4 sm:grid-cols-2">
-            <SettingsSelect label="Category" value={form.category} options={["Furniture", "Living Room", "Bedroom", "Wooden Gifts", "Office"]} onChange={(value) => updateField("category", value)} />
+            <SettingsSelect label="Category" value={form.category} options={live ? ["Furniture", "Wooden Gifts"] : ["Furniture", "Living Room", "Bedroom", "Wooden Gifts", "Office"]} onChange={(value) => updateField("category", value)} />
             <SettingsInput label="Material" value={form.material} onChange={(value) => updateField("material", value)} />
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -310,13 +389,13 @@ export function ProductFormModal({ product, onClose, onSubmit }) {
             <SettingsInput label="Stock" type="number" value={form.stock} onChange={(value) => updateField("stock", value)} />
           </div>
           <SettingsSelect label="Image" value={form.image} options={["/assets/workspace-desk-neutral.webp", "/assets/product-walnut-task-table.webp", "/assets/royal-majesty-sofa-set.webp", "/assets/signature-bedframe.webp", "/assets/product-carved-gift-box.webp", "/assets/product-modular-shelf-unit.webp"]} onChange={(value) => updateField("image", value)} />
-          <SettingsSelect label="Status" value={form.status} options={["Draft", "Published", "Archived"]} onChange={(value) => updateField("status", value)} />
+          <SettingsSelect label="Status" value={form.status} options={statusOptions} onChange={(value) => updateField("status", value)} />
         </div>
         <div className="sticky bottom-0 flex flex-wrap justify-end gap-3 border-t border-[#d9d5cd] bg-white px-5 py-4 sm:px-6">
-          <button type="button" onClick={onClose} className="min-h-9 rounded-lg border border-[#c4cbc7] bg-white px-4 text-sm font-extrabold text-[#3d4541]">Cancel</button>
-          <button type="submit" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#115745] px-4 text-sm font-extrabold text-white">
+          <button type="button" onClick={onClose} className="min-h-9 rounded-lg border border-line bg-white px-4 text-sm font-extrabold text-slate-700">Cancel</button>
+          <button type="submit" disabled={isSaving} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-forest px-4 text-sm font-extrabold text-white">
             <Save className="h-4 w-4" />
-            {product ? "Save Product" : "Add Product"}
+            {isSaving ? "Saving..." : product ? "Save Product" : "Add Product"}
           </button>
         </div>
       </form>

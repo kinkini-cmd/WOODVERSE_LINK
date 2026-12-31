@@ -96,14 +96,14 @@ export function VendorInventoryPage() {
 
           <div className="mx-auto grid w-full max-w-[1480px] gap-4 px-5 py-6 sm:px-8 lg:px-10">
             <section className="grid gap-3">
-              <p className="text-sm font-extrabold uppercase tracking-[0.18em] text-[#115745]">Vendor Portal</p>
-              <h1 className="text-3xl font-semibold leading-tight text-[#202621]">Inventory</h1>
-              <p className="max-w-3xl text-sm leading-relaxed text-[#66716b]">
+              <p className="text-sm font-extrabold uppercase tracking-[0.18em] text-forest">Vendor Portal</p>
+              <h1 className="text-3xl font-semibold leading-tight text-ink">Inventory</h1>
+              <p className="max-w-3xl text-sm leading-relaxed text-muted">
                 Track finished product stock and raw materials used by manufacturing work orders.
               </p>
             </section>
 
-            <div className="rounded-lg border border-[#cbd7cf] bg-white px-4 py-3 text-sm font-semibold text-[#115745] shadow-sm">{notice}</div>
+            <div className="rounded-lg border border-[#cbd7cf] bg-white px-4 py-3 text-sm font-semibold text-forest shadow-sm">{notice}</div>
 
             <section className="grid gap-4 md:grid-cols-4">
               <ProductStat icon={Archive} label="Product SKUs" value={String(productCount).padStart(2, "0")} />
@@ -112,15 +112,15 @@ export function VendorInventoryPage() {
               <ProductStat icon={Warehouse} label="Stock Value" value={`LKR ${Math.round(totalValue / 1000)}K`} />
             </section>
 
-            <section className="overflow-hidden rounded-xl border border-[#c2cac5] bg-white shadow-sm">
+            <section className="overflow-hidden rounded-xl border border-line bg-white shadow-sm">
               <div className="grid gap-3 border-b border-[#d9d5cd] px-5 py-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center sm:px-6">
-                <label className="flex min-h-11 items-center rounded-lg border border-[#c4cbc7] bg-white px-3 text-[#747a76]">
+                <label className="flex min-h-11 items-center rounded-lg border border-line bg-white px-3 text-[#747a76]">
                   <Search className="h-4 w-4 shrink-0" />
                   <input value={query} onChange={(event) => setQuery(event.target.value)} className="min-w-0 flex-1 bg-transparent px-3 text-sm font-semibold outline-none" placeholder="Search product, material, location..." />
                 </label>
                 <div className="flex flex-wrap gap-2">
                   {["All", "Product", "Material", "Ready", "Low Stock", "Out of Stock"].map((item) => (
-                    <button key={item} onClick={() => setType(item)} className={`min-h-9 rounded-lg px-3 text-sm font-extrabold ${type === item ? "bg-[#115745] text-white" : "bg-[#f3eee6] text-[#3d4541]"}`}>
+                    <button key={item} onClick={() => setType(item)} className={`min-h-9 rounded-lg px-3 text-sm font-extrabold ${type === item ? "bg-forest text-white" : "bg-[#f3eee6] text-slate-700"}`}>
                       {item}
                     </button>
                   ))}
@@ -134,22 +134,22 @@ export function VendorInventoryPage() {
                 {filteredInventory.map((item) => (
                   <article key={item.id} className="grid grid-cols-[1.2fr_.75fr_.85fr_.9fr_.9fr_1fr_auto] items-center gap-4 px-5 py-3 text-sm max-xl:grid-cols-1 sm:px-6">
                     <div>
-                      <strong className="text-[#202621]">{item.name}</strong>
-                      <p className="mt-1 text-xs font-bold uppercase text-[#66716b]">{item.category}</p>
+                      <strong className="text-ink">{item.name}</strong>
+                      <p className="mt-1 text-xs font-bold uppercase text-muted">{item.category}</p>
                     </div>
                     <span className="font-semibold">{item.type}</span>
                     <strong>{item.quantity} {item.unit}</strong>
                     <span>{item.reorderPoint} {item.unit}</span>
                     <span className={`w-fit rounded-full px-2.5 py-1 text-xs font-extrabold uppercase ${getInventoryTone(item.status)}`}>{item.status}</span>
-                    <span className="text-[#66716b]">{item.location}</span>
+                    <span className="text-muted">{item.location}</span>
                     <div className="flex flex-wrap gap-2">
-                      <button onClick={() => openAdjustment(item)} className="min-h-9 rounded-lg bg-[#eef4ef] px-3 text-sm font-extrabold text-[#115745]">Adjust</button>
-                      {item.type === "Material" && item.status !== "Ready" && <button onClick={() => preparePurchaseOrder(item)} className="min-h-9 rounded-lg bg-[#115745] px-3 text-sm font-extrabold text-white">Create PO</button>}
+                      <button onClick={() => openAdjustment(item)} className="min-h-9 rounded-lg bg-[#eef4ef] px-3 text-sm font-extrabold text-forest">Adjust</button>
+                      {item.type === "Material" && item.status !== "Ready" && <button onClick={() => preparePurchaseOrder(item)} className="min-h-9 rounded-lg bg-forest px-3 text-sm font-extrabold text-white">Create PO</button>}
                     </div>
                   </article>
                 ))}
               </div>
-              {filteredInventory.length === 0 && <p className="m-5 rounded-lg bg-[#f8f4ec] p-3 text-sm font-semibold text-[#66716b]">No inventory rows match this filter.</p>}
+              {filteredInventory.length === 0 && <p className="m-5 rounded-lg bg-[#f8f4ec] p-3 text-sm font-semibold text-muted">No inventory rows match this filter.</p>}
             </section>
           </div>
         </section>
@@ -159,13 +159,13 @@ export function VendorInventoryPage() {
         <ModalShell title="Adjust Inventory" subtitle={`${activeItem.name} - current stock ${activeItem.quantity} ${activeItem.unit}`} onClose={() => setActiveItem(null)}>
           <form onSubmit={saveAdjustment} className="grid gap-4 px-5 py-5 sm:px-6">
             <SettingsInput label="Adjustment (+ add, - remove)" type="number" value={adjustment} onChange={setAdjustment} />
-            <label className="grid gap-2 text-sm font-bold text-[#3d4541]">
+            <label className="grid gap-2 text-sm font-bold text-slate-700">
               Reason
-              <textarea value={reason} onChange={(event) => setReason(event.target.value)} rows={3} className="rounded-lg border border-[#c4cbc7] bg-white px-3 py-2 font-semibold outline-none transition focus:border-[#115745]" />
+              <textarea value={reason} onChange={(event) => setReason(event.target.value)} rows={3} className="rounded-lg border border-line bg-white px-3 py-2 font-semibold outline-none transition focus:border-forest" />
             </label>
             <div className="flex flex-wrap justify-end gap-3 border-t border-[#d9d5cd] pt-4">
-              <button type="button" onClick={() => setActiveItem(null)} className="min-h-9 rounded-lg border border-[#c4cbc7] bg-white px-4 text-sm font-extrabold text-[#3d4541]">Cancel</button>
-              <button type="submit" className="min-h-11 rounded-lg bg-[#115745] px-4 text-sm font-extrabold text-white">Save Adjustment</button>
+              <button type="button" onClick={() => setActiveItem(null)} className="min-h-9 rounded-lg border border-line bg-white px-4 text-sm font-extrabold text-slate-700">Cancel</button>
+              <button type="submit" className="min-h-11 rounded-lg bg-forest px-4 text-sm font-extrabold text-white">Save Adjustment</button>
             </div>
           </form>
         </ModalShell>

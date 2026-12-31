@@ -1,4 +1,5 @@
 import { readdir, readFile } from "node:fs/promises";
+import { readFileSync } from "node:fs";
 import dns from "node:dns";
 import { fileURLToPath } from "node:url";
 import { Pool } from "pg";
@@ -6,158 +7,125 @@ import config from "./config.js";
 
 dns.setDefaultResultOrder("ipv4first");
 
-const databaseUrl = config.DATABASE_URL;
-const useSsl = config.DB_SSL;
-const sslConfig = useSsl ? { rejectUnauthorized: false } : undefined;
+export const databaseConfigured = Boolean(config.DATABASE_URL);
 
-function buildCandidates(rawUrl) {
-  if (!rawUrl) return [];
-  try {
-    const parsed = new URL(rawUrl);
-    const userInfo = rawUrl.includes(parsed.username)
-      ? `${encodeURIComponent(decodeURIComponent(parsed.username))}:${encodeURIComponent(decodeURIComponent(parsed.password || ""))}@`
-      : "";
-    const basePath = `${parsed.pathname}${parsed.search || ""}`;
-    const dbName = parsed.pathname.replace(/^\//, "") || "postgres";
-    const password = encodeURIComponent(decodeURIComponent(parsed.password || ""));
-    const user = encodeURIComponent(decodeURIComponent(parsed.username || "postgres"));
-    const portPool = parsed.port || "5432";
-    const portDirect = parsed.port || "5432";
-
-    const poolerHost = process.env.SUPABASE_POOLER_HOST;
-    const candidates = [];
-
-    if (poolerHost) {
-      candidates.push(`postgres://${user}:${password}@${poolerHost}:6543/${dbName}`);
-    }
-
-    if (parsed.hostname.endsWith(".supabase.co")) {
-      const ref = parsed.hostname.split(".")[0].replace(/^db\./, "");
-      const regions = [
-        "aws-0-ap-southeast-2",
-        "aws-0-ap-southeast-1",
-        "aws-0-ap-south-1",
-        "aws-0-ap-northeast-1",
-        "aws-0-us-east-1",
-        "aws-0-us-west-1",
-        "aws-0-eu-west-1",
-        "aws-0-eu-central-1",
-        "aws-0-sa-east-1",
-      ];
-      for (const region of regions) {
-        candidates.push(`postgres://postgres.${ref}:${password}@${region}.pooler.supabase.com:6543/${dbName}`);
-        candidates.push(`postgres://postgres.${ref}:${password}@${region}.pooler.supabase.com:5432/${dbName}`);
-      }
-    }
-
-    candidates.push(rawUrl);
-    return candidates;
-  } catch (error) {
-    return [rawUrl];
-  }
+function sslOptions() {
+  if (!config.DB_SSL) return undefined;
+  const ca = config.DB_SSL_CA || (config.DB_SSL_CA_FILE ? readFileSync(config.DB_SSL_CA_FILE, "utf8") : undefined);
+  if (ca) return { ca, rejectUnauthorized: true };
+  if (config.DB_SSL_VERIFY) return { rejectUnauthorized: true };
+  console.warn("[db] The connection is encrypted, but the server certificate is not checked. Set DB_SSL_CA or DB_SSL_CA_FILE to verify it.");
+  return { rejectUnauthorized: false };
 }
 
-function createPool(connectionString) {
-  return new Pool({
-    connectionString,
-    max: Number(process.env.DB_POOL_SIZE || 5),
-    ssl: sslConfig,
-    family: 4,
-    connectionTimeoutMillis: 8000,
-    idleTimeoutMillis: 30000,
-  });
+function connectionString() {
+  if (!config.SUPABASE_POOLER_HOST) return config.DATABASE_URL;
+  const url = new URL(config.DATABASE_URL);
+  url.hostname = config.SUPABASE_POOLER_HOST;
+  url.port = "6543";
+  return url.toString();
 }
 
-async function pickWorkingPool(candidates) {
-  let lastError = null;
-  for (const candidate of candidates) {
-    const testPool = createPool(candidate);
-    try {
-      const client = await Promise.race([
-        testPool.connect(),
-        new Promise((_, reject) => setTimeout(() => reject(new Error("connect timeout")), 8000)),
-      ]);
-      await client.query("SELECT 1");
-      client.release();
-      await testPool.end().catch(() => {});
-      console.log(`[db] Connected using ${candidate.replace(/:[^:@]+@/, ":***@")}`);
-      return createPool(candidate);
-    } catch (error) {
-      lastError = error;
-      await testPool.end().catch(() => {});
-      console.warn(`[db] Candidate failed: ${error.message}`);
-    }
-  }
-  throw lastError || new Error("No working database connection");
-}
-
-export const databaseConfigured = Boolean(databaseUrl);
-let activePool = null;
-let poolReady = null;
-
-if (databaseConfigured) {
-  const candidates = buildCandidates(databaseUrl);
-  poolReady = pickWorkingPool(candidates)
-    .then((pool) => {
-      activePool = pool;
-      return pool;
+const pool = databaseConfigured
+  ? new Pool({
+      connectionString: connectionString(),
+      max: config.DB_POOL_SIZE,
+      ssl: sslOptions(),
+      connectionTimeoutMillis: 8000,
+      idleTimeoutMillis: 30000,
     })
-    .catch((error) => {
-      console.error(`[db] All connection candidates failed: ${error.message}`);
-      activePool = createPool(databaseUrl);
-      return activePool;
-    });
-}
+  : null;
+
+// An idle connection dropped by the server raises this. Without a listener it would crash
+// the process; the pool simply opens a new connection for the next query.
+pool?.on("error", (error) => console.error("[db] idle connection lost:", error.message));
 
 export function getPool() {
-  return activePool;
+  return pool;
 }
 
 export async function query(text, values = []) {
-  if (!databaseConfigured) throw new Error("DATABASE_URL is not configured");
-
-  // Requests can arrive before the pool has finished connecting, so wait for it here.
-  // Without this the first request after boot throws "DATABASE_URL is not configured".
-  if (poolReady) await poolReady;
-
-  const pool = getPool();
   if (!pool) throw new Error("DATABASE_URL is not configured");
   return pool.query(text, values);
 }
 
-export async function initializeDatabase() {
-  if (!databaseConfigured) return { configured: false, initialized: false };
-  await poolReady;
-  const pool = getPool();
+/** Runs fn inside one transaction and rolls back if it throws. */
+export async function withTransaction(fn) {
+  if (!pool) throw new Error("DATABASE_URL is not configured");
+  const client = await pool.connect();
   try {
-    const migrationsDir = new URL("./migrations/", import.meta.url);
-    await pool.query(
+    await client.query("BEGIN");
+    const result = await fn(client);
+    await client.query("COMMIT");
+    return result;
+  } catch (error) {
+    await client.query("ROLLBACK").catch(() => {});
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+/** Applies any migrations that have not run yet. Throws if one fails. */
+export async function runMigrations(migrationsDir = new URL("./migrations/", import.meta.url)) {
+  // Two servers starting together take turns, and the second one finds nothing left to do.
+  const lock = "SELECT pg_advisory_xact_lock(hashtext('woodverse_migrations'))";
+  await withTransaction(async (client) => {
+    await client.query(lock);
+    await client.query(
       "CREATE TABLE IF NOT EXISTS _migrations (id SERIAL PRIMARY KEY, name TEXT NOT NULL UNIQUE, applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW())"
     );
-    const applied = new Set(
-      (await pool.query("SELECT name FROM _migrations ORDER BY id")).rows.map((r) => r.name)
-    );
-    const files = (await readdir(fileURLToPath(migrationsDir))).filter((f) => f.endsWith(".sql")).sort();
-    for (const file of files) {
-      if (applied.has(file)) continue;
-      const sql = await readFile(fileURLToPath(new URL(file, migrationsDir)), "utf8");
-      const client = await pool.connect();
-      try {
-        await client.query("BEGIN");
+  });
+  const files = (await readdir(fileURLToPath(migrationsDir))).filter((file) => file.endsWith(".sql")).sort();
+  const applied = [];
+  for (const file of files) {
+    const sql = await readFile(fileURLToPath(new URL(file, migrationsDir)), "utf8");
+    try {
+      await withTransaction(async (client) => {
+        await client.query(lock);
+        const done = await client.query("SELECT 1 FROM _migrations WHERE name = $1", [file]);
+        if (done.rows.length) return;
         await client.query(sql);
         await client.query("INSERT INTO _migrations (name) VALUES ($1)", [file]);
-        await client.query("COMMIT");
-        console.log("[db] Migration applied:", file);
-      } catch (err) {
-        await client.query("ROLLBACK").catch(() => {});
-        console.error("[db] Migration failed:", file, err.message);
-        throw err;
-      } finally {
-        client.release();
-      }
+        applied.push(file);
+      });
+    } catch (error) {
+      throw new Error(`Migration ${file} failed: ${error.message}`, { cause: error });
     }
-  } catch (err) {
-    console.error("[db] initializeDatabase error:", err.message);
   }
+  return applied;
+}
+
+let migrated = false;
+
+/** "not_configured", "error" (unreachable, or migrations incomplete) or "ready". */
+export async function databaseStatus() {
+  if (!databaseConfigured) return "not_configured";
+  if (!migrated) return "error";
+  let timer;
+  try {
+    const timeout = new Promise((_, reject) => {
+      timer = setTimeout(() => reject(new Error("timed out")), 2000);
+    });
+    await Promise.race([query("SELECT 1"), timeout]);
+    return "ready";
+  } catch {
+    return "error";
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export async function initializeDatabase() {
+  if (!databaseConfigured) return { configured: false, initialized: false };
+  try {
+    for (const file of await runMigrations()) console.log("[db] Migration applied:", file);
+  } catch (error) {
+    if (/\.supabase\.co(:|\/|$)/.test(config.DATABASE_URL) && !config.SUPABASE_POOLER_HOST) {
+      console.error("[db] Direct Supabase addresses often need IPv6. Use the pooler URL from Settings > Database > Connection Pooling.");
+    }
+    throw error;
+  }
+  migrated = true;
   return { configured: true, initialized: true };
 }

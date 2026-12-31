@@ -83,14 +83,14 @@ function FooterLinks({ title, links, onOpen }) {
 
 export function ChatLauncher({ hideOnMobile = false }) {
   return (
-    <div className={`group fixed bottom-6 right-6 z-30 flex items-center gap-3 sm:bottom-8 sm:right-8 ${hideOnMobile ? "max-sm:hidden" : ""}`}>
+    <div className={`group fixed bottom-4 right-4 z-30 flex items-center gap-3 sm:bottom-8 sm:right-8 ${hideOnMobile ? "max-sm:hidden" : ""}`}>
       <div className="pointer-events-none hidden translate-x-2 rounded-xl border border-line bg-white/95 px-3 py-1.5 text-xs font-extrabold text-action opacity-0 shadow-lg backdrop-blur transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100 dark:border-slate-800 dark:bg-slate-900/95 dark:text-brand-100 md:block">
         Ask WoodVerse AI
       </div>
 
       <button
         onClick={() => navigate("/chatbot")}
-        className="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-action p-3 text-white shadow-lg ring-1 ring-action/30 transition-all duration-300 hover:-translate-y-1 hover:scale-105 hover:bg-action-hover hover:shadow-xl active:translate-y-0 sm:h-16 sm:w-16"
+        className="relative flex h-12 w-12 items-center justify-center rounded-2xl bg-action p-2.5 text-white shadow-lg ring-1 ring-action/30 transition-all duration-300 hover:-translate-y-1 hover:scale-105 hover:bg-action-hover hover:shadow-xl active:translate-y-0 sm:h-16 sm:w-16"
         aria-label="Open chat assistant"
       >
         <div className="absolute inset-0 rounded-2xl bg-gradient-to-t from-transparent via-white/5 to-white/15 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />

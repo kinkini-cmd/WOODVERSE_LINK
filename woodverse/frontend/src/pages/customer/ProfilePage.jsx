@@ -537,7 +537,7 @@ export function ProfilePage({ isLoggedIn, role, onLogout }) {
 
             <div className="grid gap-4">
               {ordersLoading ? <p className="text-sm text-slate-500">Loading your orders…</p> : null}
-              {ordersError ? <p role="alert" className="text-sm text-rose-700">{ordersError}</p> : null}
+              {ordersError ? <p role="alert" className="text-sm text-rose-700 dark:text-rose-300">{ordersError}</p> : null}
               {!ordersLoading && !ordersError && customerOrderRows.length === 0 ? <p className="text-sm text-slate-500">No placed orders yet. Orders you place will appear here.</p> : null}
               {customerOrderRows.map((order) => {
                 const expanded = expandedOrder === order.id;

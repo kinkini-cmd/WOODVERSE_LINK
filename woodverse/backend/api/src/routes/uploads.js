@@ -1,7 +1,7 @@
 import { Router } from "express";
 import rateLimit from "express-rate-limit";
 import { databaseConfigured, query } from "../db.js";
-import { authenticateToken, authorizeRoles } from "../middleware/auth.js";
+import { authenticateToken, authorizeRoles, optionalAuth } from "../middleware/auth.js";
 import { createUploadMiddleware, saveUploadedFile, deleteUploadedFile, getUploadPath } from "../middleware/upload.js";
 import { asyncHandler } from "../utils/helpers.js";
 import path from "node:path";
@@ -167,77 +167,6 @@ uploadsRouter.delete(
 );
 
 uploadsRouter.get(
-  "/api/uploads/:entityType/:storedName",
-  asyncHandler(async (request, response) => {
-    const { entityType, storedName } = request.params;
-
-    if (!databaseConfigured) {
-      return response.status(503).json({ error: "PostgreSQL is not configured." });
-    }
-
-    if (!["vendor", "supplier", "product"].includes(entityType)) {
-      return response.status(400).json({ error: "Invalid entity type" });
-    }
-
-    const fileResult = await query("SELECT * FROM uploaded_files WHERE stored_name = $1 AND entity_type = $2", [storedName, entityType]);
-    const file = fileResult.rows[0];
-    if (!file) {
-      return response.status(404).json({ error: "File not found" });
-    }
-
-    if (entityType === "product") {
-      const productResult = await query("SELECT status FROM products WHERE id = $1", [file.entity_id]);
-      const product = productResult.rows[0];
-      if (!product || product.status !== "published") {
-        if (!request.user) {
-          return response.status(401).json({ error: "Authentication required" });
-        }
-        if (request.user.role !== "admin") {
-          const vendorResult = await query("SELECT id FROM vendors WHERE user_id = $1", [request.user.id]);
-          const vendor = vendorResult.rows[0];
-          if (!vendor || String(vendor.id) !== String(file.entity_id)) {
-            const productOwnerResult = await query("SELECT vendor_id FROM products WHERE id = $1", [file.entity_id]);
-            const productOwner = productOwnerResult.rows[0];
-            if (!productOwner || String(productOwner.vendor_id) !== String(vendor?.id)) {
-              return response.status(403).json({ error: "Not authorized to access this file" });
-            }
-          }
-        }
-      }
-    } else {
-      if (!request.user) {
-        return response.status(401).json({ error: "Authentication required" });
-      }
-      if (request.user.role !== "admin") {
-        if (entityType === "vendor") {
-          const vendorResult = await query("SELECT id FROM vendors WHERE user_id = $1", [request.user.id]);
-          const vendor = vendorResult.rows[0];
-          if (!vendor || String(vendor.id) !== String(file.entity_id)) {
-            return response.status(403).json({ error: "Not authorized to access this file" });
-          }
-        } else if (entityType === "supplier") {
-          if (String(request.user.id) !== String(file.entity_id)) {
-            return response.status(403).json({ error: "Not authorized to access this file" });
-          }
-        }
-      }
-    }
-
-    const filePath = getUploadPath(entityType, storedName);
-    response.setHeader("Content-Type", file.mime_type);
-    response.setHeader("Content-Disposition", `inline; filename="${file.original_name}"`);
-    response.sendFile(filePath, (err) => {
-      if (err) {
-        console.error("File send error:", err);
-        if (!response.headersSent) {
-          response.status(404).json({ error: "File not found on disk" });
-        }
-      }
-    });
-  })
-);
-
-uploadsRouter.get(
   "/api/uploads/vendor/me",
   authenticateToken,
   authorizeRoles("vendor", "admin"),
@@ -372,6 +301,80 @@ uploadsRouter.get(
     response.json({
       files,
       meta: { total, page, limit, pages: Math.ceil(total / limit) },
+    });
+  })
+);
+
+// Registered last so it cannot swallow /api/uploads/vendor/me and /api/uploads/supplier/me.
+// Images of published products are public; every other file needs its owner or an admin.
+uploadsRouter.get(
+  "/api/uploads/:entityType/:storedName",
+  optionalAuth,
+  asyncHandler(async (request, response) => {
+    const { entityType, storedName } = request.params;
+
+    if (!databaseConfigured) {
+      return response.status(503).json({ error: "PostgreSQL is not configured." });
+    }
+
+    if (!["vendor", "supplier", "product"].includes(entityType)) {
+      return response.status(400).json({ error: "Invalid entity type" });
+    }
+
+    const fileResult = await query("SELECT * FROM uploaded_files WHERE stored_name = $1 AND entity_type = $2", [storedName, entityType]);
+    const file = fileResult.rows[0];
+    if (!file) {
+      return response.status(404).json({ error: "File not found" });
+    }
+
+    if (entityType === "product") {
+      const productResult = await query("SELECT status FROM products WHERE id = $1", [file.entity_id]);
+      const product = productResult.rows[0];
+      if (!product || product.status !== "published") {
+        if (!request.user) {
+          return response.status(401).json({ error: "Authentication required" });
+        }
+        if (request.user.role !== "admin") {
+          const vendorResult = await query("SELECT id FROM vendors WHERE user_id = $1", [request.user.id]);
+          const vendor = vendorResult.rows[0];
+          if (!vendor || String(vendor.id) !== String(file.entity_id)) {
+            const productOwnerResult = await query("SELECT vendor_id FROM products WHERE id = $1", [file.entity_id]);
+            const productOwner = productOwnerResult.rows[0];
+            if (!productOwner || String(productOwner.vendor_id) !== String(vendor?.id)) {
+              return response.status(403).json({ error: "Not authorized to access this file" });
+            }
+          }
+        }
+      }
+    } else {
+      if (!request.user) {
+        return response.status(401).json({ error: "Authentication required" });
+      }
+      if (request.user.role !== "admin") {
+        if (entityType === "vendor") {
+          const vendorResult = await query("SELECT id FROM vendors WHERE user_id = $1", [request.user.id]);
+          const vendor = vendorResult.rows[0];
+          if (!vendor || String(vendor.id) !== String(file.entity_id)) {
+            return response.status(403).json({ error: "Not authorized to access this file" });
+          }
+        } else if (entityType === "supplier") {
+          if (String(request.user.id) !== String(file.entity_id)) {
+            return response.status(403).json({ error: "Not authorized to access this file" });
+          }
+        }
+      }
+    }
+
+    const filePath = getUploadPath(entityType, storedName);
+    response.setHeader("Content-Type", file.mime_type);
+    response.setHeader("Content-Disposition", `inline; filename="${file.original_name}"`);
+    response.sendFile(filePath, (err) => {
+      if (err) {
+        console.error("File send error:", err);
+        if (!response.headersSent) {
+          response.status(404).json({ error: "File not found on disk" });
+        }
+      }
     });
   })
 );

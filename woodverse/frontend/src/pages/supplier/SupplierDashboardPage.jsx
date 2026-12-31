@@ -18,18 +18,36 @@ import {
   Wallet,
 } from "lucide-react";
 import { navigate } from "../../utils";
+import { SampleDataNotice } from "../../components/SampleDataNotice";
 import { SupplierSidebar } from "./SupplierSidebar";
 import { SupplierMetricCard, SupplierProgress } from "./shared";
 import { getStoredSupplierNotifications } from "./storage.js";
 
+// Sample deliveries sit a few days ahead, kept inside one month so the calendar shows them all.
+function sampleDeliveryDates() {
+  const base = new Date();
+  base.setDate(base.getDate() + 1);
+  const month = base.getMonth();
+  const last = new Date(base);
+  last.setDate(last.getDate() + 1);
+  if (last.getMonth() !== month) base.setMonth(month + 1, 1);
+  const next = new Date(base);
+  next.setDate(next.getDate() + 1);
+  return [base, next];
+}
+
+const [firstDelivery, secondDelivery] = sampleDeliveryDates();
+const deliveryMonth = firstDelivery.toLocaleDateString("en-US", { month: "short" });
+const deliveryLabel = (date, time) => `${deliveryMonth} ${date.getDate()}, ${time}`;
+
 export function SupplierDashboardPage({ theme, onToggleTheme }) {
-  const [notice, setNotice] = useState("Inventory synchronized 12 minutes ago.");
+  const [notice, setNotice] = useState("");
   const [showDeliveryCalendar, setShowDeliveryCalendar] = useState(false);
   const [selectedDeliveryDay, setSelectedDeliveryDay] = useState(null);
   const deliveries = [
-    { date: "Oct 25, 09:00", customer: "Demo Interiors", material: "Mahogany", badge: "bg-brand-400/10 text-forest dark:text-brand-300 dark:bg-brand-400/20 dark:text-brand-300", volume: "450 m3" },
-    { date: "Oct 25, 14:30", customer: "Demo Homes", material: "Satinwood", badge: "bg-green-100 text-green-700 dark:bg-green-950/40 dark:text-green-200", volume: "120 m3" },
-    { date: "Oct 26, 11:00", customer: "Demo Furniture", material: "Teak Grade-A", badge: "bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-200", volume: "2,100 m3" },
+    { date: deliveryLabel(firstDelivery, "09:00"), customer: "Demo Interiors", material: "Mahogany", badge: "bg-brand-400/10 text-forest dark:text-brand-300 dark:bg-brand-400/20 dark:text-brand-300", volume: "450 m3" },
+    { date: deliveryLabel(firstDelivery, "14:30"), customer: "Demo Homes", material: "Satinwood", badge: "bg-green-100 text-green-700 dark:bg-green-950/40 dark:text-green-200", volume: "120 m3" },
+    { date: deliveryLabel(secondDelivery, "11:00"), customer: "Demo Furniture", material: "Teak Grade-A", badge: "bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-200", volume: "2,100 m3" },
   ];
   const visibleDeliveries = selectedDeliveryDay ? deliveries.filter((delivery) => getCalendarDay(delivery.date) === selectedDeliveryDay) : deliveries;
   const incomingNotifications = getStoredSupplierNotifications().slice(0, 3).map((item) => ({
@@ -88,8 +106,8 @@ export function SupplierDashboardPage({ theme, onToggleTheme }) {
           <div className="mx-auto grid max-w-[1040px] gap-8 px-6 py-9 xl:px-10">
             <div className="flex min-w-0 items-start justify-between gap-3 max-md:grid">
               <div className="min-w-0">
-                <p className="text-lg text-forest dark:text-brand-300">Good morning, Demo Timber</p>
-                <h1 className="mt-1 break-words text-xl leading-snug text-ink dark:text-brand-50">Here's your operational overview for today, October 24th.</h1>
+                <p className="text-lg text-forest dark:text-brand-300">Welcome back, Demo Timber</p>
+                <h1 className="mt-1 break-words text-xl leading-snug text-ink dark:text-brand-50">Here's your operational overview.</h1>
               </div>
               <div className="flex flex-wrap gap-3">
                 <button onClick={() => setNotice("Reports are ready for download.")} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-amber-500 bg-paper px-4 font-medium text-amber-700 hover:bg-amber-50 transition-colors dark:border-amber-500/60 dark:bg-slate-900/50 dark:text-amber-200">
@@ -103,13 +121,15 @@ export function SupplierDashboardPage({ theme, onToggleTheme }) {
               </div>
             </div>
 
-            <div className="rounded-md border border-line/30 bg-paper/65 px-4 py-3 text-sm font-medium text-forest dark:text-brand-300 shadow-sm dark:border-line/20 dark:bg-slate-900/50 dark:text-brand-300">
+            <SampleDataNotice>This portal is a preview. Figures, deliveries, and activity on this page are sample data.</SampleDataNotice>
+
+            {notice && <div className="rounded-md border border-line/30 bg-paper/65 px-4 py-3 text-sm font-medium text-forest dark:text-brand-300 shadow-sm dark:border-line/20 dark:bg-slate-900/50 dark:text-brand-300">
               {notice}
-            </div>
+            </div>}
 
             <section className="grid grid-cols-4 gap-4 max-xl:grid-cols-2 max-sm:grid-cols-1">
-              <SupplierMetricCard icon={ShoppingCart} title="New POs Today" value="12" helper="+8%" helperClass="text-green-600 dark:text-green-400" />
-              <SupplierMetricCard icon={ClipboardList} title="Pending Orders" value="48" helper="Review Required" tone="bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-200" helperClass="text-amber-600 dark:text-amber-400" />
+              <SupplierMetricCard icon={ShoppingCart} title="New POs Today" value="12" />
+              <SupplierMetricCard icon={ClipboardList} title="Pending Orders" value="48" helper="Review Required" tone="bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-200" helperClass="text-amber-800 dark:text-amber-400" />
               <SupplierMetricCard icon={Truck} title="Active Shipments" value="08" helper="In Transit" tone="bg-green-100 text-green-700 dark:bg-green-950/40 dark:text-green-200" />
               <SupplierMetricCard icon={Wallet} title="Monthly Revenue" value="LKR 4.2M" dark />
             </section>
@@ -120,7 +140,7 @@ export function SupplierDashboardPage({ theme, onToggleTheme }) {
                   <div className="flex min-h-14 items-center justify-between gap-4 border-b border-line/30 px-6 dark:border-line/20">
                     <div>
                       <h2 className="text-lg font-bold text-forest dark:text-brand-300">Upcoming Deliveries</h2>
-                      <p className="text-sm text-muted">{selectedDeliveryDay ? `Showing Oct ${selectedDeliveryDay}` : "Showing all scheduled dates"}</p>
+                      <p className="text-sm text-muted">{selectedDeliveryDay ? `Showing ${deliveryMonth} ${selectedDeliveryDay}` : "Showing all scheduled dates"}</p>
                     </div>
                     <button
                       onClick={() => {
@@ -139,7 +159,7 @@ export function SupplierDashboardPage({ theme, onToggleTheme }) {
                       selectedDay={selectedDeliveryDay}
                       onSelectDay={(day) => {
                         setSelectedDeliveryDay(day);
-                        setNotice(day ? `Delivery calendar filtered to Oct ${day}.` : "Delivery calendar showing all scheduled dates.");
+                        setNotice(day ? `Delivery calendar filtered to ${deliveryMonth} ${day}.` : "Delivery calendar showing all scheduled dates.");
                       }}
                     />
                   )}
@@ -157,9 +177,9 @@ export function SupplierDashboardPage({ theme, onToggleTheme }) {
                           <tr key={`${delivery.customer}-${delivery.date}`} className="border-t border-line/30 dark:border-line/20">
                             <td className="px-6 py-5 font-medium">{delivery.date}</td>
                             <td className="px-6 py-5 font-bold text-ink dark:text-brand-50">{delivery.customer}</td>
-                            <td className="px-6 py-5"><span className={`rounded px-2 py-1 text-[10px] font-medium uppercase ${delivery.badge}`}>{delivery.material}</span></td>
+                            <td className="px-6 py-5"><span className={`rounded px-2 py-1 text-xs font-medium uppercase ${delivery.badge}`}>{delivery.material}</span></td>
                             <td className="px-6 py-5 font-medium">{delivery.volume}</td>
-                            <td className="px-6 py-5"><button onClick={() => setNotice(`Manifest opened for ${delivery.customer}.`)} className="font-medium text-amber-600 hover:text-amber-500 dark:text-amber-300">Manifest</button></td>
+                            <td className="px-6 py-5"><button onClick={() => setNotice(`Manifest opened for ${delivery.customer}.`)} className="font-medium text-amber-800 hover:text-amber-500 dark:text-amber-300">Manifest</button></td>
                           </tr>
                         ))}
                       </tbody>
@@ -167,7 +187,7 @@ export function SupplierDashboardPage({ theme, onToggleTheme }) {
                   </div>
                   {visibleDeliveries.length === 0 && (
                     <div className="border-t border-line/30 px-6 py-8 text-center font-medium text-muted dark:border-line/20">
-                      No deliveries scheduled for Oct {selectedDeliveryDay}.
+                      No deliveries scheduled for {deliveryMonth} {selectedDeliveryDay}.
                     </div>
                   )}
                   <button onClick={() => setNotice("Loaded 12 more scheduled deliveries.")} className="min-h-14 w-full border-t border-line/30 font-medium text-muted hover:bg-paper/50 transition-colors dark:border-line/20 dark:text-brand-300">Load 12 more deliveries</button>
@@ -198,7 +218,7 @@ export function SupplierDashboardPage({ theme, onToggleTheme }) {
                 <article className="rounded-lg border border-line/30 bg-paper p-4 shadow-sm dark:border-line/20 dark:bg-slate-900/50">
                   <div className="mb-6 flex items-center justify-between gap-4">
                     <h2 className="text-lg font-bold text-forest dark:text-brand-300">Recent Notifications</h2>
-                    <span className="rounded-full bg-red-500 px-2 py-1 text-[10px] font-medium uppercase text-white">3 New</span>
+                    <span className="rounded-full bg-red-600 px-2 py-1 text-xs font-medium uppercase text-white">3 New</span>
                   </div>
                   <div className="grid gap-3">
                     {notifications.map((item) => {
@@ -241,7 +261,7 @@ export function SupplierDashboardPage({ theme, onToggleTheme }) {
 }
 
 export function SupplierDeliveryCalendar({ deliveries, selectedDay, onSelectDay }) {
-  const days = Array.from({ length: 31 }, (_, index) => index + 1);
+  const days = Array.from({ length: new Date(firstDelivery.getFullYear(), firstDelivery.getMonth() + 1, 0).getDate() }, (_, index) => index + 1);
   const scheduledDays = deliveries.reduce((map, delivery) => {
     const day = getCalendarDay(delivery.date);
     if (!day) return map;
@@ -258,7 +278,7 @@ export function SupplierDeliveryCalendar({ deliveries, selectedDay, onSelectDay 
         <div className="mb-4 flex min-w-0 items-center justify-between gap-4">
           <div>
             <p className="text-xs font-medium uppercase tracking-wide text-muted">Delivery Calendar</p>
-            <h3 className="text-xl font-bold text-ink dark:text-brand-50">October 2026</h3>
+            <h3 className="text-xl font-bold text-ink dark:text-brand-50">{firstDelivery.toLocaleDateString("en-US", { month: "long", year: "numeric" })}</h3>
           </div>
           <button
             onClick={() => onSelectDay(null)}
@@ -275,7 +295,7 @@ export function SupplierDeliveryCalendar({ deliveries, selectedDay, onSelectDay 
           {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day) => (
             <span key={day} className="py-1 text-xs font-medium uppercase text-muted">{day}</span>
           ))}
-          {Array.from({ length: 4 }, (_, index) => (
+          {Array.from({ length: new Date(firstDelivery.getFullYear(), firstDelivery.getMonth(), 1).getDay() }, (_, index) => (
             <span key={`blank-${index}`} />
           ))}
           {days.map((day) => {
@@ -304,7 +324,7 @@ export function SupplierDeliveryCalendar({ deliveries, selectedDay, onSelectDay 
 
       <aside className="rounded-md border border-line/30 bg-paper p-4 dark:border-line/20 dark:bg-slate-900/50">
         <h3 className="text-lg font-bold text-ink dark:text-brand-50">
-          {selectedDay ? `Oct ${selectedDay}` : "All Deliveries"}
+          {selectedDay ? `${deliveryMonth} ${selectedDay}` : "All Deliveries"}
         </h3>
         <div className="mt-4 grid gap-3">
           {selectedDeliveries.length > 0 ? selectedDeliveries.map((delivery) => (

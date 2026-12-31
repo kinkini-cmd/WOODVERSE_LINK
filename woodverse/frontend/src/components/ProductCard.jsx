@@ -60,7 +60,7 @@ export function ProductCard({ product, onAdd }) {
           <Heart className="h-5 w-5" fill={saved ? "currentColor" : "none"} strokeWidth={saved ? 0 : 2} />
         </button>
 
-        <span className={`absolute bottom-3 left-3 rounded-md px-2 py-0.5 text-[10px] font-medium ${stock.bg} ${stock.text}`}>
+        <span className={`absolute bottom-3 left-3 rounded-md px-2 py-0.5 text-xs font-medium ${stock.bg} ${stock.text}`}>
           {product.stock}
         </span>
       </div>
@@ -78,7 +78,7 @@ export function ProductCard({ product, onAdd }) {
 
         <div className="mt-3 flex min-h-7 flex-wrap gap-1.5">
           {product.tags.map((tag) => (
-            <span key={tag} className="rounded-md border border-line/30 bg-line/50 px-2 py-0.5 text-[11px] font-medium text-muted dark:bg-line/30 dark:border-line/20">{tag}</span>
+            <span key={tag} className="rounded-md border border-line/30 bg-line/50 px-2 py-0.5 text-xs font-medium text-muted dark:text-brand-50 dark:bg-line/30 dark:border-line/20">{tag}</span>
           ))}
         </div>
 
@@ -95,7 +95,7 @@ export function ProductCard({ product, onAdd }) {
                 onAdd?.(product);
                 setJustAdded(true);
               }}
-              className={`grid h-10 w-10 shrink-0 place-items-center rounded-lg transition-colors ${isOut ? "bg-slate-100 text-slate-400 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-500" : justAdded ? "bg-emerald-600 text-white" : "bg-brand-400 text-slate-900 hover:bg-brand-300 dark:bg-brand-400 dark:hover:bg-brand-300"}`}
+              className={`grid h-10 w-10 shrink-0 place-items-center rounded-lg transition-colors ${isOut ? "bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300" : justAdded ? "bg-emerald-600 text-white" : "bg-brand-400 text-slate-900 hover:bg-brand-300 dark:bg-brand-400 dark:hover:bg-brand-300"}`}
               aria-label={isOut ? (alerted ? `Cancel restock alert for ${product.name}` : `Notify me when ${product.name} is available`) : justAdded ? `Added ${product.name} to cart` : `Add ${product.name} to cart`}
               aria-pressed={isOut ? alerted : undefined}
             >
